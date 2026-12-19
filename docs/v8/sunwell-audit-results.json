@@ -1,0 +1,1063 @@
+{
+  "engine": "Sunwell Atlas v8 baaa66e562e0a7f9eca246f74b1cd74b367cccc6",
+  "notes": [
+    "Measured in Node 22.11 on the local workstation. Wall clock times vary with system load. All times in ms. Profiles include nested calls.",
+    "Each climate row counts equal-area valid samples. Precipitation and evaporative totals use mm of water per 360 days. Wind is mph. Fractions marked Pct or ShareP are percentages.",
+    "steamPct uses displayed day and all water pixels including lakes. all24Hot uses the 24 plotted observations. noAnnualEvap counts the subset with zero evaporation averaged over the entire climate window. meanBoiling uses climate mean temperature.",
+    "medianWind and p95Wind summarize interval-averaged cell speeds across the map. landP is median land precipitation. dryPct is percent of land below 250 mm. eligible includes zones 4 to 10. desPct and forestPct use that denominator. Forest includes zones 6,7,9,10.",
+    "wetEnough and veryWet count eligible cells receiving >=1000 and >=2000 mm. wetArid counts deserts above 1000 mm. wetForest counts forest cells at >=2000 mm.",
+    "Profile dateMs is a cached second date on the same map. waterCycle includes drainageModel. field includes terrain, annual and coupled water. Ecology includes uncoupled water in the legacy island preset.",
+    "Ridge arrays give east wind in mph, precipitation and evaporation in mm per 360 days. Pair arrays give degrees F, east and south mph, precipitation and evaporation in inches per 360 days."
+  ],
+  "zoneIndex": [
+    "Ice desert",
+    "Water",
+    "Frozen water",
+    "Tundra",
+    "Desert",
+    "Steppe",
+    "Boreal forest",
+    "Temperate forest",
+    "Dry woodland",
+    "Warm forest",
+    "Tropical forest",
+    "Scorched",
+    "Dark refuges"
+  ],
+  "climate": [
+    {
+      "tag": "plain 12",
+      "res": 128,
+      "active": 9,
+      "total": 9832,
+      "land": 5599,
+      "wet": 4233,
+      "steamPct": 17.647,
+      "meanBoiling": 627,
+      "meanBoilingEvap": 394.832,
+      "all24Hot": 552,
+      "noAnnualEvap": 393,
+      "p95Wind": 10.335,
+      "landP": 0,
+      "landMean": 216.82,
+      "dryPct": 82.801,
+      "landShareP": 31.606,
+      "hotShareP": 7.807,
+      "coldShareP": 0.118,
+      "exportPct": 1.384,
+      "zones": [
+        2771,
+        0,
+        0,
+        570,
+        709,
+        301,
+        114,
+        0,
+        110,
+        75,
+        4,
+        945,
+        0
+      ],
+      "eligible": 1313,
+      "eligMedian": 153.172,
+      "desPct": 53.998,
+      "forestPct": 14.699,
+      "wetEnough": 205,
+      "wetArid": 13,
+      "veryWet": 44,
+      "wetForest": 33,
+      "ms": 7367,
+      "medianWind": 3.442
+    },
+    {
+      "tag": "plain 24",
+      "res": 128,
+      "active": 9,
+      "total": 9832,
+      "land": 5599,
+      "wet": 4233,
+      "steamPct": 17.718,
+      "meanBoiling": 629,
+      "meanBoilingEvap": 413.615,
+      "all24Hot": 552,
+      "noAnnualEvap": 393,
+      "p95Wind": 20.558,
+      "landP": 0,
+      "landMean": 269.682,
+      "dryPct": 81.265,
+      "landShareP": 33.561,
+      "hotShareP": 7.221,
+      "coldShareP": 0.126,
+      "exportPct": 1.54,
+      "zones": [
+        2770,
+        0,
+        0,
+        571,
+        730,
+        312,
+        102,
+        0,
+        125,
+        42,
+        1,
+        946,
+        0
+      ],
+      "eligible": 1312,
+      "eligMedian": 198.843,
+      "desPct": 55.64,
+      "forestPct": 11.052,
+      "wetEnough": 248,
+      "wetArid": 23,
+      "veryWet": 95,
+      "wetForest": 35,
+      "ms": 6080,
+      "medianWind": 7.003
+    },
+    {
+      "tag": "plain 50",
+      "res": 128,
+      "active": 9,
+      "total": 9832,
+      "land": 5599,
+      "wet": 4233,
+      "steamPct": 17.812,
+      "meanBoiling": 628,
+      "meanBoilingEvap": 427.28,
+      "all24Hot": 552,
+      "noAnnualEvap": 393,
+      "p95Wind": 42.659,
+      "landP": 0,
+      "landMean": 330.337,
+      "dryPct": 79.711,
+      "landShareP": 35.354,
+      "hotShareP": 6.559,
+      "coldShareP": 0.168,
+      "exportPct": 1.654,
+      "zones": [
+        2773,
+        0,
+        0,
+        570,
+        758,
+        321,
+        84,
+        1,
+        143,
+        5,
+        0,
+        944,
+        0
+      ],
+      "eligible": 1312,
+      "eligMedian": 256.851,
+      "desPct": 57.774,
+      "forestPct": 6.86,
+      "wetEnough": 308,
+      "wetArid": 44,
+      "veryWet": 141,
+      "wetForest": 12,
+      "ms": 5851,
+      "medianWind": 14.943
+    },
+    {
+      "tag": "plain 256",
+      "res": 256,
+      "active": 9,
+      "total": 41132,
+      "land": 22879,
+      "wet": 18253,
+      "steamPct": 17.74,
+      "meanBoiling": 2706,
+      "meanBoilingEvap": 422.472,
+      "all24Hot": 2344,
+      "noAnnualEvap": 1694,
+      "p95Wind": 10.588,
+      "landP": 0,
+      "landMean": 245.351,
+      "dryPct": 81.726,
+      "landShareP": 33.611,
+      "hotShareP": 8.444,
+      "coldShareP": 0.091,
+      "exportPct": 1.003,
+      "zones": [
+        11255,
+        0,
+        0,
+        2387,
+        2843,
+        1213,
+        521,
+        1,
+        462,
+        344,
+        13,
+        3840,
+        0
+      ],
+      "eligible": 5397,
+      "eligMedian": 171.054,
+      "desPct": 52.677,
+      "forestPct": 16.287,
+      "wetEnough": 851,
+      "wetArid": 50,
+      "veryWet": 233,
+      "wetForest": 185,
+      "ms": 20804,
+      "medianWind": 3.819
+    },
+    {
+      "tag": "plain seed 8",
+      "res": 128,
+      "active": 11,
+      "total": 9832,
+      "land": 6019,
+      "wet": 3813,
+      "steamPct": 98.662,
+      "meanBoiling": 3813,
+      "meanBoilingEvap": 56.766,
+      "all24Hot": 3740,
+      "noAnnualEvap": 3583,
+      "p95Wind": 0,
+      "landP": 0,
+      "landMean": 3.915,
+      "dryPct": 99.535,
+      "landShareP": 9.994,
+      "hotShareP": 90.006,
+      "coldShareP": 0,
+      "exportPct": 0.006,
+      "zones": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6019,
+        0
+      ],
+      "eligible": 0,
+      "eligMedian": null,
+      "desPct": null,
+      "forestPct": null,
+      "wetEnough": 0,
+      "wetArid": 0,
+      "veryWet": 0,
+      "wetForest": 0,
+      "ms": 4101,
+      "medianWind": 0
+    },
+    {
+      "tag": "plain seed 1757",
+      "res": 128,
+      "active": 10,
+      "total": 9832,
+      "land": 4152,
+      "wet": 5680,
+      "steamPct": 100,
+      "meanBoiling": 5680,
+      "meanBoilingEvap": 0,
+      "all24Hot": 5680,
+      "noAnnualEvap": 5680,
+      "p95Wind": 0,
+      "landP": 0,
+      "landMean": 0,
+      "dryPct": 100,
+      "landShareP": null,
+      "hotShareP": null,
+      "coldShareP": null,
+      "exportPct": null,
+      "zones": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4152,
+        0
+      ],
+      "eligible": 0,
+      "eligMedian": null,
+      "desPct": null,
+      "forestPct": null,
+      "wetEnough": 0,
+      "wetArid": 0,
+      "veryWet": 0,
+      "wetForest": 0,
+      "ms": 4104,
+      "medianWind": 0
+    },
+    {
+      "tag": "plain seed 7722",
+      "res": 128,
+      "active": 9,
+      "total": 9832,
+      "land": 6848,
+      "wet": 2984,
+      "steamPct": 1.542,
+      "meanBoiling": 48,
+      "meanBoilingEvap": 327.509,
+      "all24Hot": 45,
+      "noAnnualEvap": 44,
+      "p95Wind": 10.264,
+      "landP": 0,
+      "landMean": 94.509,
+      "dryPct": 93.808,
+      "landShareP": 73.598,
+      "hotShareP": 6.22,
+      "coldShareP": 0.691,
+      "exportPct": 0.078,
+      "zones": [
+        5622,
+        0,
+        0,
+        427,
+        332,
+        112,
+        27,
+        6,
+        59,
+        18,
+        11,
+        234,
+        0
+      ],
+      "eligible": 565,
+      "eligMedian": 97.027,
+      "desPct": 58.761,
+      "forestPct": 10.973,
+      "wetEnough": 63,
+      "wetArid": 0,
+      "veryWet": 17,
+      "wetForest": 14,
+      "ms": 4379,
+      "medianWind": 0.033
+    },
+    {
+      "tag": "plain seed 2470",
+      "res": 128,
+      "active": 4,
+      "total": 9832,
+      "land": 2711,
+      "wet": 7121,
+      "steamPct": 0.281,
+      "meanBoiling": 20,
+      "meanBoilingEvap": 411.291,
+      "all24Hot": 20,
+      "noAnnualEvap": 18,
+      "p95Wind": 10.007,
+      "landP": 0,
+      "landMean": 153.587,
+      "dryPct": 92.364,
+      "landShareP": 61.229,
+      "hotShareP": 6.456,
+      "coldShareP": 1.187,
+      "exportPct": 0.018,
+      "zones": [
+        2273,
+        0,
+        0,
+        123,
+        94,
+        31,
+        3,
+        0,
+        24,
+        12,
+        6,
+        145,
+        0
+      ],
+      "eligible": 170,
+      "eligMedian": 99.252,
+      "desPct": 55.294,
+      "forestPct": 12.353,
+      "wetEnough": 31,
+      "wetArid": 0,
+      "veryWet": 11,
+      "wetForest": 10,
+      "ms": 3810,
+      "medianWind": 0
+    },
+    {
+      "tag": "plain seed 987",
+      "res": 128,
+      "active": 7,
+      "total": 9832,
+      "land": 3422,
+      "wet": 6410,
+      "steamPct": 1.139,
+      "meanBoiling": 42,
+      "meanBoilingEvap": 432.421,
+      "all24Hot": 66,
+      "noAnnualEvap": 37,
+      "p95Wind": 10.468,
+      "landP": 0,
+      "landMean": 136.485,
+      "dryPct": 93.483,
+      "landShareP": 31.057,
+      "hotShareP": 4.975,
+      "coldShareP": 1.367,
+      "exportPct": 0.216,
+      "zones": [
+        2912,
+        0,
+        0,
+        160,
+        115,
+        27,
+        11,
+        0,
+        18,
+        16,
+        4,
+        159,
+        0
+      ],
+      "eligible": 191,
+      "eligMedian": 74.488,
+      "desPct": 60.209,
+      "forestPct": 16.23,
+      "wetEnough": 33,
+      "wetArid": 0,
+      "veryWet": 8,
+      "wetForest": 8,
+      "ms": 5542,
+      "medianWind": 0.031
+    },
+    {
+      "tag": "first islands",
+      "res": 128,
+      "active": 16,
+      "total": 9832,
+      "land": 962,
+      "wet": 8870,
+      "steamPct": 1.251,
+      "meanBoiling": 111,
+      "meanBoilingEvap": 0,
+      "all24Hot": 0,
+      "noAnnualEvap": 0,
+      "p95Wind": 11.686,
+      "landP": 1192.78,
+      "landMean": 2012.81,
+      "dryPct": 41.684,
+      "landShareP": 52.548,
+      "hotShareP": 10.203,
+      "coldShareP": 0,
+      "exportPct": 0,
+      "zones": [
+        261,
+        0,
+        0,
+        60,
+        200,
+        19,
+        0,
+        27,
+        15,
+        1,
+        113,
+        266,
+        0
+      ],
+      "eligible": 375,
+      "eligMedian": 1691.133,
+      "desPct": 53.333,
+      "forestPct": 37.6,
+      "wetEnough": 246,
+      "wetArid": 128,
+      "veryWet": 154,
+      "wetForest": 67,
+      "ms": 1788,
+      "medianWind": 7.832
+    },
+    {
+      "tag": "first islands coupled",
+      "res": 128,
+      "active": 16,
+      "total": 9832,
+      "land": 962,
+      "wet": 8870,
+      "steamPct": 1.443,
+      "meanBoiling": 98,
+      "meanBoilingEvap": 849.889,
+      "all24Hot": 119,
+      "noAnnualEvap": 76,
+      "p95Wind": 11.408,
+      "landP": 813.458,
+      "landMean": 1496.087,
+      "dryPct": 41.372,
+      "landShareP": 44.084,
+      "hotShareP": 8.296,
+      "coldShareP": 1.368,
+      "exportPct": 0.014,
+      "zones": [
+        179,
+        0,
+        0,
+        80,
+        113,
+        68,
+        6,
+        31,
+        104,
+        92,
+        19,
+        270,
+        0
+      ],
+      "eligible": 433,
+      "eligMedian": 944.843,
+      "desPct": 26.097,
+      "forestPct": 34.18,
+      "wetEnough": 210,
+      "wetArid": 0,
+      "veryWet": 108,
+      "wetForest": 80,
+      "ms": 6511,
+      "medianWind": 7.222
+    }
+  ],
+  "profile": [
+    {
+      "tag": "warmup",
+      "res": 64,
+      "active": 9,
+      "ms": 2400.26,
+      "dateMs": 86.654,
+      "split": {
+        "substrate": 44.051,
+        "flood": 17.218,
+        "land": 77.518,
+        "annual": 355.949,
+        "drainageModel": 6.272,
+        "waterCycle": 1363.728,
+        "field": 2266.619,
+        "corridors": 30.307,
+        "ecology": 39.167
+      }
+    },
+    {
+      "tag": "plain",
+      "res": 128,
+      "active": 9,
+      "ms": 5228.899,
+      "dateMs": 240.804,
+      "split": {
+        "substrate": 136.533,
+        "flood": 81.331,
+        "land": 143.986,
+        "annual": 633.205,
+        "drainageModel": 28.224,
+        "waterCycle": 3511.342,
+        "field": 4959.209,
+        "corridors": 99.015,
+        "ecology": 14.759
+      }
+    },
+    {
+      "tag": "plain",
+      "res": 256,
+      "active": 9,
+      "ms": 21217.616,
+      "dateMs": 478.565,
+      "split": {
+        "substrate": 275.816,
+        "flood": 125.38,
+        "land": 379.877,
+        "annual": 2357.632,
+        "drainageModel": 69.932,
+        "waterCycle": 15650.411,
+        "field": 20492.072,
+        "corridors": 252.083,
+        "ecology": 62.068
+      }
+    },
+    {
+      "tag": "plain",
+      "res": 128,
+      "active": 9,
+      "ms": 4982.867,
+      "dateMs": 67.101,
+      "split": {
+        "substrate": 55.304,
+        "flood": 7.494,
+        "land": 33.219,
+        "annual": 606.132,
+        "drainageModel": 25.748,
+        "waterCycle": 3726.598,
+        "field": 4915.611,
+        "corridors": 15.672,
+        "ecology": 1.697
+      }
+    },
+    {
+      "tag": "plain",
+      "res": 256,
+      "active": 9,
+      "ms": 21626.265,
+      "dateMs": 307.948,
+      "split": {
+        "substrate": 201.3,
+        "flood": 21.018,
+        "land": 119.705,
+        "annual": 2814.059,
+        "drainageModel": 11.113,
+        "waterCycle": 16274.456,
+        "field": 21272.036,
+        "corridors": 73.392,
+        "ecology": 6.047
+      }
+    },
+    {
+      "tag": "genesis",
+      "res": 128,
+      "active": 16,
+      "ms": 1444.574,
+      "dateMs": 147.21,
+      "split": {
+        "substrate": 79.306,
+        "flood": 4.448,
+        "land": 132.661,
+        "field": 370.393,
+        "corridors": 1.471,
+        "drainageModel": 27.204,
+        "waterCycle": 899.567,
+        "ecology": 908.841
+      }
+    },
+    {
+      "tag": "genesis coupled",
+      "res": 128,
+      "active": 16,
+      "ms": 6103.61,
+      "dateMs": 153.592,
+      "split": {
+        "substrate": 81.444,
+        "flood": 2.979,
+        "land": 40.724,
+        "annual": 675.989,
+        "drainageModel": 1.258,
+        "waterCycle": 4182.816,
+        "field": 5913.427,
+        "corridors": 10.791,
+        "ecology": 22.589
+      }
+    }
+  ],
+  "ridge": [
+    {
+      "label": "flat",
+      "west": [
+        3.71,
+        239.055,
+        789.082
+      ],
+      "approach": [
+        3.71,
+        284.736,
+        265.638
+      ],
+      "center": [
+        3.71,
+        283.427,
+        264.662
+      ],
+      "ahead": [
+        3.71,
+        282.15,
+        263.7
+      ],
+      "lee": [
+        3.71,
+        278.406,
+        260.809
+      ],
+      "far": [
+        3.71,
+        271.416,
+        255.206
+      ]
+    },
+    {
+      "label": "ridge 2800m",
+      "west": [
+        3.71,
+        239.055,
+        789.082
+      ],
+      "approach": [
+        2.537,
+        3389.48,
+        1052.412
+      ],
+      "center": [
+        1.365,
+        1613.965,
+        1055.5
+      ],
+      "ahead": [
+        2.537,
+        85.088,
+        81.004
+      ],
+      "lee": [
+        3.71,
+        84.254,
+        80.282
+      ],
+      "far": [
+        3.71,
+        82.644,
+        78.835
+      ]
+    },
+    {
+      "label": "two cool coasts, central high temperature",
+      "west": [
+        4.84,
+        245.036,
+        1016.996
+      ],
+      "approach": [
+        2.025,
+        3780.235,
+        1346.664
+      ],
+      "center": [
+        0,
+        5850.422,
+        1327.449
+      ],
+      "ahead": [
+        -2.025,
+        3780.235,
+        1346.664
+      ],
+      "lee": [
+        -4.704,
+        645.091,
+        586.995
+      ],
+      "far": [
+        -4.84,
+        245.036,
+        1016.996
+      ]
+    },
+    {
+      "label": "two hot coasts, central low temperature",
+      "west": [
+        -4.84,
+        89.509,
+        1201.962
+      ],
+      "approach": [
+        -2.025,
+        0,
+        0
+      ],
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "ahead": [
+        2.025,
+        0,
+        0
+      ],
+      "lee": [
+        4.704,
+        0,
+        0
+      ],
+      "far": [
+        4.84,
+        89.509,
+        1201.962
+      ]
+    },
+    {
+      "label": "warm water just below nominal boiling",
+      "west": [
+        0,
+        4137.587,
+        4137.587
+      ],
+      "approach": [
+        0,
+        4137.587,
+        4137.587
+      ],
+      "center": [
+        0,
+        4137.587,
+        4137.587
+      ],
+      "ahead": [
+        0,
+        4137.587,
+        4137.587
+      ],
+      "lee": [
+        0,
+        4137.587,
+        4137.587
+      ],
+      "far": [
+        0,
+        4137.587,
+        4137.587
+      ]
+    },
+    {
+      "label": "water just above nominal boiling",
+      "west": [
+        0,
+        0,
+        0
+      ],
+      "approach": [
+        0,
+        0,
+        0
+      ],
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "ahead": [
+        0,
+        0,
+        0
+      ],
+      "lee": [
+        0,
+        0,
+        0
+      ],
+      "far": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "pair": [
+    {
+      "spacing": 30,
+      "res": 129,
+      "offsetMi": 3.659,
+      "active": 2,
+      "water": 1,
+      "mid": [
+        180.189,
+        0,
+        0,
+        136.171,
+        136.171
+      ],
+      "east": [
+        183.122,
+        0,
+        0,
+        138.783,
+        138.783
+      ],
+      "north": [
+        178.701,
+        0,
+        0,
+        134.846,
+        134.846
+      ]
+    },
+    {
+      "spacing": 40,
+      "res": 129,
+      "offsetMi": 4.878,
+      "active": 2,
+      "water": 1,
+      "mid": [
+        121.975,
+        0,
+        0,
+        434.054,
+        84.328
+      ],
+      "east": [
+        125.014,
+        3.983,
+        0,
+        555.566,
+        95.033
+      ],
+      "north": [
+        120.473,
+        0,
+        7.959,
+        0.882,
+        98.232
+      ]
+    },
+    {
+      "spacing": 50,
+      "res": 129,
+      "offsetMi": 6.098,
+      "active": 2,
+      "water": 1,
+      "mid": [
+        76.251,
+        0,
+        0,
+        0.275,
+        43.516
+      ],
+      "east": [
+        79.476,
+        8.209,
+        0,
+        242.016,
+        55.211
+      ],
+      "north": [
+        74.728,
+        0,
+        8.19,
+        0.121,
+        50.105
+      ]
+    },
+    {
+      "spacing": 50,
+      "res": 257,
+      "offsetMi": 5.976,
+      "active": 2,
+      "water": 1,
+      "mid": [
+        76.251,
+        0,
+        0,
+        0.309,
+        43.516
+      ],
+      "east": [
+        79.349,
+        8.204,
+        0,
+        245.544,
+        55.07
+      ],
+      "north": [
+        74.788,
+        0,
+        8.185,
+        0.126,
+        50.164
+      ]
+    },
+    {
+      "spacing": 55,
+      "res": 129,
+      "offsetMi": 6.707,
+      "active": 2,
+      "water": 1,
+      "mid": [
+        54.983,
+        0,
+        0,
+        0.116,
+        23.655
+      ],
+      "east": [
+        59.859,
+        8.309,
+        0,
+        139.925,
+        33.852
+      ],
+      "north": [
+        52.411,
+        0,
+        8.242,
+        0.049,
+        25.071
+      ]
+    },
+    {
+      "spacing": 60,
+      "res": 129,
+      "offsetMi": 7.317,
+      "active": 2,
+      "water": 1,
+      "mid": [
+        26.169,
+        0,
+        0,
+        0,
+        0
+      ],
+      "east": [
+        31.406,
+        8.358,
+        0,
+        0,
+        0
+      ],
+      "north": [
+        23.855,
+        0,
+        8.208,
+        0,
+        0
+      ]
+    }
+  ],
+  "eligibility": [
+    {
+      "label": "islands",
+      "desertAbove1m": 128,
+      "meanAbove113F": 128,
+      "zeroMoisture": 128
+    },
+    {
+      "label": "plain",
+      "desertAbove1m": 13,
+      "meanAbove113F": 10,
+      "zeroMoisture": 0
+    }
+  ],
+  "origin": {
+    "active": 0,
+    "cells": 9832,
+    "ice": 9832,
+    "liquidBelow": 0,
+    "condensationRisk": 9832,
+    "sampleK": 35.494,
+    "sampleF": -395.78
+  },
+  "offlineEdgeProbe": {
+    "browser": "Edge 159.0.4402.72 headless",
+    "adapter": "NVIDIA Pascal",
+    "fallback": false,
+    "correct": 1024,
+    "invocations": 1024,
+    "note": "Simple integer compute shader run in a worker on a local file origin. Capability check only."
+  }
+}
