@@ -1,3 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunwell Spacing | Sunwell Atlas</title>
+<link rel="stylesheet" href="study.css">
+</head>
+<body>
+<nav><a href="../index.html">Sunwell Atlas</a> / <a href="index.html">Design studies</a> / Sunwell Spacing</nav>
 <div id="sunwell-spacing">
   <style>
     #sunwell-spacing .sp-label{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
@@ -41,7 +51,6 @@
   </div>
 </div>
 <script type="module">
-import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
 const root = document.getElementById("sunwell-spacing")
 const el = key => root.querySelector("#ss-" + key)
 const defaults = {diameterMiles:5, daylightHours:12, backgroundWatts:0.1, amplitudeDiameters:25, starKelvin:3000, location:"corner"}
@@ -113,19 +122,27 @@ function render() {
     const x=start+(end-start)*i/240
     return {miles:x*d,kelvin:equilibrium(x)}
   })
-  const marks=[]
-  for(const level of thresholds) {
-    const offset=level.temp===133?"CO₂":"Air"
-    marks.push(Plot.ruleY([level.temp],{stroke:level.color,strokeDasharray:level.dash}))
-    marks.push(Plot.text([{x:end*d,y:level.temp,tag:offset}],{x:"x",y:"y",text:"tag",dx:6,textAnchor:"start"}))
+  // Keep the chart usable under file:// without a remote module.
+  const X=miles=>52+610*(miles/d-start)/(end-start), Y=k=>235-k*210/320
+  const marks=['<svg role="img" aria-label="Temperature by spacing" viewBox="0 0 710 288" width="100%" fill="currentColor" font-size="13">']
+  for(const k of [0,80,160,240,320]){
+    marks.push('<path stroke="var(--border)" d="M52 '+Y(k)+'h610"/>',
+      '<text x="44" text-anchor="end" y="'+(Y(k)+4)+'">'+k+'</text>')
   }
-  marks.push(Plot.lineY(rows,{x:"miles",y:"kelvin",stroke:"var(--viz-series-1)",tip:{format:{x:",.0f",y:".1f"}}}))
-  for(const level of thresholds) {
-    if(level.s>=start && level.s<=end) marks.push(Plot.dot([{x:level.s*d,y:level.temp}],{x:"x",y:"y",fill:level.color,r:4}))
+  for(let i=0;i<=4;i++){
+    const miles=d*(start+i*(end-start)/4)
+    marks.push('<text text-anchor="middle" y="256" x="'+X(miles)+'">'+fmt(Math.round(miles))+'</text>')
   }
-  const spec={height:243,marginRight:40,marginLeft:42,marginBottom:43,x:{label:"Adjacent well spacing (mi)",domain:[start*d,end*d],tickFormat:",.0f"},y:{label:"Temperature (K)",domain:[0,320],grid:true},marks}
-  if(view) view.update(spec)
-  else view=Plot.mount(el("plot"),spec)
+  for(const level of thresholds){
+    const y=Y(level.temp)
+    marks.push('<path d="M52 '+y+'h610" stroke="'+level.color+'" stroke-dasharray="'+level.dash+'"/>',
+      '<text x="668" y="'+(y+4)+'">'+level.name+'</text>')
+    if(level.s>=start&&level.s<=end)marks.push('<circle cx="'+X(level.s*d)+'" cy="'+y+'" r="4" fill="'+level.color+'"/>')
+  }
+  marks.push('<text x="52" y="15">Temperature (K)</text><text x="357" y="280" text-anchor="middle">Adjacent well spacing (mi)</text>',
+    '<polyline fill="none" stroke="var(--viz-series-1)" stroke-width="2" points="'+rows.map(p=>X(p.miles)+','+Y(p.kelvin)).join(' ')+'"/>')
+  for(const p of rows)marks.push('<circle cx="'+X(p.miles)+'" cy="'+Y(p.kelvin)+'" r="5" fill="transparent"><title>'+fmt(p.miles)+' mi, '+fmt(p.kelvin)+' K</title></circle>')
+  el("plot").innerHTML=marks.join('')+'</svg>'
 }
 restore(window.openai?.widgetState)
 for(const [key,id] of Object.entries(fields)) {
@@ -143,3 +160,5 @@ window.addEventListener("openai:set_globals",e=>{
   if(globals && "widgetState" in globals) restore(globals.widgetState)
 })
 </script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Sunwell Atlas · Seasons</title>
+<title>Sunwell Atlas · The living plain</title>
 <style>
 :root{--bg:#091119;--panel:#101b25;--raised:#172634;--line:#273642;--ink:#e7edf1;--muted:#99afbe;--brass:#f3c881;--sea:#75d1c1;--cool:#82bdeb;--red:#fa9873;--sans:"Segoe UI",system-ui,sans-serif;--mono:Consolas,"SFMono-Regular",monospace}
 *{box-sizing:border-box}
@@ -323,6 +323,33 @@ dialog::backdrop{background:#03080dc9}
  #quarters{width:100%}#quarters button{flex:1}
  #stage.inYear{min-height:785px}
 }
+#typeTable{display:grid;grid-template-columns:18px 1fr 1fr;gap:4px 6px;margin-top:12px;color:#becfdc;font:12px var(--mono)}
+#typeTable small{font:11px var(--sans)}
+#typeTable span{text-align:right}
+#rateNote,#clocksNote,#trackNote{display:block;margin-top:6px}
+#clockReadout,#liveStar,#spotlight{font-size:12px;line-height:1.65;margin-top:9px;color:#b7c9d6}
+#clockReadout b,#liveStar b{font-weight:500;color:#ffdda5}
+#clockReadout .pair{display:flex;background:#0a1722;border-radius:6px;padding:8px 10px;justify-content:space-between}
+#clockReadout .pair b{font:17px Georgia,serif;display:block}
+#spotlight{border-radius:7px;background:#132934;padding:9px 10px}
+#spotlight strong{display:block;color:#f4ce8a;font:16px Georgia,serif;text-wrap:balance}
+#oceanTime,#sunlightBar{display:flex;align-items:center;justify-content:center;gap:8px;background:#10212e;padding:7px}
+#sunlightBar select{max-width:160px}
+#oceanTime button{padding:4px 8px;font-size:12px}
+#layers{justify-content:space-evenly}
+#layers button{font-size:12px;padding:0 3px}
+@media(min-width:981px) and (max-width:1310px),(max-width:815px){
+ #layers{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+ #layers button{grid-column:span 2;font-size:11.5px;padding:0 1px}
+ #layers button:nth-child(2),#layers button:nth-child(3){grid-column:span 3}
+}
+@media(max-width:580px){
+ #layers{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #layers button,#layers button:nth-child(2),#layers button:nth-child(3){grid-column:auto;font-size:11px}
+ #layers button:nth-child(3){grid-column:span 2}
+ #sunlightBar select{max-width:127px}
+ #typeTable{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -358,6 +385,7 @@ dialog::backdrop{background:#03080dc9}
    <div class="between"><h2>World</h2><button id="defaults" class="small ghost">Reset</button></div>
    <label class="smalltext" for="sample">Starting scenario</label>
    <select id="sample">
+    <option value="plain">The living plain</option><option value="birth">First islands · Ocean start</option>
     <option value="solstice">The Long Thaw</option><option value="midnight">Two summers</option>
     <option value="shore">The Drowned Crown</option><option value="icefield">The buried seas</option>
     <option value="fading">A fading K star</option><option value="four">Four stellar classes</option>
@@ -379,13 +407,24 @@ dialog::backdrop{background:#03080dc9}
    </div>
    <small id="pinned" hidden></small>
   </div>
-  <details id="weather" open><summary><i data-icon="time"></i>Seasonal climate</summary>
-    <label class="flex control"><input type="checkbox" id="seasons" data-setting> Simulate a 360-day year</label>
+  <details id="births" open><summary><i data-icon="sun"></i>Stars &amp; formation</summary>
+    <label class="control flex"><input type="checkbox" id="tracks" data-setting> Mass-based stellar evolution</label>
+    <div id="rangeInputs">
+      <div class="control between"><label for="solarD">Sun diameter (mi)</label><input type="number" id="solarD" min="2" max="30" step="any" data-setting></div>
+      <div id="typeTable"></div>
+    </div>
+    <div class="control between"><label for="rate">Births / Myr idle</label><input type="number" min="0" max="100" step="any" id="rate" data-setting></div>
+    <small id="rateNote"></small>
+  </details>
+  <details id="weather"><summary><i data-icon="time"></i>Seasonal climate</summary>
+    <label class="flex control"><input type="checkbox" id="seasons" data-setting> Simulate seasonal climate</label>
     <div id="annualInputs">
+     <label class="flex control"><input type="checkbox" id="localClocks" data-setting> Vary both periods by hex</label>
+     <small id="clocksNote"></small>
      <div id="orbitFields"></div>
-     <small>At 100% the longest day lasts 24 hours. Higher values extend the polar season.</small>
+     <small>At 100% a sun can stay up for an entire rotation. Higher values sustain the extremes.</small>
      <div id="phaseFields"></div>
-     <small>Two groups of wells peak this many days apart.</small>
+     <small id="phaseHint">Two groups of wells peak this many days apart.</small>
      <div id="thermalFields"></div>
      <label for="mixed" class="smalltext">Ocean mixing depth</label>
      <select id="mixed" data-setting>
@@ -399,6 +438,9 @@ dialog::backdrop{background:#03080dc9}
   </details>
   <details id="ground"><summary><i data-icon="land"></i>Oceans &amp; geology</summary>
     <label class="flex control"><input type="checkbox" id="terrain" data-setting> Model terrain and water</label>
+    <label class="flex control"><input type="checkbox" id="genesis" data-setting> Start under an ocean</label>
+    <div id="primordial" hidden><div class="between control"><label for="oceanFloor">Initial depth (m)</label><input type="number" id="oceanFloor" min="100" max="6000" step="1" data-setting></div>
+    <small>At year zero every well starts below the sea.</small></div>
     <div id="geoControls"></div>
     <small id="geoExplain">Sea level follows the outer boundary. Lakes fill a fraction of the height to their outlet.</small>
   </details>
@@ -419,14 +461,15 @@ dialog::backdrop{background:#03080dc9}
   <details id="lives"><summary><i data-icon="time"></i>Stellar lifetimes</summary>
     <small>Campaign years per generation</small>
     <div id="lifeInputs"></div>
-    <div class="between"><label for="rest">Mean dormancy</label><input type="number" id="rest" min="10000" max="10000000" step="1" data-setting></div>
-    <small>Each gap varies by up to 40% around the mean. Changing a duration rebuilds the timeline.</small>
+    <small>Each gap varies by up to 40% from the mean. With mass-based evolution the lifetimes above are class references. Changes rebuild the timeline.</small>
   </details>
   <details id="stars"><summary><i data-icon="tune"></i>Sun types &amp; height</summary>
-   <div class="control"><h3 class="flex"><i class="swatch" style="background:var(--red)"></i>M · Red dwarf</h3><div id="redFields"></div></div>
+   <small id="trackNote">Turn off mass-based evolution for fixed templates. Edit individual wells under Selected hex.</small>
+   <div id="fixedTypes"><div class="control"><h3 class="flex"><i class="swatch" style="background:var(--red)"></i>M · Red dwarf</h3><div id="redFields"></div></div>
    <div class="control"><h3 class="flex"><i class="swatch" style="background:#ffb745"></i>K · Orange dwarf</h3><div id="orangeFields"></div></div>
    <div class="control"><h3 class="flex"><i class="swatch" style="background:#fff2b7"></i>G · Sunlike star</h3><div id="sunFields"></div></div>
    <div class="control"><h3 class="flex"><i class="swatch" style="background:#bae2ff"></i>F · Yellow-white star</h3><div id="whiteFields"></div></div>
+   </div>
    <div id="height"></div><small>Peak height in caldera radii for all classes.</small>
   </details>
   <details><summary><i data-icon="wind"></i>Atmosphere &amp; heat</summary>
@@ -462,6 +505,10 @@ dialog::backdrop{background:#03080dc9}
     <small>15-day steps</small>
    </div>
   </div>
+  <div id="sunlightBar" hidden>
+    <select id="fluxMode" data-setting aria-label="Illumination interval"><option value="0">Climate mean</option><option value="1">Selected day</option></select>
+    <small>1 Earth = 340.25 W/m² before atmospheric losses</small>
+  </div>
   <div id="terrainBar">
    <select id="atlas" data-setting aria-label="Terrain view"><option value="0">Shaded relief</option><option value="1">Water &amp; ice</option><option value="2">Geology</option></select>
    <label for="oceanLevel">Sea level</label>
@@ -471,7 +518,7 @@ dialog::backdrop{background:#03080dc9}
   <div id="historyBar" hidden>
    <span class="label">History</span>
    <select id="metric" data-setting aria-label="History map measure"><option value="0">Last in range</option><option value="1">Time in range</option><option value="2">Drowned sites</option></select>
-   <select id="range" data-setting aria-label="Historical temperature range"><option value="0">Mild · 0 to 30°C</option><option value="1">−100 to 60°C</option></select>
+   <select id="range" data-setting aria-label="Historical temperature range"><option value="0">Mild · 32 to 86°F</option><option value="1">−148 to 140°F</option></select>
    <select id="lookback" data-setting aria-label="History window in years"><option value="1000">1,000 yr</option><option value="10000">10,000 yr</option><option value="50000">50,000 yr</option><option value="250000">250,000 yr</option><option value="1000000">1M yr</option><option value="5000000">5M yr</option></select>
   </div>
   <div id="mapFrame">
@@ -488,6 +535,11 @@ dialog::backdrop{background:#03080dc9}
    <div id="mapinfo"><div><div id="scale"></div><div id="line"></div></div><span id="zoom"></span></div>
    <div id="readout" class="floating"></div>
    <div id="busy" class="floating" role="status">Calculating…</div>
+  </div>
+  <div id="oceanTime" hidden>
+    <span class="eyebrow">Ocean age</span>
+    <button data-age="0">Origin</button><button data-age="250000">250k</button>
+    <button data-age="1000000">1M</button><button data-age="5000000">5M</button>
   </div>
   <div id="timeline">
     <div class="dateLine flex">
@@ -521,8 +573,9 @@ dialog::backdrop{background:#03080dc9}
   <div class="block">
    <div class="between"><h2>World overview</h2><span id="livecount"></span></div>
    <div class="keyresult"><span id="mainValue"></span><span id="mainArea"></span></div>
-   <span class="smalltext" id="rangeTitle">Habitable range · −100 to 60°C</span>
+   <span class="smalltext" id="rangeTitle">Habitable range · −148 to 140°F</span>
    <div id="strip"></div>
+   <div id="spotlight" hidden></div>
    <div id="yearPlot" hidden></div>
    <div class="metrics" id="counts"></div>
    <div id="yearStats" class="metrics" hidden></div>
@@ -540,6 +593,15 @@ dialog::backdrop{background:#03080dc9}
    </div>
    <div class="between"><h2 id="selectedTitle"></h2><button class="small" id="locate" title="Zoom to this hex">Locate</button></div>
    <div id="coords"></div>
+   <div id="clockReadout"></div>
+   <details id="editClocks" hidden>
+    <summary>Edit local periods</summary>
+    <div class="control between"><label for="dayHours">Day · hours</label><input type="number" id="dayHours" min="8" max="256" step="1"></div>
+    <div class="control between"><label for="orbitDays">Year · Earth days</label><input type="number" id="orbitDays" min="1" max="2922" step="1"></div>
+    <small id="yearRule"></small>
+    <div class="between control"><button class="small" id="pinClock">Apply periods</button><button class="small" id="undoClock">Use seed</button></div>
+   </details>
+   <div id="liveStar"></div>
    <div id="mapSample" hidden></div>
    <div id="timeCard" hidden>
     <div id="lifeHead" class="between"></div>
@@ -560,8 +622,8 @@ dialog::backdrop{background:#03080dc9}
     <option value="dormant">Dormant well</option><option value="absent">No well</option>
    </select>
    <div id="siteFields" class="fieldpair">
-    <label>Diameter (mi)<input id="siteD" type="number" min="0.1" max="100" step="any"></label>
-    <label>Surface (K)<input id="siteT" type="number" min="1500" max="10000" step="any"></label>
+    <label>Reference mi<input id="siteD" type="number" min="0.1" max="100" step="any"></label>
+    <label>Reference K<input id="siteT" type="number" min="1500" max="10000" step="any"></label>
    </div>
    <div class="between control" id="ageEdit"><label for="siteAge">Age in cycle (%)</label><input id="siteAge" type="number" min="0" max="99.99999" step="any"></div>
    <div class="state" id="detail"></div>
@@ -579,19 +641,26 @@ dialog::backdrop{background:#03080dc9}
 <dialog id="guide">
  <div class="guideTop between"><h2>Field guide</h2><button class="icon" aria-label="Close field guide" id="closeHelp"><i data-icon="close"></i></button></div>
  <div class="guide">
+  <h3>Read the living plain</h3>
+  <p>For the world concepts and radial experiments, open the <a href="studies/index.html" target="_blank" rel="noopener">14 earlier design studies</a>.</p>
+  <p>Illumination compares incident energy with Earth’s global mean above the atmosphere, <a href="https://earth.gsfc.nasa.gov/climate/projects/solar-irradiance/science" target="_blank" rel="noopener">1,361 ÷ 4 = 340.25 W/m²</a>. It includes all visible wavelengths and infrared and excludes heat from the ground. Choose Selected day to compare equal 24-hour windows. For daylight duration choose Seasons → Local daylight.</p>
+  <p>Under Selected hex, open Edit local periods to set a rise and fall of 8–256 hours and a seasonal cycle of 1–2,922 Earth days. A 256-hour rotation requires at least 11 Earth days per year. Each well keeps its periods through rebirth. The reference year has 360 Earth days. Advance it on the timeline to follow a long winter.</p>
+  <p>Biomes use mean temperature, extremes, incident light and moisture access across the seasons. Variable clocks use 2,925 days of climate at fixed terrain and stellar age, long enough for the slowest well to complete a cycle. Nearby open water supplies moisture. Distance and uphill barriers reduce it. Dry terrain without a water model assumes moderate moisture. Rainfall, prevailing winds and soils remain unmodeled.</p>
+  <h3>First islands</h3>
+  <p>This scenario starts underwater. Advance the timeline to see births build volcanic rims, lift a broad mantle dome and depress the outer crust. A proxy for radiant exposure deepens the central pit. Cooling, sinking and erosion leave a sediment skirt. Changing sea level reveals submerged land. The sea never decides where a sun forms.</p>
   <h3>Follow a year in the Long Thaw</h3>
   <p>Start with Seasons. The ring in hex #05 marks a sample of dry land. Click any point to plot its climate. The teal line tracks temperature, gold bars show local daylight and a dashed line marks freezing when the annual cycle crosses it. Click the plot to visit that date. Save / export includes the selected sample’s 24 observations.</p>
   <p>The top slider changes the day of a 360-day year in 15-day steps. The four shortcuts jump to days 1, 91, 181 and 271 of the reference calendar. The bottom timeline changes which generation of stars is shining. Each annual calculation holds that generation and terrain fixed. Older saved worlds keep their previous equilibrium climate until you enable Seasons.</p>
-  <p>Try Two summers for regions in opposite seasons. Temperature, Biomes, Habitat, Cold traps, Water &amp; ice and Routes follow the chosen day. Annual highs and lows can occur on different dates across the map. Influence compares mean stellar heating over the year. History uses equilibrium at annual mean heating to keep long surveys lightweight. The overview always reports the selected date.</p>
+  <p>Try Two summers for regions in opposite seasons. Temperature, Habitat, Cold traps, Water &amp; ice and Routes follow the chosen day. Annual highs and lows can occur on different dates across the map. Influence compares mean stellar heating over the year. History uses equilibrium at annual mean heating to keep long surveys lightweight. The overview always reports the selected date.</p>
   <h3>What makes a polar night?</h3>
-  <p>The vertical motion of the suns follows two regional cycles, A and B. The seed assigns a cycle to each well. The offset separates their summer peaks symmetrically around day 91. All suns share local noon. The number of hours a sun spends above the rim follows a sine wave centered on 12 hours, limited to 0–24 hours. A 100% variation reaches those limits at the peak. Larger values sustain them for weeks.</p>
-  <p>Each sun radiates isotropically at the same intrinsic power throughout a day. It traverses the daytime arc over the available daylight interval. Above-ground heating scales with daylight, while power carried out of the well at night scales with the remaining hours. Nearby wells can therefore warm a dark area. Average power over a year is preserved.</p>
-  <p>The local daylight map counts the longest overlapping day among suns meeting the reference threshold. This is a campaign proxy for useful daylight. The threshold uses direct absorbed flux in W/m² at the sample under a 12-hour day, before redistribution. It changes growing conditions and the daylight map only. Set it to zero to count every risen sun in the sample, even a very distant one. A local night can still have faint light from other wells.</p>
+  <p>With varying periods switched off, the suns follow two regional cycles, A and B. The seed assigns a cycle to each well. The offset separates their summer peaks symmetrically around day 91. All suns share local noon. The number of hours a sun spends above the rim follows a sine wave centered on 12 hours, limited to 0–24 hours. A 100% variation reaches those limits at the peak. Larger values sustain them for weeks.</p>
+  <p>Each sun radiates isotropically at the same intrinsic power throughout a day. It traverses the daytime arc over the available daylight interval. Above-ground heating scales with daylight, while power carried out of the well at night scales with the remaining hours. Nearby wells can therefore warm a dark area. In shared-noon mode average power over a full year is preserved.</p>
+  <p>The local daylight map combines all qualifying suns. With local periods it counts each lit half-hour only once, including overlapping rises. A 24-hour night can be part of a long rotation or a polar season. This is a campaign proxy for useful daylight. The threshold uses direct absorbed flux in W/m² at the sample under a 12-hour day, before redistribution. It changes growing conditions and the daylight map only. The living plain starts at 20 W/m². Set it to zero to count every risen sun in the sample, even a very distant one. A local night can still have faint light from other wells.</p>
   <h3>Heat storage, thaw and travel</h3>
-  <p>The model balances incoming heat against outgoing radiation in 15-day steps and repeats the year to reduce dependence on the initial temperature. Its <a target="_blank" rel="noopener" href="https://doi.org/10.1029/2019JE006222">energy-balance reference</a> gives effective capacities of 5.25 MJ/m²/K over land and 10.5 over ice. Liquid water adds 4.2 per meter to the land value. Mixing depth is limited by the basin depth and rounded down to a modeled layer of 1, 5, 10, 25, 50 or 100 m. Very shallow water uses the land capacity.</p>
+  <p>The model balances heating and radiation every 15 days. Local clocks integrate light in half-hour bins, then average the heat over each step. The model warms up for 720 days. Shared clocks repeat one year until nearly stable. Short temperature extremes and narrow travel windows may be missed. Its <a target="_blank" rel="noopener" href="https://doi.org/10.1029/2019JE006222">energy-balance reference</a> gives effective capacities of 5.25 MJ/m²/K over land and 10.5 over ice. Liquid water adds 4.2 per meter to the land value. Mixing depth is limited by the basin depth and rounded down to a modeled layer of 1, 5, 10, 25, 50 or 100 m. Very shallow water uses the land capacity.</p>
   <p>A surface layer up to half a meter thick absorbs or releases latent heat at freezing. Slush marks this transition. The Heat storage slider scales capacity and latent heat together. Setting it to zero gives instant equilibrium. With terrain enabled, the lapse correction shifts the freezing threshold. The ice model approximates a surface layer and does not resolve ice dynamics or currents.</p>
-  <p>Growing days count dry-land intervals with 5–35°C and at least 8 hours of local daylight. Land travel uses −100 to 60°C. Open water counts liquid intervals above 0°C and below 100°C. These totals may include separated windows. A 60°C swing is a campaign marker for a severe annual contrast.</p>
-  <p>Allow ice routes adds a campaign travel rule. Water must be below −5°C on two successive samples including today and at least −100°C today. The check wraps across the end of the year. Blue terrain in Routes shows eligible ice. The rule makes no prediction of load-bearing strength. Land area and land connectivity metrics continue to exclude water. Route counts change as mild regions appear or vanish.</p>
+  <p>Growing days count dry-land intervals with 41–95°F and at least 8 hours of local daylight. Land travel uses −148 to 140°F. Open water counts liquid intervals above 32°F and below 212°F. These totals may include separated windows. A 162°F swing is a campaign marker for a severe annual contrast.</p>
+  <p>Allow ice routes adds a campaign travel rule. Water must be below 23°F on two successive samples including today and at least −148°F today. With local clocks it checks the actual preceding interval. Shared clocks repeat the same year. Blue terrain in Routes shows eligible ice. The rule makes no prediction of load-bearing strength. Land area and land connectivity metrics continue to exclude water. Route counts change as mild regions appear or vanish.</p>
   <h3>Explore the Drowned Crown</h3>
   <p>Select Terrain and switch between Shaded relief, Water &amp; ice and Geology. Drag Sea level to redraw the shores. Selecting a point shows its sampled ground elevation, water depth, ice and the well responsible for its strongest volcanic feature. The shaded relief uses an imaginary light for legibility. All suns still radiate equally in every direction.</p>
   <p>Open History and choose Drowned sites. Cyan marks terrain that was once dry and within your chosen temperature band and is now submerged. Historical sea level stays at the selected setting. The ground itself rises, sinks and erodes. The survey suggests where to search for ruins without assuming people lived there.</p>
@@ -602,21 +671,21 @@ dialog::backdrop{background:#03080dc9}
   <p>These are approximate landforms. There is no plate-motion solver, sediment budget or river erosion simulation. Fixed-star mode uses just the present generation. Turn off Model terrain and water to compare the earlier flat climate. Opening Terrain enables the terrain calculation.</p>
   <h3>Ocean, lake or ice?</h3>
   <p>The sea can enter from any low edge of the sampled region. An inland basin drains across its lowest spill point. Lake fill sets how far the water rises from the deepest point toward that outlet. A lake can be above sea level. Changing the map size or resolution may open new connections. The outside ocean is treated as a reservoir with a specified level. This model does not track a fixed water inventory, rainfall, evaporation or flow down sunwells.</p>
-  <p>Basal heat is in milliwatts per square meter. Each generation also leaves local heat that decays after extinction. We add ground heat to stellar heating and use an approximate <a target="_blank" rel="noopener" href="https://ntrs.nasa.gov/api/citations/19930083952/downloads/19930083952.pdf#page=13">6.5°C per km cooling rate</a> up to 9 km above sea level, tapering the correction between 200 and 140 K. Sunlight uses flat geometry, so slopes and mountain shadows do not redirect it.</p>
-  <p>Below freezing, <a target="_blank" rel="noopener" href="https://doi.org/10.1088/0004-637X/774/1/51">conductive ice thickness</a> is estimated in meters as 651 × ln(273.15 / T) / q, where T is surface temperature in kelvins and q is local heat in W/m². Where the bed is deeper, liquid can survive beneath ice. Water uses fresh-water thresholds at a reference pressure. Flooded sites at or above 100°C are flagged as steam hazards. High, cold ground indicates glacier potential only. Actual ice formation, flow and melting take time.</p>
+  <p>Basal heat is in milliwatts per square meter. Each generation also leaves local heat that decays after extinction. We add ground heat to stellar heating and use an approximate <a target="_blank" rel="noopener" href="https://ntrs.nasa.gov/api/citations/19930083952/downloads/19930083952.pdf#page=13">11.7°F per km cooling rate</a> up to 9 km above sea level, tapering the correction between 200 and 140 K. Sunlight uses flat geometry, so slopes and mountain shadows do not redirect it.</p>
+  <p>Below freezing, <a target="_blank" rel="noopener" href="https://doi.org/10.1088/0004-637X/774/1/51">conductive ice thickness</a> is estimated in meters as 651 × ln(273.15 / T) / q, where T is surface temperature in kelvins and q is local heat in W/m². Where the bed is deeper, liquid can survive beneath ice. Water uses fresh-water thresholds at a reference pressure. Flooded sites at or above 212°F are flagged as steam hazards. High, cold ground indicates glacier potential only. Actual ice formation, flow and melting take time.</p>
   <p>Ocean and lake percentages include ice. Steam hazards are counted separately. Habitat always uses dry land. Routes can cross frozen water if the seasonal ice option is enabled. The historical survey recomputes terrain and water for each date on a coarser grid. Use a shorter survey for short-lived events and a smaller sample for local geography.</p>
   <h3>Follow a dying sun</h3>
   <p>Open “A fading K star”. Select the central well and step to the next stage, year +2,819. Compare Habitat and History. In History, choose a point in a gold band to find out how recently its climate was mild. These are possible sites for ruins. Settlement itself is left to the campaign.</p>
   <p>Use the slider for nearby years, enter a year directly or change the scale to recenter on the current date. The − and + buttons move 1% of the selected half-span. Year 0 restores the reference date. Previous and Next stage move across the selected well’s phase boundaries. The world can be explored 10 million years either way.</p>
   <h3>How the suns age</h3>
   <p>Active and absent odds describe year zero. Empty sites stay empty. Each other site gets an independent schedule with a seeded starting age. Birth types and dormant intervals are drawn again for every generation. Each gap lasts 60–140% of the mean. A snapshot need not match the birth mix, particularly after short-lived stars die.</p>
-  <p>In campaign years, M lives 1,000,000, K lives 300,000, G lives 100,000 and F lives 45,000 by default. These adjustable durations and power curves are fictional. All four follow the same five stages. The colored strip tracks the age of one star or dormant interval.</p>
-  <p>During formation (first 1%) output rises from zero to 1.6 times the reference power. The rim rises gradually. Its gas release rate follows the uplift rate and peaks halfway through formation. Youth (1–6%) flickers and settles to 0.9. Maturity (6–90%) increases slowly to 1.1. Senescence (90–97%) peaks at 2.4, 3.5, 5 or 6 for M, K, G or F. The final 3% fades to zero. A dormant well emits no starlight. Its ground can remain warm. Uplift is the fraction of the new rim built. Gas release is relative to that event’s peak. Uplift affects terrain when enabled. Outgassing is an indicator only and does not change atmospheric chemistry.</p>
-  <p>Diameter and temperature define reference power πD²σT⁴ and the engineered well geometry. The age factor scales light and carried heat together. The caldera footprint and daily rise height stay fixed during a life. The basin mask is excluded from habitat. The daily cycle never changes intrinsic brightness. With seasonal climate disabled, each date uses an equinox equilibrium without thermal lag.</p>
+  <p>In campaign years, M lives 1,000,000, K lives 300,000, G lives 100,000 and F lives 45,000 by default. These adjustable durations and power curves are fictional. With stellar tracks enabled, mass adjusts lifetime. Stars up to 0.25 solar masses brighten toward a hot blue stage. Heavier stars expand and cool as giants before leaving hot, compact remnants. These illustrative tracks interpolate effective diameter and temperature. Births per million idle years sets the inverse mean wait for each available well. Setting it to zero suspends future births. The colored strip tracks the age of one star or dormant interval.</p>
+  <p>With stellar tracks off, all classes follow the original five stages. During formation (first 1%) output rises from zero to 1.6 times the reference power. The rim rises gradually. Its gas release rate follows the uplift rate and peaks halfway through formation. Youth (1–6%) flickers and settles to 0.9. Maturity (6–90%) increases slowly to 1.1. Senescence (90–97%) peaks at 2.4, 3.5, 5 or 6 for M, K, G or F. The final 3% fades to zero. A dormant well emits no starlight. Its ground can remain warm. Uplift is the fraction of the new rim built. Gas release is relative to that event’s peak. Uplift affects terrain when enabled. Outgassing is an indicator only and does not change atmospheric chemistry.</p>
+  <p>Diameter and temperature define reference power πD²σT⁴ and the engineered well geometry. The age factor scales light and carried heat together. A giant that outgrows its well forces the caldera and rise height to expand. The basin mask is excluded from habitat. The daily cycle never changes intrinsic brightness. With seasonal climate disabled, each date uses an equinox equilibrium without thermal lag.</p>
   <h3>Formation odds</h3>
   <p>Typical births use the <a target="_blank" rel="noopener" href="https://academic.oup.com/mnras/article/429/2/1725/1048250">Kroupa mass distribution</a> integrated by number with slopes −1.3 below 0.5 solar masses and −2.3 above. I used approximate boundaries of 0.08, 0.58, 0.89, 1.10 and 1.68 solar masses from the <a target="_blank" rel="noopener" href="https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt">Mamajek dwarf sequence</a>. The four classes share 100% of births. These estimates exclude other stellar types.</p>
   <h3>Reading the historical survey</h3>
-  <p>History samples 8 to 48 equally spaced interval midpoints before the chosen date. A separate reading at the chosen date marks land currently in range. Last in range colors former terrain by its most recent qualifying observation. Time in range adds all qualifying intervals, including disconnected episodes. The mild band is 0 to 30°C and the broad band is −100 to 60°C.</p>
+  <p>History samples 8 to 48 equally spaced interval midpoints before the chosen date. A separate reading at the chosen date marks land currently in range. Last in range colors former terrain by its most recent qualifying observation. Time in range adds all qualifying intervals, including disconnected episodes. The mild band is 32 to 86°F and the broad band is −148 to 140°F.</p>
   <p>Click to inspect the nearest grid point. The last observation is approximate. No record means that no sampled date qualified in that window. The historical grid has its own work limit. Short episodes and narrow belts may be missed. Use a smaller world or shorter window for detail. The History CSV adds per-hex coverage and mean total years in range.</p>
   <h3>Explore a patch of the plain</h3>
   <p>Start with a scenario, then change the count, spacing and stellar odds. The seed fixes one random draw per axial coordinate. Changing the count adds or removes outside hexes. Complete rings are symmetric. Partial rings spread evenly around the edge. There are no hidden neighbors outside the sample.</p>
@@ -624,12 +693,13 @@ dialog::backdrop{background:#03080dc9}
   <p>Earlier saves and the original examples open with fixed stars. Turn on Evolve to give them ages. History also enables evolution. Turning Evolve off shows the original fixed templates at their reference power.</p>
   <p>Use the wheel or the zoom buttons, drag to pan and double-click to fit. The map also accepts +, − and 0. Save a world as JSON to reopen it later. Changes stay in memory until you save. PNG captures the full map and its key. CSV includes each hex’s center and sampled coverage.</p>
   <h3>What the maps measure</h3>
-  <p>Temperature uses daily mean heat inputs, with thermal storage when seasonal climate is enabled. The molten caldera is a separate mask. Its 1,500 K reference is used for the cooling area. With no suns, the 0 K limit means no modeled heat source.</p>
-  <p>Habitat uses the campaign’s broad −100 to 60°C range and a mild 0 to 30°C subset. Neither guarantees human survival. Biomes are temperature bands only. Air condensation markers use an initially Earthlike atmosphere and fixed thresholds. They flag possible cold traps without simulating gas removal or pressure changes.</p>
+  <p>Temperature uses mean heat inputs, with thermal storage when seasonal climate is enabled. The molten caldera is a separate mask. Its 1,500 K reference is used for the cooling area. With no suns, the 0 K limit means no modeled heat source.</p>
+  <p>Habitat uses the campaign’s broad −148 to 140°F range and a mild 32 to 86°F subset. Neither guarantees human survival. Air condensation markers use an initially Earthlike atmosphere and fixed thresholds. They flag possible cold traps without simulating gas removal or pressure changes.</p>
+  <h3>Instantaneous temperature bands</h3>
   <div id="biomeKey"></div>
   <h3>Movement and influence</h3>
   <p>Influence colors each point by the largest contribution to its heat budget. Colors repeat beyond 12 active suns. The pointer reports the exact source and share. Wells shows site types separately from climate.</p>
-  <p>Routes connect distinct mild patches through the broad range. Regions connect along shared edges. Routes also allow diagonal steps when both neighboring edges are passable. Each mile costs 1 + (ΔT / 30)², where ΔT is the distance in °C outside the mild range. The network keeps the least expensive links needed to connect each reachable group. It estimates potential migration paths.</p>
+  <p>Routes connect distinct mild patches through the broad range. Regions connect along shared edges. Routes also allow diagonal steps when both neighboring edges are passable. Each mile costs 1 + (ΔT / 54)², where ΔT is the distance in °F outside the mild range. The network keeps the least expensive links needed to connect each reachable group. It estimates potential migration paths.</p>
   <h3>Heat calculation</h3>
   <p>Every sun radiates isotropically throughout its cycle. The reference daytime arc is sinusoidal over 12 hours. Height H defaults to 16 times the caldera radius D(T / 1,500)² / √2, where D is diameter and T is effective temperature in kelvins. The ground absorbs 70% of incoming light.</p>
   <p>On a flat plain the fraction of total stellar power absorbed inside radius r over a day is 0.175 × (2 / π) × atan(r / H). A portion of nighttime power and of daylight absorbed inside the rim enters the outward flow. Beyond the rim, the flow picks up a fraction of each ring’s sunlight and releases energy exponentially with distance.</p>
@@ -656,12 +726,13 @@ function AtlasCore() {
     integral(.08,.5,.3)+.5*integral(.5,b,1.3));
   const birthOdds=bins.map(x=>x/bins.reduce((a,b)=>a+b,0));
   const initial={count:19,spacing:450,seed:'1757',active:45,absent:10,hot:0,res:256,
+    fluxMode:0,tracks:false,solarD:10,rate:1000000/650000,localClocks:false,genesis:false,oceanFloor:1300,
     seasons:false,date:6,seasonView:0,swing:150,lag:60,cutoff:1,inertia:100,mixed:25,iceRoad:false,
     terrain:false,sea:0,fill:78,relief:100,province:1.2,erosion:1400,geothermal:90,atlas:0,
     evolve:true,year:0,span:10000,lookback:10000,range:0,metric:0,mix:0,
     redLife:1000000,orangeLife:300000,sunLife:100000,whiteLife:45000,rest:650000,
     orangeD:7,orangeT:4600,whiteD:14,whiteT:6550,
-    redD:1.5,redT:3000,sunD:10,sunT:5800,rise:16,green:100,wind:30,vent:10,reach:300,linked:true,edits:{}};
+    redD:1.5,redT:3000,sunD:10,sunT:5800,rise:16,green:100,wind:30,vent:10,reach:300,linked:true,periods:{},edits:{}};
   function hash(str){
     let x=2166136261;
     for(let i=0;i<str.length;i++)x=Math.imul(x^str.charCodeAt(i),16777619);
@@ -703,24 +774,97 @@ function AtlasCore() {
     if(phase===3)return 1.1+(peak-1.1)*v;
     return peak*(1-v);
   }
+  // Main-sequence calibration in solar units. The radii apply at the reference
+  // epoch. Birth masses are distributed by number, conditional on spectral bin.
+  const dwarfs=[[.08,.105,2400],[.12,.154,2880],[.2,.233,3200],[.4,.405,3500],
+    [.58,.598,3890],[.73,.713,4600],[.89,.833,5325],[1,1,5772],[1.1,1.134,5990],
+    [1.33,1.473,6550],[1.68,1.74,7310]];
+  function reference(mass,scale){
+    let i=1;
+    while(i<dwarfs.length-1&&mass>dwarfs[i][0])i++;
+    const a=dwarfs[i-1],b=dwarfs[i],x=(mass-a[0])/(b[0]-a[0]);
+    return {d:scale*(a[1]+(b[1]-a[1])*x),t:a[2]+(b[2]-a[2])*x};
+  }
+  function birthMass(kind,u){
+    const i=classes.indexOf(kind),a=edges[i],b=edges[i+1];
+    const sample=(l,h,f,p)=>((1-f)*l**(-p)+f*h**(-p))**(-1/p);
+    if(i>0)return sample(a,b,u,1.3);
+    const cut=integral(.08,.5,.3)/bins[0];
+    return u<cut?sample(.08,.5,u/cut,.3):sample(.5,.58,(u-cut)/(1-cut),1.3);
+  }
+  const trackLow=[
+    [0,0.03,.5,'Formation'],[.003,2.1,1.02,'Contraction'],[.018,.92,.98,'Main sequence'],
+    [.5,1,1,'Main sequence'],[.88,1.09,1.09,'Late main sequence'],[.955,1.12,1.34,'Blue dwarf'],
+    [.978,.89,1.78,'Core contraction'],[.99,.12,2.5,'Hot remnant'],[.993,.065,1.7,'Remnant cooling'],[1,.055,.22,'Dark']];
+  const trackHigh=[
+    [0,.025,.45,'Formation'],[.002,2.7,.73,'Contraction'],[.009,.88,.98,'Main sequence'],
+    [.41,1,1,'Main sequence'],[.81,1.41,1.02,'Subgiant'],[.92,2.6,.86,'Red giant'],
+    [.966,16,.69,'Red giant'],[.978,180,.49,'Core helium burning'],[.979,11,.82,'Core helium burning'],
+    [.99,14,.79,'Late giant'],[.993,130,.52,'Envelope loss'],[.995,.019,4.1,'Remnant cooling'],
+    [.998,.013,1.5,'Remnant cooling'],[1,.012,.12,'Dark']];
+  function track(kind,mass,pos,refD,refT,scale){
+    const low=mass<=.25,points=low?trackLow:trackHigh;
+    let i=0;
+    while(i<points.length-2&&pos>=points[i+1][0])i++;
+    const v=points[i],w=points[i+1],progress=(pos-v[0])/(w[0]-v[0]),u=smooth(progress);
+    const logMix=(a,b)=>a*(b/a)**u;
+    const ratio=(p)=>!low&&p[1]<.1&&p[0]>.9?p[1]*scale/refD:p[1];
+    const temp=p=>!low&&p[1]>5?Math.max(2750,p[2]*refT):p[2]*refT;
+    const diameter=refD*logMix(ratio(v),ratio(w)),temperature=logMix(temp(v),temp(w));
+    let start=i,stop=i+1;
+    while(start>0&&points[start-1][3]===v[3])start--;
+    while(stop<points.length-1&&points[stop][3]===v[3])stop++;
+    return {phase:v[3],left:points[start][0],right:points[stop][0],diameter,temperature,
+      gain:(diameter/refD)**2*(temperature/refT)**4};
+  }
+  const sampleMass=[.18,.73,1,1.33];
+  function validPeriods(p){
+    return !!p&&Number.isInteger(p.dayHours)&&p.dayHours>=8&&p.dayHours<=256&&
+      Number.isInteger(p.orbitDays)&&p.orbitDays<=2922&&p.orbitDays*24>p.dayHours;
+  }
+  function clocks(s,q,r,id){
+    const key=s.seed+'/'+q+'/'+r,clock=hash(key+'/season')<.5?0:1;
+    if(!s.localClocks)return {clock,dayHours:24,orbitDays:360};
+    const pin=s.periods?.[id];
+    const dayHours=validPeriods(pin)?pin.dayHours:8+Math.floor(249*hash(key+'/day'));
+    const first=Math.floor(dayHours/24)+1;
+    const orbitDays=validPeriods(pin)?pin.orbitDays:first+Math.floor((2923-first)*hash(key+'/year'));
+    return {clock,dayHours,orbitDays,seasonPhase:hash(key+'/phase')};
+  }
   // Each cycle starts with a dormant gap, then one star. Generation zero is
   // anchored at year zero or at the date a manual edit was made.
   function well(s,id,q,r){
     const key=s.seed+'/'+q+'/'+r,edit=s.edits[id],roll=100*hash(key+'/status');
-    const anchor=edit?edit.kind:roll<s.active?drawType(s,key,0):
+    const naturalSea=s.genesis&&!edit;
+    const anchor=edit?edit.kind:naturalSea?(roll>=100-s.absent?'absent':'dormant'):roll<s.active?drawType(s,key,0):
       roll>=100-s.absent?'absent':'dormant';
     const fixed=anchor==='absent'||!s.evolve;
     const kindAt=g=>g===0&&classes.includes(anchor)?anchor:drawType(s,key,g);
-    const gap=g=>Math.round(s.rest*(.6+.8*hash(key+'/sleep/'+g)));
-    const life=g=>s[kindAt(g)+'Life'];
+    const gap=g=>s.rate===0&&g>=0?60000000:Math.round((s.rate>0?1000000/s.rate:s.rest)*(.6+.8*hash(key+'/sleep/'+g)));
+    const records=new Map();
+    function star(g){
+      if(records.has(g))return records.get(g);
+      const kind=kindAt(g),typical=sampleMass[classes.indexOf(kind)];
+      const mass=!s.tracks?typical:edit&&g===0&&classes.includes(anchor)?edit.mass??typical:birthMass(kind,hash(key+'/mass/'+g));
+      const duration=Math.round(s[kind+'Life']*(s.tracks?Math.max(.35,Math.min(4,(typical/mass)**(kind==='red'?1.7:2.8))):1));
+      const data={kind,mass,duration};
+      records.set(g,data);return data;
+    }
+    const life=g=>star(g).duration;
     let gen=0,start=0;
     if(!fixed){
-      const frac=edit?.age??hash(key+'/age');
+      const frac=naturalSea?0:edit?.age??hash(key+'/age');
       const length=anchor==='dormant'?gap(0):life(0);
       start=(edit?.year??0)-Math.round(frac*(length-1))+(anchor==='dormant'?length:0);
+      if(!s.rate&&anchor==='dormant')start=(edit?.year??0)+30000000;
     }
+    const initialStart=start;
     // The cursor can be walked in either direction and reused for nearby dates.
     return year=>{
+      if(s.genesis&&anchor!=='absent'&&(year<0||naturalSea&&year<initialStart)){
+        return {kind:'dormant',live:false,d:0,t:0,a:0,h:0,gain:0,phase:'Primordial sea',begin:null,end:null,
+          phaseStart:null,phaseEnd:null,gen:0,age:0,position:0,progress:0,uplift:0,ventPulse:0,first:initialStart,upcoming:kindAt(0)};
+      }
       let kind=anchor,phase=anchor==='absent'?'No well':'Fixed',gain=1;
       let begin=null,end=null,phaseStart=null,phaseEnd=null,age=0,progress=0,position=0;
       if(!fixed){
@@ -742,10 +886,22 @@ function AtlasCore() {
       }
       const live=classes.includes(kind);
       const pinned=edit&&gen===0&&anchor===kind;
-      const d=live?(pinned?edit.d??s[kind+'D']:s[kind+'D']):0;
-      const t=live?(pinned?edit.t??s[kind+'T']:s[kind+'T']):0;
-      const a=d*Math.SQRT1_2*(t/1500)**2;
-      return {kind,live,d,t,a,h:a*s.rise,gain:live?gain:0,phase,begin,end,phaseStart,phaseEnd,
+      const mass=live?star(gen).mass:0;
+      const ref=live&&s.tracks?reference(mass,s.solarD):{d:s[kind+'D'],t:s[kind+'T']};
+      const d=live?(pinned?edit.d??ref.d:ref.d):0;
+      const t=live?(pinned?edit.t??ref.t:ref.t):0;
+      let diameter=d,temperature=t;
+      if(live&&!fixed&&s.tracks){
+        const v=track(kind,mass,position,d,t,s.solarD);
+        phase=v.phase;diameter=v.diameter;temperature=v.temperature;gain=v.gain;
+        phaseStart=begin+Math.ceil(v.left*(end-begin));
+        phaseEnd=begin+Math.ceil(v.right*(end-begin));
+        progress=(year-phaseStart+.5)/(phaseEnd-phaseStart);
+      }
+      const refA=d*Math.SQRT1_2*(t/1500)**2;
+      const a=Math.max(refA,diameter*.55);
+      const stopped=!s.rate&&kind==='dormant'&&gen>=0;
+      return {kind,live,d,t,mass,diameter,temperature,refA,stopped,a,h:a*s.rise,gain:live?gain:0,phase,begin,end,phaseStart,phaseEnd,
         uplift:phase==='Formation'?smooth(progress):live?1:0,
         ventPulse:phase==='Formation'?4*progress*(1-progress):0,
         gen,age,progress,position,upcoming:!fixed&&kind==='dormant'?kindAt(gen):null};
@@ -755,7 +911,7 @@ function AtlasCore() {
     const cells=[];
     function add(q,r){
       const id=cells.length,[x,y]=pos(q,r);
-      cells.push({id,q,r,x,y,...well(s,id,q,r)(s.year)});
+      cells.push({id,q,r,x,y,...clocks(s,q,r,id),...well(s,id,q,r)(s.year)});
     }
     add(0,0);
     // Append the sides of each shell in turn. Partial shells grow on all six sides.
@@ -797,9 +953,9 @@ function AtlasCore() {
     return {vals,cut:a*a,offset:Math.log(a)*BINS};
   }
   function flux(prof,distSq){
-    if(distSq<=prof.cut)return prof.vals[0];
+    if(distSq<=prof.cut)return prof.vals[0]*(prof.factor??1);
     const x=Math.log(distSq)*(.5*BINS)-prof.offset, i=Math.max(0,Math.floor(x));
-    return prof.vals[i]+(x-i)*(prof.vals[i+1]-prof.vals[i]);
+    return (prof.vals[i]+(x-i)*(prof.vals[i+1]-prof.vals[i]))*(prof.factor??1);
   }
   function outgoing(k,green){
     return SIG*k**4*(1-.00385*green*Math.min(1,Math.max(0,(k-180)/108)));
@@ -817,11 +973,24 @@ function AtlasCore() {
     }
     return (u+l)/2;
   }
+  // With linked transport, the profile depends only on r/a. Share one table
+  // across stellar masses. The factor also handles unusually large photospheres.
+  function cachedProfile(c,s,far,cache){
+    if(s.linked){
+      if(!cache.has('unit'))cache.set('unit',profile({a:1,h:s.rise,d:Math.SQRT2,t:1500},s,far*20));
+      const a=c.a;
+      return {vals:cache.get('unit').vals,cut:a*a,offset:Math.log(a)*BINS,
+        factor:(c.d*Math.SQRT1_2*(c.t/1500)**2/a)**2};
+    }
+    const key=c.d+'-'+c.t+'-'+c.a;
+    // A long survey can have thousands of unique masses with fixed transport.
+    if(cache.size>=512&&!cache.has(key))cache.clear();
+    if(!cache.has(key))cache.set(key,profile(c,s,far));
+    return cache.get(key);
+  }
   function sources(cells,s,far,cache=new Map()){
     return cells.filter(c=>c.live).map(c=>{
-      const key=c.d+'-'+c.t;
-      if(!cache.has(key))cache.set(key,profile(c,s,far));
-      return {...c,p:cache.get(key)};
+      return {...c,p:cachedProfile(c,s,far,cache)};
     });
   }
   function point(x,y,stars,s){
@@ -968,24 +1137,31 @@ function AtlasCore() {
       }
       const ridge=Math.max(0,1-Math.abs(fold)*4);
       z[k]=(3950*crust+1370*fold+820*hills+1250*ridge*ridge-480)*s.relief/100;
+      if(s.genesis)z[k]=-s.oceanFloor*(1-.36*Math.tanh(z[k]/3000));
       warp[k]=noise(x*5+13,y*5+11)*.12+noise(x*18,y*18+7)*.055;
     }
     return {n,step,x0,y0,z,warp,owner};
   }
   // Reconstruct the last six stellar generations, walking exact phase boundaries.
   function eruptions(s,c,year=s.year,at=well(s,c.id,c.q,c.r)){
+    if(s.genesis&&year<=0)return [];
     let v=at(year);
-    if(v.kind==='absent'||(!s.evolve&&!v.live))return [];
+    if(v.phase==='Primordial sea'||v.kind==='absent'||(!s.evolve&&!v.live))return [];
     if(!s.evolve)return [{kind:v.kind,birth:null,death:null,live:true,a:v.a,build:1,age:0,remain:1}];
     const list=[];
     let later=0;
     while(list.length<6){
+      if(v.phase==='Primordial sea'||s.genesis&&v.begin<=0&&!v.live)break;
       if(!v.live)v=at(v.begin-1);
+      if(!v.live||s.genesis&&v.begin<0)break;
       const live=v.end>year,age=live?0:year-v.end;
       const build=live?v.uplift:1;
       // Replace an old edifice gradually as newer volcanoes accumulate.
       const survive=Math.exp(-age/(1000*s.erosion))*Math.max(0,1-later/6)**2;
-      list.push({kind:v.kind,birth:v.begin,death:v.end,live,age,build,remain:build*survive,a:v.a});
+      // Reference radiated energy in solar-template Myr. A bounded proxy for
+      // weathering and ablation, independent of the selected season.
+      const dose=(Math.min(v.end,year)-v.begin)/1e6*(v.d/s.solarD)**2*(v.t/5772)**4;
+      list.push({kind:v.kind,birth:v.begin,death:v.end,live,age,build,remain:build*survive,a:v.refA||v.a,dose});
       later+=build;
       if(list.length<6)v=at(v.begin-1);
     }
@@ -1053,15 +1229,23 @@ function AtlasCore() {
     const z=base.z.slice(),heat=new Float32Array(size).fill(s.geothermal/1000);
     const age=new Int32Array(size).fill(-1),origin=new Int16Array(size).fill(-1);
     const strongest=new Float32Array(size),change=new Float32Array(size);
+    const mantle=new Float32Array(size),sediment=new Float32Array(size);
     for(const c of cells){
       const events=eruptions(s,c,year,clocks?.[c.id]);
       for(const e of events){
         if(e.remain<.0001)continue;
         const power=Math.log(1+e.a/5),width=Math.min(1.4,.16+.18*power+.4*e.a/s.spacing);
-        const radius=width*1.32;
+        const radius=width*(s.genesis?2.3:1.32);
+        // In sea-origin worlds a plume first flexes the crust, then cools.
+        // A shallow outer trough and local sediment skirt follow the uplift.
+        const elapsed=e.birth===null?0:Math.max(0,year-e.birth);
+        const strength=(750+260*power)*s.relief/100;
+        const flex=s.genesis?strength*e.build*(1-Math.exp(-elapsed/18000))*Math.exp(-e.age/450000):0;
+        const debris=s.genesis?strength*.52*e.build*(1-Math.exp(-e.age/(s.erosion*1000)))*Math.exp(-e.age/2400000):0;
         const left=Math.max(0,Math.ceil((c.x-radius-x0)/step)),right=Math.min(n-1,Math.floor((c.x+radius-x0)/step));
         const top=Math.max(0,Math.ceil((c.y-radius-y0)/step)),bottom=Math.min(n-1,Math.floor((c.y+radius-y0)/step));
         const magnitude=(1780+600*power)*e.remain*s.relief/100;
+        const scour=s.genesis?magnitude*.22*(1-Math.exp(-10*(e.dose||0))):0;
         const ring=Math.min(.58,.28+.24*e.a/(width*s.spacing));
         const subsidence=1-Math.exp(-e.age/95000);
         const residual=(.31+.08*power)*e.build*Math.exp(-e.age/220000);
@@ -1069,12 +1253,21 @@ function AtlasCore() {
           const yy=((y0+i*step-c.y)/width)**2;
           for(let j=left,k=i*n+j;j<=right;j++,k++){
             const r=Math.sqrt(((x0+j*step-c.x)/width)**2+yy)*(1+warp[k]);
+            if(s.genesis){
+              const u=r/2;
+              if(u<1){
+                const sag=flex*(1-4*u*u)*(1-u*u)**3;
+                const sedimentM=debris*Math.exp(-(((r-.66)/.24)**2))*(1-u*u);
+                mantle[k]+=sag;sediment[k]+=sedimentM;z[k]+=sag+sedimentM;
+                heat[k]+=.00010*Math.max(0,sag);
+              }
+            }
             if(r>=1)continue;
             const r2=r*r;
             const rim=Math.exp(-(((r-ring)/.135)**2)),ridge=.66*Math.exp(-5.4*r2)+rim;
             const trough=.28*Math.exp(-(((r-.76)/.16)**2)),pit=(.46+.94*subsidence)*Math.exp(-27*r2);
             const fade=1-smooth(Math.max(0,(r-.8)*5));
-            const dz=magnitude*(ridge-trough-pit)*fade;
+            const dz=(magnitude*(ridge-trough-pit)-scour*Math.exp(-15*r2))*fade;
             z[k]+=dz;change[k]+=dz;heat[k]+=residual*Math.exp(-7*r2)*fade;
             if(Math.abs(dz)>Math.max(45,strongest[k])){
               strongest[k]=Math.abs(dz);origin[k]=c.id;age[k]=e.live?0:e.age+1;
@@ -1084,7 +1277,7 @@ function AtlasCore() {
       }
     }
     const {depth,water}=flood(z,owner,n,s.sea,s.fill);
-    return {z,depth,water,heat,change,origin,age};
+    return {z,depth,water,heat,change,origin,age,mantle,sediment};
   }
   function cooled(k,g,i,s){
     const height=Math.min(9000,Math.max(0,g.z[i]+g.depth[i]-s.sea));
@@ -1118,7 +1311,7 @@ function AtlasCore() {
         const date=j===steps?s.year:s.year-s.lookback+Math.floor((j+.5)*dt);
         const a=at(date);
         if(!a.live)continue;
-        const key=a.d+'-'+a.t;
+        const key=a.d+'-'+a.t+'-'+a.a;
         if(!byType.has(key)){
           const pattern={x,y,d:a.d,t:a.t,a:a.a,h:a.h,dates:[]};
           byType.set(key,pattern);patterns.push(pattern);
@@ -1135,9 +1328,7 @@ function AtlasCore() {
     const field=new Float64Array(count),dx=new Float64Array(n),cache=new Map();
     const low=outgoing(s.range?173.15:273.15,s.green),high=outgoing(s.range?333.15:303.15,s.green);
     for(const c of patterns){
-      const key=c.d+'-'+c.t;
-      if(!cache.has(key))cache.set(key,profile(c,s,far));
-      const p=cache.get(key);
+      const p=cachedProfile(c,s,far,cache);
       for(let u=0;u<n;u++)dx[u]=((x0+u*step-c.x)*s.spacing)**2;
       for(let v=0;v<n;v++){
         const dy=((y0+v*step-c.y)*s.spacing)**2;
@@ -1184,40 +1375,126 @@ function AtlasCore() {
     }
     return {steps,dt,n,step,x0,y0,hits,last,now,work,traces,pastOnly,current,drowned,underwater};
   }
-  // Two regional phases share local noon. Each above-horizon arc is a
-  // sinusoid stretched to its own length. Half a period swaps day and night.
-  const NDATE=24, INTERVAL=15;
-  function wave(s,group,day){
-    const phase=(day-(group?1:-1)*s.lag/(2*INTERVAL))/NDATE;
-    const val=Math.sin(TAU*phase)*s.swing/100;
-    return Math.abs(val)<1e-12?0:Math.max(-1,Math.min(1,val));
+  // One reference year contains 24 observations. Variable clocks use a
+  // 2,925-day climate window plus 720 days of thermal spin-up. Integrate the
+  // two oscillations together before subsampling, including fast local years.
+  const NDATE=24, INTERVAL=15, NORMAL=195, WARM=48, STEPS=NORMAL+WARM;
+  const EARTH=1361/4;
+  function schedule(s,c){
+    const {dayHours,orbitDays,seasonPhase}=c;
+    const season=orbitDays*48,day=dayHours*2,span=INTERVAL*48;
+    const start=(s.year*360-(STEPS-NDATE)*INTERVAL)*48;
+    const mod=(x,m)=>(x%m+m)%m;
+    let a=mod(start,day),b=mod(start,season);
+    // Half-hour samples at bin centers. A rotating clock stretches the
+    // above-rim interval symmetrically about each local noon.
+    const width=new Float32Array(season);
+    const shift=TAU*(seasonPhase??0),swing=s.swing/100;
+    // Total exposure is half the rotation at equinox. Store its half-width.
+    for(let i=0;i<season;i++)width[i]=day*.25*(1+swing*Math.sin(shift+TAU*(i+.5)/season));
+    const wave=new Float64Array(STEPS),masks=new Uint32Array(NDATE*2);
+    const daily=new Float32Array(NDATE);
+    let mean=0;
+    for(let j=0;j<STEPS;j++){
+      let total=0;
+      const k=j-(STEPS-NDATE);
+      for(let t=0;t<span;t++){
+        const fromNoon=a+.5-day*.5;
+        if(fromNoon>=-width[b]&&fromNoon<width[b]){
+          total++;
+          if(k>=0&&t<48){
+            masks[2*k+(t>=24?1:0)]|=1<<(t%24);
+            daily[k]+=.5;
+          }
+        }
+        if(++a===day)a=0;
+        if(++b===season)b=0;
+      }
+      wave[j]=2*total/span-1;
+      if(j>=WARM)mean+=2*total/span;
+    }
+    return {wave,masks,daily,mean:mean/NORMAL};
   }
   function calendar(s){
-    const A=[],B=[],light=[[],[],[],[]];
-    for(let j=0;j<NDATE;j++){
-      const a=wave(s,0,j),b=wave(s,1,j);
-      A.push(a);B.push(b);
-      light[0].push(0);light[1].push(12*(1+a));light[2].push(12*(1+b));
-      light[3].push(12*(1+Math.max(a,b)));
-    }
-    return {A,B,light};
+    // Compatibility mode has two synchronous groups with shared noon.
+    const groups=[-1,1].map(sign=>Array.from({length:NDATE},(_,j)=>{
+      if(!s.seasons)return 0;
+      const v=Math.sin(TAU*(j*INTERVAL-sign*s.lag/2)/360)*s.swing/100;
+      return Math.abs(v)<1e-12?0:Math.max(-1,Math.min(1,v));
+    }));
+    const cal={A:groups[0],B:groups[1],light:[],local:s.localClocks};
+    for(let m=0;m<4;m++)hoursAt(cal,m);
+    return cal;
   }
-  // Reference profile = daylight + the half-day underground contribution.
-  // The two pieces vary oppositely with the length of the above-ground arc.
+  function popcount(v){
+    v-=(v>>>1)&0x55555555;
+    v=(v&0x33333333)+((v>>>2)&0x33333333);
+    return ((((v+(v>>>4))&0x0f0f0f0f)*0x01010101)>>>24);
+  }
+  function hoursAt(cal,mask){
+    if(cal.light[mask])return cal.light[mask];
+    const h=Array.from({length:NDATE},(_,j)=>mask?12*(1+(mask===1?cal.A[j]:mask===2?cal.B[j]:Math.max(cal.A[j],cal.B[j]))):0);
+    cal.light[mask]=h;
+    return h;
+  }
   function starTerms(c,s){
     const L=c.gain*PI*c.d*c.d*SIG*c.t**4,ell=s.linked?c.h:s.reach;
-    return {group:hash(s.seed+'/'+c.q+'/'+c.r+'/season')<.5?0:1,
+    return {group:c.clock??clocks(s,c.q,c.r).clock,
+      profile:s.seasons&&s.localClocks?schedule(s,c):null,
       ell,night:s.vent*.005*L/(TAU*ell),direct:.35*L*c.h/(PI*TAU)};
   }
   function orbital(c,t,r2,u,pass,k){
-    const r=Math.max(c.a,Math.sqrt(r2));
+    const r=Math.max(c.a,Math.sqrt(r2)),g=t.group;
+    const direct=t.direct/(r*(r*r+c.h*c.h));
+    const p=t.profile;
+    if(p){
+      const ix=k-pass.offset;
+      if(!pass.center){
+        const sun=direct/.7;
+        pass.solar[0][k]+=p.mean*sun;
+        for(let j=0;j<NDATE;j++)pass.today[k*NDATE+j]+=sun*p.daily[j]/12;
+        if(direct>=pass.threshold){
+          const m=pass.masks,off=ix*48;
+          for(let j=0;j<48;j++)m[off+j]|=p.masks[j];
+        }
+      }
+      const amp=u-2*Math.min(u,t.night*Math.exp(-(r-c.a)/t.ell)/r);
+      const off=ix*STEPS,arr=pass.thermal,w=p.wave;
+      for(let j=0;j<STEPS;j++)arr[off+j]+=amp*w[j];
+      return;
+    }
+    pass.solar[g][k]+=direct/.7; // incident light, before absorption or redistribution
+    if(!pass.active)return;
     const night=t.night*Math.exp(-(r-c.a)/t.ell)/r;
-    const delta=u-2*Math.min(u,night);
-    if(t.group)pass.B[k]+=delta;else pass.A[k]+=delta;
-    if(t.direct/(r*(r*r+c.h*c.h))>=pass.threshold)pass.seen[k]|=1<<t.group;
+    pass.delta[g][k]+=u-2*Math.min(u,night);
+    if(direct>=pass.threshold)pass.seen[k]|=1<<g;
   }
-  function forcing(n,s){
-    return {A:new Float64Array(n),B:new Float64Array(n),seen:new Uint8Array(n),threshold:s.cutoff};
+  function forcing(n,s,width=n){
+    const local=s.seasons&&s.localClocks;
+    return {delta:[new Float64Array(n),new Float64Array(n)],
+      solar:[new Float32Array(n),new Float32Array(n)],active:s.seasons,
+      seen:new Uint8Array(n),threshold:s.cutoff,offset:0,
+      thermal:local?new Float64Array(width*STEPS):null,
+      masks:local?new Uint32Array(width*48):null,
+      today:local?new Float32Array(n*NDATE):null};
+  }
+  function illumination(pass,n){
+    if(pass.today)return {mean:pass.solar[0],today:pass.today};
+    const mean=new Float32Array(n);
+    for(let k=0;k<n;k++)mean[k]=pass.solar[0][k]+pass.solar[1][k];
+    return {mean,parts:pass.solar};
+  }
+  function sunlight(sky,cal,k,day){
+    if(!cal)return sky.mean[k];
+    if(sky.today)return sky.today[k*NDATE+day];
+    return sky.parts[0][k]*(1+cal.A[day])+sky.parts[1][k]*(1+cal.B[day]);
+  }
+  function localHours(masks,ix,j){
+    const off=ix*48+j*2;
+    return (popcount(masks[off])+popcount(masks[off+1]))*.5;
+  }
+  function daylight(cycle,k,j){
+    return cycle.hours?cycle.hours[k*NDATE+j]:cycle.calendar.light[cycle.seen[k]][j];
   }
   // Invert c*T + outgoing(T) for the backward-Euler step. The tables are
   // indexed by sqrt(power) for precision on the low-temperature tail.
@@ -1253,7 +1530,7 @@ function AtlasCore() {
   }
   // Solve for a repeating year's initial enthalpy. The heat reservoir is
   // measured in W/m² times one interval, relative to the local freezing point.
-  function climate(s,st,base,A,B,geo,k,out,offset){
+  function climate(s,st,base,A,B,geo,k,out,offset,pass=null,pixel=k){
     const wet=geo&&geo.water[k],depth=wet?geo.depth[k]:0;
     const f=273.15+(geo?Math.min(9000,Math.max(0,geo.z[k]+depth-s.sea))*.0065:0);
     const mean=thermal(base,s.green),cal=st.calendar;
@@ -1267,31 +1544,49 @@ function AtlasCore() {
     const latent=wet?306*Math.min(.5,depth)*st.scale:0;
     const freezing=outgoing(f,s.green);
     let start=mean<f?cold.c*(mean-f):latent+warm.c*(mean-f);
-    const input=st.scratch;
-    for(let j=0;j<NDATE;j++)input[j]=Math.max(0,base+A*cal.A[j]+B*cal.B[j]);
-    if(!s.swing||Math.abs(A)+Math.abs(B)<1e-12){
+    const variable=!!pass?.thermal,input=variable?pass.thermal:st.scratch;
+    const ix=variable?(pixel-pass.offset)*STEPS:0;
+    if(!variable)for(let j=0;j<NDATE;j++)input[j]=Math.max(0,base+A*cal.A[j]+B*cal.B[j]);
+    if(!variable&&(!s.swing||Math.abs(A)+Math.abs(B)<1e-12)){
       const ref=geo?cooled(mean,geo,k,s):mean;
       out.fill(ref,offset,offset+NDATE);
       return 0;
     }
     let last=0,err=0,lo=-Infinity,hi=Infinity,slush=0;
+    const norm=variable?pass.normal:null;
+    let total=0,min=Infinity,max=-Infinity,open=0;
     for(let year=0;year<9;year++){
       let x=start;
       slush=0;
-      for(let j=0;j<NDATE;j++){
-        const u=x+input[j];
+      for(let i=0;i<(variable?STEPS:NDATE);i++){
+        const j=variable?i-(STEPS-NDATE):i;
+        const fluxHere=variable?Math.max(0,base+input[ix+i]):input[i];
+        const u=x+fluxHere;
         let t;
         if(!st.scale){
-          t=thermal(input[j],s.green);x=0;
+          t=thermal(fluxHere,s.green);x=0;
         }else if(u<freezing){
           t=balance(u+cold.c*f,cold);x=cold.c*(t-f);
         }else if(u>freezing+latent){
           t=balance(u-latent+warm.c*f,warm);x=latent+warm.c*(t-f);
         }else{
           t=f;x=u-freezing;
-          if(wet&&latent)slush|=1<<j;
+          if(wet&&latent&&j>=0)slush|=1<<j;
         }
-        out[offset+j]=geo?cooled(t,geo,k,s):t;
+        const value=geo?cooled(t,geo,k,s):t;
+        if(j>=0)out[offset+j]=value;
+        if(norm&&i>=WARM){
+          min=Math.min(min,value);max=Math.max(max,value);total+=value;
+          if(value>273.15&&value<373.15)open++;
+          if(j===-1)norm.previous[pixel]=value;
+        }
+      }
+      if(variable){
+        if(norm){
+          norm.mean[pixel]=total/NORMAL;norm.low[pixel]=min;norm.high[pixel]=max;
+          norm.open[pixel]=open/NORMAL;
+        }
+        break;
       }
       const residual=x-start;
       if(Math.abs(residual)<.003)break;
@@ -1304,36 +1599,45 @@ function AtlasCore() {
     return slush;
   }
   function suitable(t,hours){return t>=278.15&&t<=308.15&&hours>=8}
-  function crossing(values,o,j){
-    return values[o+j]<268.15&&values[o+(j+NDATE-1)%NDATE]<268.15&&values[o+j]>=173.15;
+  function crossing(values,o,j,previous){
+    const last=j===0&&previous?previous[o/NDATE]:values[o+(j+NDATE-1)%NDATE];
+    return values[o+j]<268.15&&last<268.15&&values[o+j]>=173.15;
   }
-  function annual(s,sum,pass,geo,caldera){
-    const n=sum.length,st=storage(s),calendar=st.calendar,series=new Float32Array(n*NDATE);
-    const low=new Float32Array(n),high=new Float32Array(n),slush=new Uint32Array(n);
-    const grow=new Uint16Array(n),sail=new Uint16Array(n),frozen=new Uint16Array(n),walk=new Uint16Array(n);
-    const seen=pass.seen;
-    for(let k=0;k<n;k++){
+  function yearBuffers(n,st,pass){
+    const f=()=>new Float32Array(n),u=()=>new Uint16Array(n);
+    const normal=pass.thermal?{mean:f(),low:f(),high:f(),open:f(),previous:f()}:null;
+    pass.normal=normal;
+    return {series:new Float32Array(n*NDATE),low:f(),high:f(),seen:pass.seen,
+      slush:new Uint32Array(n),grow:u(),sail:u(),frozen:u(),walk:u(),calendar:st.calendar,
+      hours:normal?new Float32Array(n*NDATE):null,normal};
+  }
+  function annual(s,sum,pass,geo,caldera,st=storage(s),cycle=yearBuffers(sum.length,st,pass),end=sum.length){
+    const {series,low,high,slush,grow,sail,frozen,walk,hours,normal}=cycle;
+    for(let k=pass.offset;k<end;k++){
       const o=k*NDATE,wet=geo?.water[k];
-      if(caldera[k])series.fill(1500,o,o+NDATE);
-      else slush[k]=climate(s,st,sum[k]+(geo?geo.heat[k]:0),pass.A[k],pass.B[k],geo,k,series,o);
+      if(hours)for(let j=0;j<NDATE;j++)hours[o+j]=localHours(pass.masks,k-pass.offset,j);
+      if(caldera[k]){
+        series.fill(1500,o,o+NDATE);
+        if(normal)normal.mean[k]=normal.low[k]=normal.high[k]=normal.previous[k]=1500;
+      }else slush[k]=climate(s,st,sum[k]+(geo?geo.heat[k]:0),pass.delta[0][k],pass.delta[1][k],geo,k,series,o,pass);
       let min=Infinity,max=-Infinity;
       for(let j=0;j<NDATE;j++){
         const t=series[o+j];
         min=Math.min(min,t);max=Math.max(max,t);
         if(wet){
           if(t>273.15&&t<373.15&&!(slush[k]&(1<<j)))sail[k]+=INTERVAL;
-          if(crossing(series,o,j))frozen[k]+=INTERVAL;
+          if(crossing(series,o,j,normal?.previous))frozen[k]+=INTERVAL;
         }else{
-          if(suitable(t,calendar.light[seen[k]][j]))grow[k]+=INTERVAL;
+          if(suitable(t,daylight(cycle,k,j)))grow[k]+=INTERVAL;
           if(broad(t))walk[k]+=INTERVAL;
         }
       }
       low[k]=min;high[k]=max;
     }
-    return {series,low,high,seen,slush,grow,sail,frozen,walk,calendar};
+    return cycle;
   }
-  function probeClimate(s,stars,x,y,geo,k,st){
-    const pass=forcing(1,s);
+  function probeClimate(s,stars,x,y,geo,k,st,center=false){
+    const pass=forcing(1,s);pass.center=center;
     let base=geo?geo.heat[k]:0,caldera=false;
     for(const c of stars){
       const rr=((x-c.x)**2+(y-c.y)**2)*s.spacing**2,u=c.gain*flux(c.p,rr);
@@ -1343,8 +1647,48 @@ function AtlasCore() {
     }
     const series=new Float32Array(NDATE);
     if(caldera)series.fill(1500);
-    else climate(s,st,base,pass.A[0],pass.B[0],geo,k,series,0);
-    return {series,light:st.calendar.light[pass.seen[0]],caldera};
+    else climate(s,st,base,pass.delta[0][0],pass.delta[1][0],geo,k,series,0,pass,0);
+    const light=pass.masks?Array.from({length:NDATE},(_,j)=>localHours(pass.masks,0,j)):hoursAt(st.calendar,pass.seen[0]);
+    return {series,light,caldera};
+  }
+  // A moisture accessibility proxy. Flooding, annual thaw, and nearby ridges
+  // determine how far a water source can supply moisture. No rainfall units.
+  function ecology(s,geo,cycle,T,owner,n,step,sky){
+    const size=n*n,mean=new Float32Array(size),moisture=new Float32Array(size);
+    const zone=new Uint8Array(size),terrain=!!geo;
+    for(let k=0;k<size;k++){
+      if(cycle?.normal)mean[k]=cycle.normal.mean[k];
+      else if(cycle){
+        let total=0;
+        for(let j=0;j<24;j++)total+=cycle.series[k*24+j];
+        mean[k]=total/24;
+      }else mean[k]=T[k];
+      if(geo?.water[k]&&owner[k]>=0)moisture[k]=cycle?.normal?cycle.normal.open[k]:cycle?cycle.sail[k]/360:+(T[k]>=273.15&&T[k]<373.15);
+    }
+    if(terrain){
+      const travel=Math.exp(-step*s.spacing/190);
+      for(let sweep=0;sweep<4;sweep++){
+        const dir=sweep%2?1:-1;
+        for(let j=n+1;j<size-n-1;j++){
+          const k=dir>0?j:size-j-1;
+          if(geo.water[k]||owner[k]<0)continue;
+          const h=geo.z[k],u=k-dir,v=k-n*dir;
+          const a=moisture[u]*Math.exp(-Math.max(0,h-geo.z[u]-geo.depth[u])/2100);
+          const b=moisture[v]*Math.exp(-Math.max(0,h-geo.z[v]-geo.depth[v])/2100);
+          moisture[k]=Math.max(moisture[k],travel*Math.max(a,b));
+        }
+      }
+    }
+    for(let k=0;k<size;k++){
+      const climate=cycle?.normal||cycle,t=mean[k],hi=climate?climate.high[k]:t,lo=climate?climate.low[k]:t;
+      const damp=terrain?moisture[k]:.45;
+      zone[k]=t>=373.15?11:geo?.water[k]?(hi<273.15?2:1):
+        hi<273.15||t<235?0:hi<283.15||t<266?3:t>333.15?11:
+        sky.mean[k]<10?12:damp<.09?4:damp<.25?5:
+        t<278.15||lo<248.15?6:t<291.15?7:
+        lo>=291.15&&damp>.52?10:damp>.48?9:8;
+    }
+    return {mean,moisture,zone};
   }
   let cachedYear=null;
   function field(s){
@@ -1361,33 +1705,39 @@ function AtlasCore() {
     const geo=base?land(s,cells,base):null;
     const T=new Float32Array(count),owner=base?base.owner:new Int16Array(count).fill(-1);
     if(geo)geo.cover=new Uint8Array(count);
-    const best=new Int16Array(count).fill(-1),pass=s.seasons?forcing(count,s):null;
-    if(pass)for(const c of stars)c.terms=starTerms(c,s);
+    const best=new Int16Array(count).fill(-1),pass=forcing(count,s,n);
+    for(const c of stars)c.terms=starTerms(c,s);
     const plan=stars.map(c=>({...c,delta:new Float64Array(n)}));
     for(const c of plan)for(let j=0;j<n;j++)c.delta[j]=((x0+j*step-c.x)*s.spacing)**2;
     const sum=new Float64Array(count),top=new Float64Array(count);
-    for(const c of plan){
-      const terms=c.terms;
-      for(let i=0;i<n;i++){
+    // Process one row at a time so full clock histories never occupy a map-sized array.
+    const st=s.seasons?storage(s):null,cycle=st?yearBuffers(count,st,pass):null;
+    for(let i=0;i<n;i++){
+      pass.offset=i*n;
+      if(pass.thermal){pass.thermal.fill(0);pass.masks.fill(0)}
+      for(const c of plan){
+        const terms=c.terms;
         const dy=((y0+i*step-c.y)*s.spacing)**2;
         for(let j=0,k=i*n;j<n;j++,k++){
           const r2=c.delta[j]+dy;
           const u=c.gain*flux(c.p,r2);
           sum[k]+=u;
-          if(pass)orbital(c,terms,r2,u,pass,k);
+          orbital(c,terms,r2,u,pass,k);
           if(r2<=c.p.cut)T[k]=1500;
           if(u>top[k]){top[k]=u;best[k]=c.id}
         }
       }
+      if(cycle)annual(s,sum,pass,geo,T,st,cycle,(i+1)*n);
     }
-    const cycle=pass?annual(s,sum,pass,geo,T):null;
-    const scene={key,cells,ext,far,stars,n,count,step,x0,y0,site,base,geo,caldera:T,owner,best,sum,cycle};
+    const sky=illumination(pass,count);
+    const scene={key,cells,ext,far,stars,n,count,step,x0,y0,site,base,geo,caldera:T,owner,best,sum,cycle,sky};
     if(key)cachedYear=scene;
     return scene;
   }
   function simulate(s,includePast=false){
     const scene=field(s);
     const {cells,ext,far,stars,n,count,step,x0,y0,site,base,caldera,owner,best,sum,cycle}=scene;
+    const sky=scene.sky;
     const T=new Float32Array(count),mask=new Uint8Array(count);
     const geo=scene.geo?{...scene.geo,cover:new Uint8Array(count)}:null;
     const rows=Array.from(cells,()=>({n:0,warm:0,mild:0,frost:0,collapse:0,center:0,low:Infinity,high:-Infinity}));
@@ -1396,6 +1746,7 @@ function AtlasCore() {
     if(geo){
       for(const obj of [stats,...rows])Object.assign(obj,{sea:0,lake:0,ice:0,under:0,glacier:0,steam:0,high:-Infinity,deep:0,old:0,wet:0});
     }
+    for(const record of [stats,...rows])Object.assign(record,{solar:0,solarNow:0,climateSum:0});
     if(cycle)for(const record of [stats,...rows])Object.assign(record,{
       polarDay:0,polarNight:0,productive:0,unstable:0,open:0,iceWay:0,seasonalSea:0,
       totalSun:0,totalGrow:0,totalRange:0,groundCount:0,totalSail:0
@@ -1409,9 +1760,11 @@ function AtlasCore() {
       const id=site.get(closest(x0+j*step,y0+i*step));
       if(id===undefined)continue;
       owner[k]=id;
-      const row=rows[id],v=T[k];
+      const row=rows[id],v=T[k],today=sunlight(sky,cycle?.calendar,k,s.date);
+      row.solar+=sky.mean[k];stats.solar+=sky.mean[k];
+      row.solarNow+=today;stats.solarNow+=today;
       if(cycle){
-        const hours=cycle.calendar.light[cycle.seen[k]][s.date],wet=geo?.water[k];
+        const hours=daylight(cycle,k,s.date),wet=geo?.water[k];
         const diff=cycle.high[k]-cycle.low[k];
         for(const record of [row,stats]){
           record.totalSun+=hours;
@@ -1421,7 +1774,7 @@ function AtlasCore() {
           if(diff>=60)record.unstable++;
           if(wet){
             if(v>273.15&&v<373.15&&!(cycle.slush[k]&(1<<s.date)))record.open++;
-            if(crossing(cycle.series,k*NDATE,s.date))record.iceWay++;
+            if(crossing(cycle.series,k*NDATE,s.date,cycle.normal?.previous))record.iceWay++;
             if(cycle.sail[k]>0&&cycle.sail[k]<360)record.seasonalSea++;
             record.totalSail+=cycle.sail[k];
           }else{
@@ -1461,11 +1814,13 @@ function AtlasCore() {
       if(v<=133){row.frost++;stats.frost++}
       if(v<=81.6){row.collapse++;stats.collapse++}
     }
-    const st=cycle?storage(s):null;
+    const st=cycle&&!scene.centers?storage(s):null;
+    if(st)scene.centers=[];
     for(const c of cells){
       const k=geo?nearest(base,c.x,c.y):0;
       if(cycle){
-        const center=c.live?null:probeClimate(s,stars,c.x,c.y,geo,k,st);
+        // Center probes are independent of the selected observation date.
+        const center=c.live?null:(scene.centers[c.id]??=probeClimate(s,stars,c.x,c.y,geo,k,st,true));
         rows[c.id].center=c.live?1500:center.series[s.date];
         rows[c.id].inCaldera=c.live||center.caldera;
       }else{
@@ -1483,14 +1838,17 @@ function AtlasCore() {
     const {sizes,largest}=components(mask,n,1,new Int32Array(count));
     stats.largest=largest;stats.groups=sizes.length-1;
     if(cycle&&geo&&s.iceRoad){
-      for(let k=0;k<count;k++)if(owner[k]>=0&&geo.water[k]&&crossing(cycle.series,k*NDATE,s.date))mask[k]=5;
+      for(let k=0;k<count;k++)if(owner[k]>=0&&geo.water[k]&&crossing(cycle.series,k*NDATE,s.date,cycle.normal?.previous))mask[k]=5;
     }
     const routes=corridors(T,mask,n,step*s.spacing);
     routes.iceLinks=routes.paths.filter(path=>path.some(k=>mask[k]===5)).length;
+    if(!scene.eco)scene.eco=ecology(s,geo,cycle,T,owner,n,step,sky);
+    const eco=scene.eco;
+    for(let k=0;k<count;k++)if(owner[k]>=0)rows[owner[k]].climateSum+=eco.mean[k];
     const archive=includePast&&s.evolve?past(s,cells,ext,far,rows):null;
-    return {s,cells,ext,rows,stats,T,best,owner,n,step,x0,y0,routes,archive,geo,cycle};
+    return {s,cells,ext,rows,stats,T,best,owner,n,step,x0,y0,routes,archive,geo,cycle,sky,eco};
   }
-  return {initial,MAX,LIMIT,RT,suitable,calendar,annual,storage,climate,probeClimate,starTerms,orbital,forcing,crossing,NDATE,INTERVAL,substrate,eruptions,land,flood,cover,cooled,nearest,classes,spectral,birthOdds,drawType,well,cuts,stages,luminosity,YEAR_MAX,world,code,closest,extent,sources,point,thermal,outgoing,simulate,profile,flux,mild,broad,corridors};
+  return {initial,MAX,LIMIT,RT,EARTH,sunlight,hoursAt,daylight,schedule,validPeriods,reference,birthMass,track,clocks,edges,sampleMass,suitable,calendar,annual,storage,climate,probeClimate,starTerms,orbital,forcing,crossing,NDATE,INTERVAL,substrate,eruptions,land,flood,cover,cooled,nearest,classes,spectral,birthOdds,drawType,well,cuts,stages,luminosity,YEAR_MAX,world,code,closest,extent,sources,point,thermal,outgoing,simulate,profile,flux,mild,broad,corridors};
 }
 </script>
 <script>
@@ -1501,7 +1859,8 @@ const mi=x=>fmt(x,x<10?2:x<100?1:0)+' mi';
 const square=x=>(x&&x<1?'<1':fmt(x,0))+' mi²';
 const pct=x=>x>0&&x<.001?'<0.1%':x<1&&x>.999?'>99.9%':fmt(100*x,1)+'%';
 const mark=id=>'#'+String(id+1).padStart(2,'0');
-const kelvin=k=>k===0?'No heat':fmt(k-273.15)+'°C';
+const fahrenheit=k=>(k-273.15)*1.8+32;
+const kelvin=k=>k===0?'No heat':fmt(fahrenheit(k))+'°F';
 const paths={plus:'M12 5v14M5 12h14',minus:'M5 12h14',left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',down:'m6 9 6 6 6-6',close:'M6 6l12 12M6 18 18 6',
  undo:'M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4',time:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
  open:'M3 19V5h7l3 3h7v3M3 19l3-8h16l-3 8Z',save:'M12 3v12m5-5-5 5-5-5M4 15v5h16v-5',
@@ -1518,7 +1877,7 @@ const dateText=y=>y===0?'0':(y<0?'−':'+')+fmt(Math.abs(y),0);
 const yrs=n=>fmt(Math.round(n),0)+' yr';
 const sites={red:'#ff8667',orange:'#ffb944',sun:'#fff2b7',white:'#b7e1ff',dormant:'#abc3d4',absent:'#6f8597'};
 const layerList=[
- ['terrain','Terrain','Oceans & highlands'],['season','Seasons','Seasonal climate'],
+ ['terrain','Terrain','Oceans & highlands'],['season','Seasons','Seasonal climate'],['light','Illumination','Stellar illumination'],
  ['temp','Temperature','Surface temperature'],['biome','Biomes','Climate belts'],['hab','Habitat','Habitable terrain'],
  ['ice','Cold traps','Atmospheric cold traps'],['source','Influence','Dominant heat source'],['route','Routes','Migration corridors'],['well','Wells','Stellar distribution'],['history','History','Formerly mild lands']
 ];
@@ -1559,10 +1918,11 @@ function lookup(view){
 }
 const influenceColors=['#318b92','#c19154','#8168af','#c46461','#5c8ed4','#92ab5e','#b4608a','#47a885','#af7751','#558ba8','#b297bb','#909bd6'];
 const sourceTint=i=>influenceColors[model.cells[i].tone];
-let cfg=structuredClone(C.initial),selected=4,layer='season',grid=false,markers=true,model,stars,siteIndex;
+let cfg=structuredClone(C.initial),selected=0,layer='light',grid=false,markers=true,model,stars,siteIndex;
 const thaw={terrain:true,sea:-400,span:1000000,lookback:1000000,seasons:true,iceRoad:true};
-Object.assign(cfg,thaw);
-let historyList=[],scenario='solstice',view={zoom:1,dx:0,dy:0},task=0,inFlight=false,timer,worker,toastTimer;
+const plain={...thaw,seed:'48',sea:-450,spacing:360,tracks:true,localClocks:true,rate:1.6,cutoff:20};
+Object.assign(cfg,plain);
+let historyList=[],scenario='plain',view={zoom:1,dx:0,dy:0},task=0,inFlight=false,timer,worker,toastTimer;
 const map=$('map'),ctx=map.getContext('2d'),frame=$('mapFrame');
 let raster,camera,raf=0,fitNext=true;
 function tell(msg){clearTimeout(toastTimer);$('notice').textContent=msg;$('notice').hidden=false;toastTimer=setTimeout(()=>$('notice').hidden=true,3700)}
@@ -1629,11 +1989,15 @@ function syncSeason(){
   $('dateDay').textContent=dayName(day);
   $('date').style.setProperty('--pos',100*day/23+'%');
   $('date').setAttribute('aria-valuetext',dayName(day));
-  $('dateLabel').textContent=!on?'Equinox · 12 h of daylight':layer==='history'?'Historical mean heating':dayName(day)+' / 360 · '+seasonsText[Math.floor(day/6)];
+  $('dateLabel').textContent=!on?'Equinox · 12 h of daylight':layer==='history'?'Historical mean heating':dayName(day)+' / 360 · '+(cfg.localClocks?'Reference year':seasonsText[Math.floor(day/6)]);
   $('iceRoad').disabled=$('mixed').disabled=!cfg.terrain;
   $('iceNote').textContent=cfg.terrain?'Campaign rule for sustained freezes. Paths change with the date.':'Enable terrain to model water and ice.';
   $('cycleCSV').hidden=!on||layer==='history';
-  document.querySelectorAll('[data-quarter]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.quarter===day));
+  document.querySelectorAll('[data-quarter]').forEach(btn=>{
+    const j=+btn.dataset.quarter;
+    btn.setAttribute('aria-pressed',j===day);
+    btn.textContent=cfg.localClocks?dayName(j):seasonsText[j/6];
+  });
 }
 function setDay(j){
   const d=(j+24)%24;
@@ -1648,6 +2012,25 @@ $('date').onchange=()=>{daySlide=false;request(0)};
 $('aheadDay').onclick=()=>setDay(cfg.date+1);
 $('backDay').onclick=()=>setDay(cfg.date-1);
 document.querySelectorAll('[data-quarter]').forEach(btn=>btn.onclick=()=>setDay(+btn.dataset.quarter));
+document.querySelectorAll('[data-age]').forEach(button=>button.onclick=()=>visit(+button.dataset.age,true));
+function syncStellar(){
+  $('rangeInputs').hidden=$('trackNote').hidden=!cfg.tracks;
+  $('fixedTypes').hidden=cfg.tracks;
+  $('sunlightBar').hidden=layer!=='light';
+  $('fluxMode').disabled=!cfg.seasons;
+  $('fluxMode').value=cfg.seasons?cfg.fluxMode:0;
+  $('primordial').hidden=$('oceanTime').hidden=!cfg.genesis;
+  $('rateNote').textContent=!cfg.evolve?'Enable Evolve for new births.':cfg.rate===0?'New births paused after the initial stars.':
+    'One birth per '+yrs(1000000/cfg.rate)+' of dormancy on average. Active wells must go dark first.';
+  $('clocksNote').textContent=cfg.localClocks?'8–256 h days and 1–2,922 Earth days per year. A year always exceeds one local day. Edit in Selected hex.':'Shared noon and a 360-day cycle.';
+  $('phaseFields').hidden=$('phaseHint').hidden=cfg.localClocks;
+  $('typeTable').innerHTML='<small>Star</small><small>Diameter · mi</small><small>Surface · K</small>'+C.classes.map((kind,i)=>{
+    const a=C.reference(C.edges[i],cfg.solarD),b=C.reference(C.edges[i+1],cfg.solarD);
+    return '<b style="color:'+sites[kind]+'">'+C.spectral[kind]+'</b><span>'+fmt(a.d,1)+'–'+fmt(b.d,1)+'</span><span>'+a.t+'–'+b.t+'</span>';
+  }).join('');
+  $('active').disabled=$('slider-active').disabled=cfg.genesis;
+  $('dormant').textContent=cfg.genesis?'All sites begin submerged':(100-cfg.active-cfg.absent)+'% dormant';
+}
 function syncDate(){
   const s=cfg.span,slider=$('scrub');
   if(Math.abs(origin-cfg.year)>s)origin=cfg.year;
@@ -1701,7 +2084,7 @@ function syncInputs(){
   $('populationMix').innerHTML=C.classes.map((k,j)=>'<div><b style="color:'+sites[k]+'">'+C.spectral[k]+'</b>'+pct(odds[j])+'</div>').join('');
   $('mixNote').textContent=!cfg.evolve?'Fixed stars use the selected type distribution.':cfg.mix===0?'Estimated birth odds among these four types. Long-lived stars accumulate over time.':'Applies to seeded stars and subsequent births.';
   $('fixed').hidden=cfg.linked;$('sample').value=scenario;
-  $('dormant').textContent=(100-cfg.active-cfg.absent)+'% dormant';
+  syncStellar();
   const pins=Object.keys(cfg.edits).length;
   $('pinned').hidden=!pins;
   $('pinned').textContent=pins+' manual '+(pins===1?'override':'overrides')+' kept across seeds.';
@@ -1724,6 +2107,12 @@ function changeValue(id,val,wait=30){
   if(id==='span'||id==='year')origin=cfg.year;
   if(id==='evolve'&&!val)origin=cfg.year=0;
   if(id==='span'){syncInputs();return}
+  if(id==='genesis'&&val){cfg.year=origin=0;cfg.evolve=cfg.terrain=true;layer='terrain'}
+  if((id==='terrain'||id==='evolve')&&!val)cfg.genesis=false;
+  if(id==='rate'&&val>0&&val<.001)cfg.rate=.001;
+  if(id==='fluxMode'&&model&&$('busy').hidden){
+    model.s.fluxMode=val;raster=null;syncInputs();overview();legend();paint();return;
+  }
   if(id==='terrain'&&val)layer='terrain';
   if(id==='seasons'&&val)layer='season';
   if(id==='seasonView'&&model?.cycle&&$('busy').hidden){
@@ -1758,6 +2147,8 @@ document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{
 function useScenario(key){
   remember();
   const presets={
+    plain:{...plain},
+    birth:{...plain,genesis:true,seasons:false,seed:'1757',sea:0,rate:3,span:1000000,relief:130},
     solstice:{...thaw},
     midnight:{...thaw,seed:'7722',spacing:160,lag:180,cutoff:3,date:0,seasonView:1},
     shore:{terrain:true,sea:-400,span:1000000,lookback:1000000},
@@ -1774,12 +2165,12 @@ function useScenario(key){
   };
   cfg={...structuredClone(C.initial),...presets[key]};
   origin=0;probe=null;
-  layer=cfg.seasons?'season':cfg.terrain?'terrain':'temp';
+  layer=key==='plain'?'light':cfg.seasons?'season':cfg.terrain?'terrain':'temp';
   $('ground').open=cfg.terrain&&!cfg.seasons;$('weather').open=cfg.seasons;
   scenario=key;selected=key==='solstice'?4:0;fitNext=true;syncInputs();request(0);
 }
 $('sample').onchange=e=>useScenario(e.target.value);
-$('defaults').onclick=()=>useScenario('solstice');
+$('defaults').onclick=()=>useScenario('plain');
 $('roll').onclick=()=>{remember();changeValue('seed',String(crypto.getRandomValues(new Uint32Array(1))[0]))};
 $('undo').onclick=()=>{
   if(!historyList.length)return;
@@ -1795,7 +2186,9 @@ function edit(data,age=.5){
 }
 $('kind').onchange=e=>{
   const kind=e.target.value;
-  edit(C.classes.includes(kind)?{kind,d:cfg[kind+'D'],t:cfg[kind+'T']}:{kind});
+  const mass=C.sampleMass[C.classes.indexOf(kind)];
+  if(C.classes.includes(kind)&&cfg.tracks)edit({kind,mass,...C.reference(mass,cfg.solarD)});
+  else edit(C.classes.includes(kind)?{kind,d:cfg[kind+'D'],t:cfg[kind+'T']}:{kind});
 };
 ['siteD','siteT','siteAge'].forEach(id=>{
   $(id).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
@@ -1809,7 +2202,7 @@ $('kind').onchange=e=>{
     }
     const age=id==='siteAge'?+$('siteAge').value/100:c.end?c.age/(c.end-c.begin-1):.5;
     const data={kind:c.kind};
-    if(c.live){data.d=+$('siteD').value;data.t=+$('siteT').value}
+    if(c.live){if(cfg.tracks)data.mass=c.mass;data.d=+$('siteD').value;data.t=+$('siteT').value}
     edit(data,age);
   };
 });
@@ -1838,7 +2231,7 @@ function landAt(x,y){
     (g.age[k]>0?' dark for '+yrs(g.age[k]-1):' active');
   return '<b>'+surfaceNames[state]+'</b> · '+kelvin(T[k])+'<br>'+line+
     (ice?'<br>'+meters(ice)+' ice · '+meters(g.depth[k]-ice)+' liquid':'')+
-    '<span class="teal">'+message+'</span>';
+    '<span class="teal">'+message+'</span>'+(s.genesis?'<br>Mantle '+meters(g.mantle[k])+' · Sediment '+meters(g.sediment[k]):'');
 }
 function groundInspector(c,point,row){
   const show=model.geo&&['history','terrain'].includes(layer);
@@ -1854,17 +2247,45 @@ function groundInspector(c,point,row){
   }
 }
 $('deposits').onclick=e=>{if(e.target.hasAttribute('data-epoch'))visit(+e.target.dataset.epoch,true)};
+function clockRule(){
+  const hours=+$('dayHours').value,first=Math.floor(hours/24)+1;
+  $('orbitDays').min=first;
+  $('yearRule').textContent=$('dayHours').validity.valid&&hours?'Choose '+first+'–2,922 Earth days. Each Earth day is 24 hours.':'Choose 8–256 whole hours.';
+}
+$('dayHours').oninput=clockRule;
+function setPeriods(pin){
+  if(pin&&!C.validPeriods(pin)){
+    tell('Use whole hours and days. The year must exceed the local day.');
+    return;
+  }
+  remember();
+  if(pin)cfg.periods[selected]=pin;
+  else delete cfg.periods[selected];
+  scenario='custom';syncInputs();request(0);
+}
+$('pinClock').onclick=()=>setPeriods({dayHours:+$('dayHours').value,orbitDays:+$('orbitDays').value});
+$('undoClock').onclick=()=>setPeriods(null);
 function inspector(){
   if(!model)return;
   const c=model.cells[selected],row=model.rows[selected];if(!c)return;
   $('selectedTitle').textContent='Hex '+mark(c.id);
   $('coords').textContent='q '+c.q+'  ·  r '+c.r+(cfg.edits[c.id]?'  ·  pinned':'  ·  seeded');
   $('kind').value=c.kind;$('siteFields').hidden=!c.live;
-  $('timeCard').hidden=$('ageEdit').hidden=c.begin===null;
+  $('timeCard').hidden=$('ageEdit').hidden=c.begin===null||c.stopped;
+  $('editClocks').hidden=!model.s.localClocks;
+  $('dayHours').value=c.dayHours;$('orbitDays').value=c.orbitDays;
+  $('undoClock').disabled=!cfg.periods[c.id];clockRule();
+  $('clockReadout').innerHTML='<div class="pair"><div>Rise &amp; fall<b>'+c.dayHours+' h</b></div><div>Season cycle<b>'+c.orbitDays+' Earth day'+(c.orbitDays===1?'':'s')+'</b></div></div>'+
+    (model.s.localClocks?fmt(24*c.orbitDays/c.dayHours,2)+' local days per year'+(cfg.periods[c.id]?' · edited':'')+'<br>':'')+
+    (c.first!=null?(model.s.rate?'First birth '+dateText(c.first):'Births paused'):c.stopped?'Births paused':'');
+  $('liveStar').hidden=!c.live;
+  if(c.live)$('liveStar').innerHTML='<b>'+types[c.kind]+' · '+(model.s.tracks?fmt(c.mass,3)+' M☉':c.phase)+'</b><br>'+fmt(c.diameter,3)+' mi · '+fmt(c.temperature,0)+' K · '+kelvin(c.temperature)+
+    (model.s.tracks&&c.end!==null?'<br>Lifetime '+yrs(c.end-c.begin):'');
   if(c.begin!==null){
     $('siteAge').value=Math.min(99.99999,100*c.position).toFixed(5).replace(/\.?0+$/,'');
     $('lifeHead').innerHTML='<strong style="color:'+sites[c.kind]+'">'+(c.live?C.spectral[c.kind]+' · ':'')+c.phase+'</strong><span>'+(c.live?fmt(c.gain,3)+'× power':C.spectral[c.upcoming]+' next')+'</span>';
     $('lifeTrack').style.background=c.live?'linear-gradient(to right,#ec7559 1%,#dda35c 1% 6%,#468883 6% 90%,#d98150 90% 97%,#865d92 97%)':'#41536a';
+    if(model.s.tracks&&c.live)$('lifeTrack').style.background='linear-gradient(to right,#6b9185 80%,#ca9951 94%,#c85c50 99%,#789ac9 99%)';
     $('lifeTrack').firstChild.style.left=100*c.position+'%';
     $('lifeText').innerHTML=(c.live?'Born ':'Dark since ')+dateText(c.begin)+' · '+yrs(c.age)+' elapsed<br>'+
       (c.live?'Goes dark ':'Next birth ')+dateText(c.end)+' · '+yrs(c.end-model.s.year)+' left'+
@@ -1873,6 +2294,14 @@ function inspector(){
     $('after').disabled=c.phaseEnd>C.YEAR_MAX;
     $('prior').title='Last year of prior stage · '+dateText(c.phaseStart-1);
     $('after').title='Next stage begins · '+dateText(c.phaseEnd);
+  }
+  const index=weatherIndex();
+  $('spotlight').hidden=!['light','biome'].includes(layer);
+  if(!$('spotlight').hidden){
+    const curr=energyAt(index),mean=model.eco.mean[index];
+    $('spotlight').innerHTML='Hex '+mark(c.id)+' · '+c.dayHours+' h / '+c.orbitDays+' d<strong>'+
+      (layer==='light'?energyLabel(curr):habitats[model.eco.zone[index]][0])+'</strong>'+
+      'Climate mean '+kelvin(mean)+(layer==='light'?'<br>Regional mean '+energyLabel((model.s.fluxMode?model.stats.solarNow:model.stats.solar)/model.stats.samples):'<br>Moisture access '+(model.geo?pct(model.eco.moisture[index]):'assumed moderate'));
   }
   chartYear();
   const point=probe&&probe.id===selected?probe:c;
@@ -1891,23 +2320,24 @@ function inspector(){
    (row.n?pct(row.warm/row.n)+' habitable · '+pct(row.mild/row.n)+' mild':'Below sampling resolution');
   $('detail').innerHTML=c.live?'Caldera radius <b>'+mi(c.a)+'</b><br>Peak height <b>'+mi(c.h)+'</b>':'<span>'+types[c.kind]+' · '+(row.center===0?'No active heat source':biome(row.center)[1])+'</span>';
   if(c.live&&model.cycle){
-    const group=C.starTerms(c,model.s).group;
-    $('detail').innerHTML+='<br>Cycle '+(group?'B':'A')+' · '+dayText(model.cycle.calendar.light[group+1][model.s.date]);
+    const hours=model.s.localClocks?(c.light??=C.schedule(model.s,c).daily):model.cycle.calendar.light[1<<c.clock];
+    $('detail').innerHTML+='<br>This well · '+dayText(hours[model.s.date]);
   }
 }
 function overview(){
   const {stats:g,routes:r,s}=model,b=g.samples,area=x=>square(x*g.area/b);
-  $('rangeTitle').textContent=(model.geo?'Land in range':'Habitable range')+' · −100 to 60°C';
+  $('rangeTitle').textContent=(model.geo?'Land in range':'Habitable range')+' · −148 to 140°F';
   $('yearStats').hidden=!model.cycle||layer==='history';
   if(model.cycle){
     const list=[['24 h daylight',pct(g.polarDay/b)],['24 h local night',pct(g.polarNight/b)]];
-    if(layer==='season')list.push(['Swing ≥60°C',pct(g.unstable/b)],['Growing ≥90 d',pct(g.productive/b)]);
+    if(layer==='season')list.push(['Swing ≥108°F',pct(g.unstable/b)],['Growing ≥90 d',pct(g.productive/b)]);
     if(model.geo&&['season','route'].includes(layer))list.push(['Open water today',pct(g.open/b)],['Seasonal open water',pct(g.seasonalSea/b)]);
     $('yearStats').innerHTML=metrics(list);
   }
   $('coastStats').hidden=!model.geo;
   if(model.geo){
     const values=[['Ocean',pct(g.sea/b)],['Inland lakes',pct(g.lake/b)]];
+    if(s.genesis)values.push(['Exposed ground',pct(1-g.wet/b)]);
     if(layer==='terrain'){
       if(s.atlas===0)values.push(['Highest ground',meters(g.high)],['Deepest basin',meters(g.deep)]);
       else if(s.atlas===1)values.push(['Ice over liquid',pct(g.under/b)],['Frozen to bed',pct((g.ice-g.under)/b)],['Glacier potential',pct(g.glacier/b)],['Steam zones',pct(g.steam/b)]);
@@ -1920,7 +2350,7 @@ function overview(){
   const categories=[[g.mild,'#a6cd8b'],[g.warm-g.mild,'#34757e'],[g.frost,'#87adcd'],[b-g.warm-g.frost,'#394c5b']];
   $('strip').innerHTML=categories.map(z=>'<span style="width:'+z[0]/b*100+'%;background:'+z[1]+'"></span>').join('');
   $('strip').title='Mild · Other habitable · CO₂ frost risk · Other terrain';
-  $('counts').innerHTML=metrics([['Mild · 0 to 30°C',pct(g.mild/b)],['CO₂ frost risk',pct(g.frost/b)],['Liquid air risk',pct(g.collapse/b)],['Sample area',square(g.area)]]);
+  $('counts').innerHTML=metrics([['Mild · 32 to 86°F',pct(g.mild/b)],['CO₂ frost risk',pct(g.frost/b)],['Liquid air risk',pct(g.collapse/b)],['Sample area',square(g.area)]]);
   $('links').innerHTML=metrics([['Habitable regions',fmt(g.groups)],['Largest region',area(g.largest)],['Mild regions',fmt(r.pop)],['Migration links',fmt(r.paths.length)],['Mean link length',r.paths.length?mi(r.mean):'—']]);
   if(model.cycle&&model.geo)$('links').innerHTML+=metrics([['Links over ice',fmt(r.iceLinks)]]);
   const a=model.archive;
@@ -2002,6 +2432,33 @@ function historyRaster(){
   return canvas;
 }
 const meters=v=>fmt(Math.round(v),0)+' m';
+const habitats=[
+ ['Ice desert','#c7dfed'],['Water','#20597b'],['Frozen water','#779fc9'],['Tundra','#a8bda2'],
+ ['Desert','#dead6c'],['Steppe','#bcb66f'],['Boreal forest','#356063'],['Temperate forest','#579570'],
+ ['Dry woodland','#a09e4b'],['Warm forest','#428354'],['Tropical forest','#1a604e'],['Scorched','#9f4936'],['Dark refuges','#493e58']
+];
+const luxScale=[['<1%', '#131932'],['1–10%','#343765'],['10–50%','#615b99'],['50–90%','#4896ad'],
+ ['90–110%','#8adbbd'],['110–200%','#f3ce73'],['2–5×','#e98949'],['5–10×','#c55243'],['≥10×','#fff3ca']];
+function energyAt(i){
+  const {sky,s,cycle}=model;
+  return s.fluxMode?C.sunlight(sky,cycle?.calendar,i,s.date):sky.mean[i];
+}
+function energyLabel(v){
+  return (v>0&&v<.01?'<0.01':fmt(v,2))+' W/m² · '+(v>0&&v<C.EARTH*.001?'<0.1':fmt(100*v/C.EARTH,1))+'% of Earth';
+}
+function climateRaster(view){
+  const {n,eco}=model,canvas=document.createElement('canvas'),light=view==='light';
+  canvas.width=canvas.height=n;
+  const context=canvas.getContext('2d'),img=context.createImageData(n,n);
+  const colors=(light?luxScale:habitats).map(pair=>rgb(pair[1]));
+  for(let i=0;i<n*n;i++){
+    const v=light?energyAt(i)/C.EARTH:0;
+    const bin=light?(v<.01?0:v<.1?1:v<.5?2:v<.9?3:v<1.1?4:v<2?5:v<5?6:v<10?7:8):eco.zone[i];
+    img.data.set(colors[bin],4*i);img.data[4*i+3]=255;
+  }
+  context.putImageData(img,0,0);
+  return canvas;
+}
 const surfaceNames=['Dry land','Open sea','Inland lake','Sea ice over liquid','Ice-covered lake','Sea frozen to bed','Lake frozen to bed','Glacier potential','Steam zone','Freezing or thawing'];
 const waterPalette=['#41513e','#185383','#35b8b0','#78bad9','#8ae3d3','#d7e7fa','#d7e7fa','#efebdc','#eb8056','#b2adb9'];
 const geoColors=['#344454','#ec9250','#d5b46a','#84b7a0','#5e7c91','#865979'];
@@ -2078,7 +2535,7 @@ const nonTarget='#0c1a27';
 const tempView=()=>layer==='temp'||layer==='season'&&[0,2,3].includes(model.s.seasonView);
 function annualKey(view){
   const labels=view===1?['Night','<6 h','6–12 h','12–18 h','18–24 h','24 h']:
-    view===4?['<10°C','10–25°C','25–40°C','40–60°C','60–90°C','≥90°C']:
+    view===4?['<18°F','18–45°F','45–72°F','72–108°F','108–162°F','≥162°F']:
     ['None','1–89 d','90–179 d','180–269 d','270–359 d','360 d'];
   const colors=view===1?skyColors:view===4?deltaColors:dayColors;
   const list=labels.map((label,i)=>[label,colors[i]]);
@@ -2094,7 +2551,7 @@ function annualRaster(){
   for(let k=0;k<n*n;k++){
     let i;
     if(view===1){
-      const hours=a.calendar.light[a.seen[k]][s.date];
+      const hours=C.daylight(a,k,s.date);
       i=hours===0?0:hours<6?1:hours<12?2:hours<18?3:hours<23.99999?4:5;
     }else if(view===4){
       const delta=a.high[k]-a.low[k];
@@ -2113,11 +2570,11 @@ const seasonHints=['Select a point to see its year · Click the chart to change 
   'Longest overlapping local day · All wells share noon',
   'Warmest snapshot at each location · Dates can differ',
   'Coldest snapshot at each location · Dates can differ',
-  'Annual high minus annual low · Red marks swings of at least 90°C',
-  'Dry land · 5–35°C with at least 8 hours of local daylight',
-  'Dry land within −100 to 60°C · Total days per year',
-  'Ice-free water above 0°C and below 100°C · Total days per year',
-  'Water below −5°C for two steps · Campaign travel estimate'];
+  'Annual high minus annual low · Red marks swings of at least 162°F',
+  'Dry land · 41–95°F with at least 8 hours of local daylight',
+  'Dry land within −148 to 140°F · Total days per year',
+  'Ice-free water above 32°F and below 212°F · Total days per year',
+  'Water below 23°F for two steps · Campaign travel estimate'];
 function weatherIndex(){
   const c=model.cells[selected];
   const pt=probe&&probe.id===selected?probe:c;
@@ -2128,14 +2585,14 @@ function dayText(hours){
 }
 function seasonRead(k){
   const {cycle:a,s,geo}=model,j=s.date;
-  return dayText(a.calendar.light[a.seen[k]][j])+'<br>'+kelvin(a.low[k])+' to '+kelvin(a.high[k])+'<br>'+
+  return dayText(C.daylight(a,k,j))+'<br>'+kelvin(a.low[k])+' to '+kelvin(a.high[k])+'<br>'+
     (geo?.water[k]?a.sail[k]+' d open · '+a.frozen[k]+' d ice routes':a.grow[k]+' d growing · '+a.walk[k]+' d travel');
 }
 function chartYear(){
   const {cycle:a,s,geo}=model,wrap=$('yearPlot');
   wrap.hidden=!a||layer==='history';
   if(wrap.hidden)return;
-  const k=weatherIndex(),offset=k*24,light=a.calendar.light[a.seen[k]],wet=geo?.water[k];
+  const k=weatherIndex(),offset=k*24,light=Array.from({length:24},(_,j)=>C.daylight(a,k,j)),wet=geo?.water[k];
   if(model.owner[k]!==selected){wrap.textContent='No climate sample for this hex at the current resolution.';$('cycleCSV').disabled=true;return}
   $('cycleCSV').disabled=false;
   const lo=a.low[k],hi=a.high[k],gap=Math.max(3,hi-lo),now=s.date;
@@ -2155,8 +2612,8 @@ function chartYear(){
     '<path d="M5 5V91M59 5V91M113 5V91M167 5V91" stroke="#314250"/>'+line+
     '<polyline fill="none" stroke="#71d8c3" stroke-width="2.2" stroke-linejoin="round" points="'+series.join(' ')+'"/>'+bars.join('')+
     '<path d="M'+x+' 3 V90" stroke="#ecdfbc" opacity=".72"/><circle cx="'+x+'" cy="'+Y(temp)+'" r="3" fill="#fff3c4"/>'+
-    '<g fill="#acbecc" font-size="10.5"><text x="1" y="103">Spring</text><text x="55" y="103">Summer</text><text x="109" y="103">Autumn</text><text x="163" y="103">Winter</text></g></svg>'+
-    '<div class="between teal"><span>'+kelvin(lo)+' to '+kelvin(hi)+'</span><span>Δ '+fmt(hi-lo,1)+'°</span></div>'+
+    '<g fill="#acbecc" font-size="10.5">'+seasonsText.map((label,j)=>'<text x="'+(1+54*j)+'" y="103">'+(s.localClocks?dayName(j*6):label)+'</text>').join('')+'</g></svg>'+
+    '<div class="between teal"><span>'+kelvin(lo)+' to '+kelvin(hi)+'</span><span>Δ '+fmt((hi-lo)*1.8,1)+'°F</span></div>'+
     '<div class="plotCaption">'+caption+'</div>';
 }
 $('yearPlot').onclick=e=>{
@@ -2165,7 +2622,7 @@ $('yearPlot').onclick=e=>{
   setDay(clamp(Math.round(((e.clientX-box.left)/box.width*218-5)/9),0,23));
 };
 function pickFirstSample(){
-  if(!model.cycle||probe||layer!=='season')return;
+  if(!model.cycle||probe||!['season','light','biome'].includes(layer))return;
   const {cycle:a,geo,n,x0,y0,step,owner}=model;
   let pick=-1,score=-Infinity;
   for(let k=0;k<owner.length;k++){
@@ -2178,6 +2635,7 @@ function pickFirstSample(){
   if(pick>=0)probe={id:selected,x:x0+pick%n*step,y:y0+Math.floor(pick/n)*step};
 }
 function buildRaster(viewName){
+  if(viewName==='light'||viewName==='biome')return climateRaster(viewName);
   if(viewName==='season'){
     if(model.cycle&&!tempView())return annualRaster();
     viewName='temp';
@@ -2209,7 +2667,7 @@ function buildRaster(viewName){
       const m=a+u*(b-a),l=c+u*(d-c);
       const val=m+v*(l-m);
       const site=k+(u>=.5?1:0)+(v>=.5?n:0);
-      const canCross=viewName==='route'&&cycle&&s.iceRoad&&C.crossing(cycle.series,site*24,s.date);
+      const canCross=viewName==='route'&&cycle&&s.iceRoad&&C.crossing(cycle.series,site*24,s.date,cycle.normal?.previous);
       const col=water&&water.water[site]?(water.cover[site]===8?steam:canCross?icePath:blocked):lut[clamp(Math.round(val*10),0,15000)];
       let mix=0;
       if(viewName==='temp'&&val>38&&val<493){
@@ -2288,6 +2746,7 @@ function renderMap(g,cam,full=false){
     g.imageSmoothingEnabled=layer!=='source'&&(layer!=='season'||tempView());
     g.drawImage(raster,ox+(x0-step/2)*scale,oy+(y0-step/2)*scale,step*n*scale,step*n*scale);
     for(const c of cells)if(c.live&&!(layer==='terrain'&&model.s.atlas===2)&&(layer!=='season'||tempView())){
+      if(layer==='light'||layer==='biome')continue;
       const r=c.a*scale/model.s.spacing;
       if(r<1.5)continue;
       const x=ox+c.x*scale,y=oy+c.y*scale;
@@ -2325,7 +2784,7 @@ function renderMap(g,cam,full=false){
       g.fillRect(x-sw/2-4,y1-11,sw+8,16);g.fillStyle='#f1ebdd';g.fillText(id,x,y1+1);
     }
   }
-  if((layer==='history'||layer==='terrain'||model.cycle)&&!full&&probe){
+  if((['history','terrain','light','biome'].includes(layer)||model.cycle)&&!full&&probe){
     const x=ox+probe.x*scale,y=oy+probe.y*scale;
     g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.lineWidth=3.5;g.strokeStyle='#102132';g.stroke();
     g.lineWidth=1.7;g.strokeStyle='#ffffff';g.stroke();
@@ -2354,6 +2813,8 @@ function paint(){
   });
 }
 function keys(){
+  if(layer==='light')return luxScale;
+  if(layer==='biome')return habitats;
   if(layer==='terrain'){
     if(model.s.atlas===0)return reliefKey;
     const geology=['Crust','Active','≤250k yr','250k–1M','>1M yr','Subsidence'];
@@ -2369,11 +2830,11 @@ function keys(){
     return labels.map((label,i)=>[label,(s.metric?timePalette:relicPalette)[i]]);
   }
   if(layer==='season'&&!tempView())return annualKey(model.s.seasonView);
-  if(tempView())return [[-192,'−192°'],[-140,'−140°'],[-100,'−100°'],[-60,'−60°'],[0,'0°'],[30,'30°'],[60,'60°'],[100,'100°+']].map(([k,label])=>[label,'rgb('+temperatureColor(k+273.15).join(',')+')']);
+  if(tempView())return [[-192,'−192°'],[-140,'−140°'],[-100,'−100°'],[-60,'−60°'],[0,'0°'],[30,'30°'],[60,'60°'],[100,'100°+']].map(([k,label])=>[Math.round(k*1.8+32)+'°F'+(k===100?'+':''),'rgb('+temperatureColor(k+273.15).join(',')+')']);
   const closed=model.geo?[['Water','#172d4a'],['Steam','#cb6548']]:[];
-  if(layer==='hab')return [['Below −100°C',habPalette[0]],['Broad range',habPalette[1]],['Mild 0–30°C',habPalette[2]],['Above 60°C',habPalette[3]],...closed];
-  if(layer==='ice')return [['Air frozen',icePalette[0]],['Liquid air',icePalette[1]],['CO₂ frost',icePalette[2]],['Water ice',icePalette[3]],['Above 0°C',icePalette[4]]];
-  if(layer==='biome')return [0,4,6,8,10,12,14,15].map(i=>[biomes[i][1],biomes[i][2]]).concat(closed);
+  if(layer==='hab')return [['Below −148°F',habPalette[0]],['Broad range',habPalette[1]],['Mild 32–86°F',habPalette[2]],['Above 140°F',habPalette[3]],...closed];
+  if(layer==='ice')return [['Air frozen',icePalette[0]],['Liquid air',icePalette[1]],['CO₂ frost',icePalette[2]],['Water ice',icePalette[3]],['Above 32°F',icePalette[4]]];
+
   if(layer==='route')return [['Mild patches','#7fc4a0'],['Passable','#2d5762'],['Too hot','#452e2c'],['Too cold','#17283b'],['Least-cost path','#ffdf91'],...(model.cycle&&model.s.iceRoad&&model.geo?[['Ice route','#648dab']]:[]),...closed];
   if(layer==='source')return model.cells.filter(c=>c.live).slice(0,8).map(c=>[mark(c.id),sourceTint(c.id)]);
   return Object.keys(types).map(k=>[types[k]+' ('+model.cells.filter(c=>c.kind===k).length+')',sites[k]]);
@@ -2388,16 +2849,19 @@ function legend(){
   }
   if(layer==='terrain')$('layerTitle').textContent=landViews[model.s.atlas];
   if(layer==='season')$('layerTitle').textContent=seasonTitles[model.s.seasonView];
+  if(layer==='biome')$('layerTitle').textContent='Long-term biomes';
+  if(layer==='light')$('layerTitle').textContent=model.cycle&&model.s.fluxMode?'Day’s illumination':'Mean illumination';
   if(layer==='source'&&model.cycle)$('layerTitle').textContent='Annual mean influence';
   const key=keys();
   if(tempView()){
     const stops=[-192,-140,-100,-60,-20,0,15,30,60,100];
-    $('legend').innerHTML='<div class="ramp" style="background:linear-gradient(90deg,'+stops.map(t=>'rgb('+temperatureColor(t+273.15).join(',')+')').join(',')+')"></div><div class="ticks">'+stops.map(t=>'<span>'+t+'°</span>').join('')+'</div>';
+    $('legend').innerHTML='<div title="Temperature in °F" class="ramp" style="background:linear-gradient(90deg,'+stops.map(t=>'rgb('+temperatureColor(t+273.15).join(',')+')').join(',')+')"></div><div class="ticks">'+stops.map(t=>'<span>'+Math.round(t*1.8+32)+'°</span>').join('')+'</div>';
   }else{
     $('legend').innerHTML='<div class="inline">'+key.map(([t,c])=>'<span class="lkey"><i style="background:'+c+'"></i>'+t+'</span>').join('')+(layer==='source'&&model.stats.active>8?'<span>+'+(model.stats.active-8)+' more</span>':'')+'</div>';
   }
-  $('wellkey').hidden=!markers||['season','well','history','terrain'].includes(layer);
-  const notes={season:!model.geo&&model.s.seasonView>=7?'Enable terrain to include oceans and lakes.':seasonHints[model.s.seasonView],terrain:['Relief in meters above sea level · 500 m contours · Click to inspect','Ice over water is distinguished from ice reaching the bed','Dominant volcanic relief · Years since extinction · Purple marks sunken ground'][model.s.atlas],temp:'Hover for °C and biome · Select a hex to edit · Drag to pan',biome:'Selected bands shown · Field guide lists all temperature thresholds',hab:'Broad range −100 to 60°C, including the mild subset',ice:'Cold-trap potential at initial pressure · No gas removal simulated',source:'Color marks the largest heat contributor · Hover for the well and share',route:model.routes.paths.length?model.routes.paths.length+' links · Travel stays within −100 to 60°C':'No separate mild patches connected through passable terrain',well:'Select any hex to change its well state'};
+  $('wellkey').hidden=!markers||['season','well','history','terrain','light','biome'].includes(layer);
+  const notes={season:!model.geo&&model.s.seasonView>=7?'Enable terrain to include oceans and lakes.':seasonHints[model.s.seasonView],terrain:['Relief in meters above sea level · 500 m contours · Click to inspect','Ice over water is distinguished from ice reaching the bed','Dominant volcanic relief · Years since extinction · Purple marks sunken ground'][model.s.atlas],temp:'Hover for °F and biome · Select a hex to edit · Drag to pan',light:'Incident energy compared with Earth’s global mean · Click a point for W/m²',biome:'Year-round temperature and moisture estimates · Click to inspect',hab:'Broad range −148 to 140°F, including the mild subset',ice:'Cold-trap potential at initial pressure · No gas removal simulated',source:'Color marks the largest heat contributor · Hover for the well and share',route:model.routes.paths.length?model.routes.paths.length+' links · Travel stays within −148 to 140°F':'No separate mild patches connected through passable terrain',well:'Select any hex to change its well state'};
+  if(layer==='season'&&model.s.seasonView===1&&model.s.localClocks)notes.season='Combined daylight in a 24-hour observation · Local days vary by hex';
   if(model.cycle&&layer==='route')notes.route=model.routes.paths.length+' links today · '+model.routes.iceLinks+' use ice · '+(model.s.iceRoad?'Ice routes enabled':'Dry land only');
   $('hint').textContent=layer==='history'&&model.s.metric===2?'Cyan marks formerly suitable dry land now underwater · '+yrs(model.s.lookback)+' survey':layer==='history'?'Click to inspect a sample · '+(model.archive?.steps??'…')+' intervals over '+yrs(model.s.lookback)+' · Short events may be missed':notes[layer];
 }
@@ -2410,7 +2874,7 @@ function setLayer(id){
   }else if(id==='history'&&!cfg.evolve){
     remember();cfg.evolve=true;syncInputs();tell('Evolution enabled for the historical survey.');request(0);
   }else if((id==='history'&&!model?.archive)||!$('busy').hidden)request(0);
-  syncSeason();
+  syncSeason();syncStellar();
   $('terrainBar').hidden=id!=='terrain';
   $('historyBar').hidden=id!=='history';
   if(model){pickFirstSample();overview();legend()}paint();
@@ -2420,7 +2884,7 @@ for(const [id,name] of layerList){
   btn.onclick=()=>setLayer(id);$('layers').append(btn);
 }
 $('wellkey').innerHTML=Object.keys(types).map(k=>'<span class="lkey"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">'+(k==='absent'?'<path d="m4 4 6 6M4 10l6-6" stroke="#98b2c3" stroke-width="1.4"/>':'<circle cx="7" cy="7" r="4" stroke="'+sites[k]+'" stroke-width="1.4" fill="'+(k==='dormant'?'none':sites[k])+'"/>')+'</svg>'+types[k]+'</span>').join('');
-$('biomeKey').innerHTML=biomes.map(([k,label,c],i)=>'<div class="between"><span class="lkey"><i style="background:'+c+'"></i>'+label+'</span><span>'+(i===16?'Basin':i===15?'Above 100°C':'to '+(k<150?k+' K':fmt(k-273.15,0)+'°C'))+'</span></div>').join('');
+$('biomeKey').innerHTML=biomes.map(([k,label,c],i)=>'<div class="between"><span class="lkey"><i style="background:'+c+'"></i>'+label+'</span><span>'+(i===16?'Basin':i===15?'Above 212°F':'to '+(k<150?k+' K':fmt(fahrenheit(k),0)+'°F'))+'</span></div>').join('');
 $('showPaths').onclick=()=>{setLayer('route');if(innerWidth<=980)$('stage').scrollIntoView({behavior:'smooth'})};
 function zoom(factor,x,y){
   if(!camera)return;
@@ -2469,6 +2933,10 @@ map.addEventListener('pointermove',e=>{
     (layer==='history'&&model.archive?'<br><br>'+traceAt(x,y):layer==='well'?'<br>'+types[c.kind]+' · '+c.phase:'');
   if(layer==='terrain'&&geo)tip.innerHTML='<b>Hex '+mark(id)+'</b><br>'+landAt(x,y);
   if(model.cycle&&layer==='season')tip.innerHTML='<b>Hex '+mark(id)+' · '+kelvin(p.k)+'</b><br>'+seasonRead(C.nearest(model,x,y));
+  if(layer==='light'||layer==='biome'){
+    const k=C.nearest(model,x,y);
+    tip.innerHTML='<b>Hex '+mark(id)+' · '+habitats[model.eco.zone[k]][0]+'</b><br>Mean '+kelvin(model.eco.mean[k])+'<br>'+energyLabel(energyAt(k))+'<br>Rise '+c.dayHours+' h · Season '+c.orbitDays+' d';
+  }
   tip.style.display='block';
   tip.style.left=clamp(u+tip.offsetWidth+22>camera.w?u-tip.offsetWidth-15:u+15,2,camera.w-tip.offsetWidth-3)+'px';
   tip.style.top=clamp(v+18,2,camera.h-tip.offsetHeight-3)+'px';
@@ -2477,7 +2945,7 @@ map.addEventListener('pointerup',e=>{
   if(!drag||drag.id!==e.pointerId)return;
   if(!drag.moved){
     const loc=locationAt(e);
-    if(loc.id!==undefined){probe=(model.cycle||layer==='history'||layer==='terrain')?{id:loc.id,x:loc.x,y:loc.y}:null;inspect(loc.id)}
+    if(loc.id!==undefined){probe=(model.cycle||['light','biome','history','terrain'].includes(layer))?{id:loc.id,x:loc.x,y:loc.y}:null;inspect(loc.id)}
   }
   drag=null;map.classList.remove('dragging');
 });
@@ -2501,41 +2969,42 @@ $('help').onclick=()=>$('guide').showModal();
 $('closeHelp').onclick=()=>$('guide').close();
 $('json').onclick=()=>{
   closeMenu();
-  download(JSON.stringify({format:'sunwell-atlas/4',config:cfg,selected,layer,grid,markers,probe},null,2),'application/json','world.json')
+  download(JSON.stringify({format:'sunwell-atlas/5',config:cfg,selected,layer,grid,markers,probe},null,2),'application/json','world.json')
 };
 $('cycleCSV').onclick=()=>{
   closeMenu();if(!model.cycle)return;
   const {cycle:a,geo,n,step,x0,y0,s}=model,k=weatherIndex(),o=k*24;
   if(model.owner[k]!==selected)return;
-  const result=[['hex','x_mi','y_mi','year','day','temperature_C','light_hours','surface','growing','land_access','open_water','ice_window']];
+  const result=[['hex','x_mi','y_mi','year','day','temperature_F','light_hours','surface','growing','land_access','open_water','ice_window','incident_W_m2','earth_fraction','rise_hours','season_days']];
   for(let j=0;j<24;j++){
-    const t=a.series[o+j],wet=geo?.water[k],h=a.calendar.light[a.seen[k]][j];
+    const t=a.series[o+j],wet=geo?.water[k],h=C.daylight(a,k,j);
     const seas=wet?(a.slush[k]&(1<<j))?'slush':t<=273.15?'ice':t>=373.15?'steam':'open':'land';
     result.push([selected+1,(s.spacing*(x0+k%n*step)).toFixed(3),(s.spacing*(y0+Math.floor(k/n)*step)).toFixed(3),
-      s.evolve?s.year:'',1+15*j,(t-273.15).toFixed(2),h.toFixed(3),seas,!wet&&C.suitable(t,h),!wet&&C.broad(t),seas==='open',!!wet&&C.crossing(a.series,o,j)]);
+      s.evolve?s.year:'',1+15*j,fahrenheit(t).toFixed(2),h.toFixed(3),seas,!wet&&C.suitable(t,h),!wet&&C.broad(t),seas==='open',!!wet&&C.crossing(a.series,o,j,a.normal?.previous),C.sunlight(model.sky,a.calendar,k,j).toFixed(4),(C.sunlight(model.sky,a.calendar,k,j)/C.EARTH).toFixed(5),model.cells[selected].dayHours,model.cells[selected].orbitDays]);
   }
   download(result.map(r=>r.join(',')).join('\r\n'),'text/csv','climate-hex-'+(selected+1)+'.csv');
 };
 $('csv').onclick=()=>{
   closeMenu();
-  const rows=[['hex','q','r','x_miles','y_miles','state','pinned','diameter_mi','temperature_K','caldera_radius_mi','height_mi','center_C','center_in_caldera','samples','broad_pct','mild_pct','co2_frost_pct','air_condensation_pct',
-    'year','spectral_type','stage','relative_power','stage_start','next_stage','cycle_start','cycle_end','age_years','formation_rim_fraction','formation_gas_fraction_of_peak']];
+  const rows=[['hex','q','r','x_miles','y_miles','state','pinned','diameter_mi','temperature_K','caldera_radius_mi','height_mi','center_F','center_in_caldera','samples','broad_pct','mild_pct','co2_frost_pct','air_condensation_pct',
+    'year','spectral_type','stage','relative_power','stage_start','next_stage','cycle_start','cycle_end','age_years','formation_rim_fraction','formation_gas_fraction_of_peak','mass_solar','current_diameter_mi','current_temperature_K','current_temperature_F','rise_hours','season_days','annual_mean_F','mean_W_m2','mean_earth_fraction','season_W_m2','births_per_Myr_dormant']];
   const historical=layer==='history'&&model.archive;
-  if(model.cycle)rows[0].push('day','mean_daylight_hours','polar_day_pct','local_night_pct','mean_range_C','mean_land_growing_days','open_water_pct','ice_window_pct','mean_water_sailing_days');
+  if(model.cycle)rows[0].push('day','mean_daylight_hours','polar_day_pct','local_night_pct','mean_range_F','mean_land_growing_days','open_water_pct','ice_window_pct','mean_water_sailing_days');
   if(model.geo)rows[0].push('sea_level_m','peak_above_sea_m','max_basin_depth_m','ocean_pct','lake_pct','ice_over_liquid_pct','frozen_to_bed_pct','glacier_potential_pct','steam_pct','relict_terrain_pct','last_extinct_type','last_extinction_year');
   if(historical&&model.geo)rows[0].push('drowned_pct');
-  if(historical)rows[0].push('window_years','range_C','history_samples','formerly_in_range_pct','mean_years_in_range');
+  if(historical)rows[0].push('window_years','range_F','history_samples','formerly_in_range_pct','mean_years_in_range');
   for(const c of model.cells){
     const r=model.rows[c.id],p=n=>r.n?(n*100/r.n).toFixed(4):'';
-    rows.push([c.id+1,c.q,c.r,(c.x*cfg.spacing).toFixed(3),(c.y*cfg.spacing).toFixed(3),c.kind,!!cfg.edits[c.id],c.d||'',c.t||'',c.live?c.a.toFixed(4):'',c.live?c.h.toFixed(4):'',r.inCaldera||r.center===0?'':(r.center-273.15).toFixed(2),r.inCaldera,r.n,p(r.warm),p(r.mild),p(r.frost),p(r.collapse),
-      cfg.evolve?cfg.year:'',C.spectral[c.kind]||'',c.phase,c.gain,c.phaseStart,c.phaseEnd,c.begin,c.end,c.begin===null?'':c.age,c.phase==='Formation'?c.uplift:'',c.ventPulse]);
-    if(model.cycle)rows.at(-1).push(1+15*cfg.date,r.n?(r.totalSun/r.n).toFixed(2):'',p(r.polarDay),p(r.polarNight),r.n?(r.totalRange/r.n).toFixed(2):'',r.groundCount?(r.totalGrow/r.groundCount).toFixed(1):'',p(r.open),p(r.iceWay),r.wet?(r.totalSail/r.wet).toFixed(1):'');
+    rows.push([c.id+1,c.q,c.r,(c.x*cfg.spacing).toFixed(3),(c.y*cfg.spacing).toFixed(3),c.kind,!!cfg.edits[c.id],c.d||'',c.t||'',c.live?c.a.toFixed(4):'',c.live?c.h.toFixed(4):'',r.inCaldera||r.center===0?'':fahrenheit(r.center).toFixed(2),r.inCaldera,r.n,p(r.warm),p(r.mild),p(r.frost),p(r.collapse),
+      cfg.evolve?cfg.year:'',C.spectral[c.kind]||'',c.phase,c.gain,c.phaseStart,c.phaseEnd,c.begin,c.end,c.begin===null?'':c.age,c.phase==='Formation'?c.uplift:'',c.ventPulse,c.mass||'',c.diameter||'',c.temperature||'',c.live?fahrenheit(c.temperature).toFixed(1):'',c.dayHours,c.orbitDays,
+      r.n?fahrenheit(r.climateSum/r.n).toFixed(2):'',r.n?(r.solar/r.n).toFixed(4):'',r.n?(r.solar/r.n/C.EARTH).toFixed(4):'',r.n?(r.solarNow/r.n).toFixed(4):'',cfg.rate]);
+    if(model.cycle)rows.at(-1).push(1+15*cfg.date,r.n?(r.totalSun/r.n).toFixed(2):'',p(r.polarDay),p(r.polarNight),r.n?(1.8*r.totalRange/r.n).toFixed(2):'',r.groundCount?(r.totalGrow/r.groundCount).toFixed(1):'',p(r.open),p(r.iceWay),r.wet?(r.totalSail/r.wet).toFixed(1):'');
     if(model.geo){
       const prior=C.eruptions(model.s,c).find(e=>!e.live);
       rows.at(-1).push(cfg.sea,r.n?Math.round(r.high):'',r.n?Math.round(r.deep):'',p(r.sea),p(r.lake),p(r.under),p(r.ice-r.under),p(r.glacier),p(r.steam),p(r.old),prior?C.spectral[prior.kind]:'',prior?.death??'');
       if(historical)rows.at(-1).push(r.traces?(100*r.drowned/r.traces).toFixed(4):'');
     }
-    if(historical)rows.at(-1).push(cfg.lookback,cfg.range?'-100 to 60':'0 to 30',r.traces,r.traces?(100*r.pastOnly/r.traces).toFixed(4):'',r.traces?Math.round(r.years/r.traces):'');
+    if(historical)rows.at(-1).push(cfg.lookback,cfg.range?'-148 to 140':'32 to 86',r.traces,r.traces?(100*r.pastOnly/r.traces).toFixed(4):'',r.traces?Math.round(r.years/r.traces):'');
   }
   download(rows.map(r=>r.join(',')).join('\r\n'),'text/csv','hexes.csv')
 };
@@ -2569,9 +3038,11 @@ function readWorld(obj){
   const legacy=obj?.format==='sunwell-atlas/1';
   const old=obj?.format==='sunwell-atlas/2';
   const terrainSave=obj?.format==='sunwell-atlas/3';
-  const s=legacy?{...C.initial,...obj.config,evolve:false,year:0,mix:1}:old?{...C.initial,...obj.config,terrain:false}:terrainSave?{...C.initial,...obj.config,seasons:false}:obj?.config;
+  const prior=legacy||old||terrainSave||obj?.format==='sunwell-atlas/4';
+  const s=prior?{...C.initial,...obj.config,rate:1000000/(obj.config?.rest??C.initial.rest)}:obj?.config;
+  if(legacy){s.evolve=false;s.year=0;s.mix=1}
   const fail=()=>{throw new Error('Choose a valid Sunwell Atlas world file.')};
-  if(!obj?.config||!s||(!legacy&&!old&&!terrainSave&&obj.format!=='sunwell-atlas/4')||typeof s.seed!=='string'||!s.seed.trim()||s.seed.length>72)fail();
+  if(!obj?.config||!s||(!prior&&obj.format!=='sunwell-atlas/5')||typeof s.seed!=='string'||!s.seed.trim()||s.seed.length>72)fail();
   const clean=structuredClone(C.initial);
   for(const input of settings){
     const k=input.id,v=s[k];
@@ -2586,7 +3057,15 @@ function readWorld(obj){
     }
     clean[k]=v;
   }
+  if(clean.genesis&&(!clean.terrain||!clean.evolve)||clean.rate>0&&clean.rate<.001)fail();
   if(clean.active+clean.absent>100||!s.edits||typeof s.edits!=='object'||Array.isArray(s.edits))fail();
+  if(s.periods!==undefined){
+    if(!s.periods||Array.isArray(s.periods)||typeof s.periods!=='object')fail();
+    for(const [id,p] of Object.entries(s.periods)){
+      if(!/^(0|[1-9]\d*)$/.test(id)||Number(id)>=C.MAX||!C.validPeriods(p))fail();
+      clean.periods[id]={dayHours:p.dayHours,orbitDays:p.orbitDays};
+    }
+  }
   for(const [id,edit] of Object.entries(s.edits)){
     if(!/^(0|[1-9]\d*)$/.test(id)||Number(id)>=C.MAX||!edit||typeof edit.kind!=='string'||!Object.hasOwn(types,edit.kind))fail();
     const m={kind:edit.kind};
@@ -2599,6 +3078,11 @@ function readWorld(obj){
       m.age=edit.age;
     }
     if(C.classes.includes(m.kind)){
+      if(edit.mass!==undefined){
+        const b=C.classes.indexOf(m.kind);
+        if(!Number.isFinite(edit.mass)||edit.mass<C.edges[b]||edit.mass>C.edges[b+1])fail();
+        m.mass=edit.mass;
+      }
       if(!Number.isFinite(edit.d)||edit.d<.1||edit.d>100||!Number.isFinite(edit.t)||edit.t<1500||edit.t>10000)fail();
       m.d=edit.d;m.t=edit.t;
     }

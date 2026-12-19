@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
-const source = fs.readFileSync(path.join(__dirname,"Sunwell Atlas.html"),"utf8");
+const source = fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
 const engine = source.split('<script id="engine">')[1].split("</script>")[0];
 const C = Function(engine+"\nreturn AtlasCore()")();
 // Keep the fixed-template benchmarks from the first release.
@@ -253,3 +253,84 @@ assert(hugeYear.cycle.series.every(Number.isFinite));
 assert(hugeYear.n**2*hugeYear.stats.active<=C.LIMIT);
 console.log("Verified seasonal energy balance, land/ocean lag, daylight, thaw, ice routes, equinox compatibility and 4096 active wells.");
 
+// The stellar sequence uses one reference Sun. Check the conditional mass
+// sampler, the low-mass branch and the expanded high-mass branch separately.
+{
+  assert.deepEqual(C.reference(1,10),{d:10,t:5772});
+  for(const [i,kind] of C.classes.entries()){
+    const a=C.edges[i],b=C.edges[i+1];
+    for(const u of [0,.1,.5,.9,.999999]){
+      const mass=C.birthMass(kind,u);
+      assert(mass>=a-1e-10&&mass<=b);
+      const ref=C.reference(mass,10);
+      assert(ref.d>=C.reference(a,10).d-1e-10&&ref.t<=C.reference(b,10).t);
+    }
+  }
+  const solar=age=>C.track('sun',1,age,10,5772,10);
+  near(solar(.41).gain,1);
+  assert(solar(.978).diameter>100*solar(.41).diameter);
+  assert(solar(.978).temperature<solar(.41).temperature);
+  assert(solar(.998).diameter<1&&solar(.998).temperature>5772);
+  const red=age=>C.track('red',.18,age,1.5,3000,10);
+  assert(red(.97).temperature>red(.5).temperature);
+  assert(red(.993).diameter<red(.99).diameter);
+  const s=moving({localClocks:true,tracks:true,count:C.MAX});
+  const batch=C.world(s);
+  assert(batch.every(C.validPeriods));
+  assert(new Set(batch.map(c=>c.dayHours)).size>240);
+  assert(new Set(batch.map(c=>c.orbitDays)).size>2000);
+  assert.deepEqual(C.world({...s,count:10}),batch.slice(0,10));
+  for(const [hours,days,ok] of [[8,1,true],[7,1,false],[8,0,false],[24,1,false],[256,10,false],
+    [256,11,true],[256,2922,true],[257,2922,false],[8,2923,false],[8.5,2,false]]){
+    assert.equal(C.validPeriods({dayHours:hours,orbitDays:days}),ok);
+  }
+  // Equinox must light half of a rotation, even for an odd number of hours.
+  for(const dayHours of [8,9,12,24,25,256]){
+    const a=C.schedule({...s,swing:0},{dayHours,orbitDays:360,seasonPhase:0});
+    near(a.mean,1,.003);
+    if(24%dayHours===0)assert(a.daily.every(hours=>hours===12));
+  }
+  const settings={...s,count:1,active:100,absent:0,seasons:true,res:128,vent:0,wind:0,cutoff:0};
+  const solve=(h,d)=>C.simulate({...settings,periods:{0:{dayHours:h,orbitDays:d}}});
+  const short=solve(8,1),long=solve(256,2922);
+  const profile=C.schedule(settings,short.cells[0]);
+  assert(profile.wave.every(x=>x===profile.wave[0]));
+  assert.equal(long.cells[0].orbitDays,2922);
+  const p=C.schedule(settings,long.cells[0]);
+  assert(p.wave.some(x=>x===1)&&p.wave.some(x=>x===-1));
+  assert(long.cycle.normal.mean.every(Number.isFinite));
+  assert(long.cycle.hours.every(h=>h>=0&&h<=24));
+  const winter=C.simulate({...long.s,date:18});
+  assert.deepEqual(long.eco.zone,winter.eco.zone);
+  assert.deepEqual(long.eco.mean,winter.eco.mean);
+  const c=long.cells[0],distance=Math.max(300,2*c.a);
+  const pass=C.forcing(1,settings),terms=C.starTerms(c,settings);
+  C.orbital(c,terms,distance**2,0,pass,0);
+  const direct=c.gain*5.670374419e-8*c.d**2*c.t**4*c.h/(4*Math.PI*distance*(distance**2+c.h**2));
+  near(pass.solar[0][0],p.mean*direct,1e-5*Math.max(1,direct));
+  for(let j=0;j<24;j++){
+    near(pass.today[j],direct*p.daily[j]/12,1e-5*Math.max(1,direct));
+    assert.equal(C.daylight(long.cycle,0,j),p.daily[j]);
+  }
+  assert.equal(C.EARTH,340.25);
+  // Synchronous duplicate suns double the energy without double-counting daylight.
+  const list=C.sources([c],settings,1000),st=C.storage(settings);
+  const probe=items=>C.probeClimate(settings,items,1,0,null,0,st);
+  assert.deepEqual(probe(list).light,probe([...list,...list]).light);
+  console.log('Verified stellar anchors, clock bounds, variable seasons, stable biomes, incident radiation and overlapping daylight.');
+}
+{
+  const s=moving({seed:'1757',genesis:true,tracks:true,terrain:true,spacing:360,res:128,relief:130,rate:3});
+  const a=C.simulate(s),b=C.simulate({...s,year:1000000});
+  assert.equal(a.stats.wet,a.stats.samples);
+  assert.equal(a.stats.active,0);
+  assert(b.stats.wet<b.stats.samples&&b.stats.wet>0);
+  assert(b.geo.mantle.some(v=>v>0)&&b.geo.mantle.some(v=>v<0));
+  assert(b.geo.sediment.some(v=>v>0));
+  assert(C.world({...s,rate:0,year:10000000}).every(c=>!c.live));
+  const shore=C.world({...s,year:1000000,sea:2000});
+  assert.deepEqual(shore,b.cells);
+  const first=rate=>C.world({...s,rate}).filter(c=>c.first).map(c=>c.first);
+  assert(first(6).every((v,i)=>v<first(3)[i]));
+  console.log('Verified sea origin, formation rate, uplift, subsidence, erosion and independence from sea level.');
+}
