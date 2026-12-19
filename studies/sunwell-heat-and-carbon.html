@@ -1,0 +1,149 @@
+<div id="sunwell-climate-budget">
+  <style>
+    #sunwell-climate-budget .wc-head{padding-inline-end:86px;margin-bottom:12px}
+    #sunwell-climate-budget .wc-between{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+    #sunwell-climate-budget .wc-between span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
+    #sunwell-climate-budget .wc-block{margin-block:12px}
+    #sunwell-climate-budget .wc-ranges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin-top:6px}
+    #sunwell-climate-budget .wc-track{position:relative;height:10px;background:color-mix(in srgb,var(--foreground) 7%,var(--background));margin-block:6px}
+    #sunwell-climate-budget .wc-fill{position:absolute;height:100%;background:var(--viz-series-1)}
+    #sunwell-climate-budget .wc-mark{background:color-mix(in srgb,var(--foreground) 39%,var(--background))}
+    #sunwell-climate-budget .wc-swatch{display:inline-block;vertical-align:middle;width:12px;height:9px;margin-inline-end:6px}
+    #sunwell-climate-budget .wc-sub{display:block;margin-top:1px}
+    #sunwell-climate-budget .wc-total{font-weight:500}
+    @media(max-width:480px){#sunwell-climate-budget .wc-ranges{grid-template-columns:1fr}}
+  </style>
+  <h3 class="wc-head">Sunwell climate at the equinox</h3>
+  <div class="viz-controls">
+    <label class="form-label"><span class="wc-between"><span>Greenhouse strength</span><span id="wc-g-v"></span></span>
+      <input id="wc-g" type="range" min="0" max="120" step="5" value="100" class="form-range">
+    </label>
+    <label class="form-label"><span class="wc-between"><span>Solar heat moved by air</span><span id="wc-f-v"></span></span>
+      <input id="wc-f" type="range" min="0" max="60" step="5" value="30" class="form-range">
+    </label>
+    <label class="form-label"><span class="wc-between"><span>Caldera heat moved by air</span><span id="wc-q-v"></span></span>
+      <input id="wc-q" type="range" min="0" max="50" step="1" value="10" class="form-range">
+    </label>
+    <label class="form-label"><span class="wc-between"><span>Heat transport distance</span><span id="wc-l-v"></span></span>
+      <input id="wc-l" type="range" min="50" max="2000" step="50" value="300" class="form-range">
+    </label>
+  </div>
+  <div class="wc-block">
+    <div class="viz-row"><span>0–30°C belt</span><span class="text-small"><i class="wc-swatch wc-mark"></i>Sunlight alone</span><span class="text-small"><i class="wc-swatch" style="background:var(--viz-series-1)"></i>With selected effects</span></div>
+    <div id="wc-bars" class="wc-ranges tabular-nums"></div>
+  </div>
+  <div class="text-small text-muted">Distance from center in miles</div>
+  <table class="table table-sm tabular-nums" aria-label="Approximate radii in miles">
+    <thead><tr><th>Boundary</th><th class="text-end">1.5 mi<span class="wc-sub text-small">3,000 K</span></th><th class="text-end">10 mi<span class="wc-sub text-small">5,800 K</span></th></tr></thead>
+    <tbody id="wc-radii" aria-live="polite"></tbody>
+  </table>
+  <hr>
+  <h3>Annual CO₂ balance</h3>
+  <div class="text-small text-muted">Independent regional estimate · Mt = million metric tons</div>
+  <div class="viz-controls wc-block">
+    <label class="form-label">Volcanic CO₂ (Mt/yr)<input id="wc-vol" class="form-control" type="number" min="0" max="100000000" step="any" value="9"></label>
+    <label class="form-label">Permanent cold traps (mi²)<input id="wc-size" class="form-control" type="number" min="0" max="1000000000000" step="any" value="1000000"></label>
+    <label class="form-label">Net CO₂ frost (g/m²/yr)<input id="wc-rate" class="form-control" type="number" min="0" max="1000000000" step="any" value="3"></label>
+    <label class="form-label">Other net CO₂ losses (Mt/yr)<input id="wc-sinks" class="form-control" type="number" min="0" max="100000000" step="any" value="0"></label>
+  </div>
+  <div id="wc-carbon" class="tabular-nums" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById("sunwell-climate-budget")
+ const el=k=>root.querySelector("#wc-"+k)
+ const defaults={g:100,f:30,q:10,l:300,vol:9,size:1000000,rate:3,sinks:0}
+ const fields=Object.keys(defaults)
+ const format=(x,n=1)=>x.toLocaleString("en-US",{maximumFractionDigits:n})
+ const miles=x=>format(x,x<100?1:0)
+ const labels=["Water boils","30°C","15°C","Water freezes","−20°C","−60°C","CO₂ frost · 133 K","Liquid air · 81.6 K"]
+ const temperatures=[373.15,303.15,288.15,273.15,253.15,213.15,133,81.6]
+ const suns=[[1.5,3000],[10,5800]]
+ let state={}
+ function compute(d,t,s) {
+   const sigma=5.670374419e-8
+   const h=25*d, a=d*Math.SQRT1_2*(t/1500)**2
+   const L=Math.PI*d*d*sigma*t**4
+   const powerInside=.175*L*2/Math.PI*Math.atan(a/h)
+   const threshold=temperatures.map(k=>sigma*k**4*(1-.385*s.g/100*Math.min(1,Math.max(0,(k-180)/108))))
+   const result=[]
+   let wind=s.q/100*(.5*L+powerInside),r=a,last=a,previous=0
+   for(let i=0;i<40000 && result.length<threshold.length;i++) {
+     const next=r+.004*Math.min(r,s.l)
+     const light=.175*L*2/Math.PI*(Math.atan(next/h)-Math.atan(r/h))
+     const x=(next-r)/s.l,drop=-Math.expm1(-x)
+     const exported=light*s.f/100
+     const deposited=wind*drop+exported*(1-drop/x)
+     wind+=exported-deposited
+     const flux=(light-exported+deposited)/(Math.PI*(next*next-r*r))
+     const mid=.5*(next+r)
+     while(result.length<threshold.length && flux<=threshold[result.length]){
+       const goal=threshold[result.length]
+       result.push(i===0 ? a : mid-(mid-last)*(goal-flux)/(previous-flux))
+     }
+     r=next
+     last=mid
+     previous=flux
+   }
+   return result
+ }
+ const direct=suns.map(([d,t])=>compute(d,t,{g:0,f:0,q:0,l:300}))
+ function heat(){
+   for(const [key,label] of Object.entries({g:state.g+"% of Earth reference",f:state.f+"%",q:state.q+"%",l:format(state.l)+" mi"})){
+     el(key+"-v").textContent=label
+     el(key).setAttribute("aria-valuetext",label)
+   }
+   const cases=suns.map(([d,t])=>compute(d,t,state))
+   el("radii").innerHTML=labels.map((label,i)=>'<tr><td>'+label+'</td>'+cases.map(arr=>'<td class="text-end">'+miles(arr[i])+'</td>').join("")+'</tr>').join("")
+   el("bars").innerHTML=cases.map((arr,k)=>{
+     const ref=direct[k], max=k===0?100:2000
+     const track=(a,cls,label)=>'<div class="wc-track" role="img" aria-label="'+label+' from '+miles(a[1])+' to '+miles(a[3])+' miles"><div class="wc-fill '+cls+'" style="left:'+100*a[1]/max+'%;width:'+100*(a[3]-a[1])/max+'%"></div></div>'
+     return '<div><div class="wc-between"><span>'+suns[k][0]+' mi sun</span><span>'+miles(arr[3]-arr[1])+' mi wide</span></div>'+track(ref,"wc-mark","Sunlight alone")+track(arr,"","With selected effects")+'<div class="wc-between text-small text-muted"><span>0</span><span>'+format(max/2)+'</span><span>'+format(max)+' mi</span></div></div>'
+   }).join("")
+ }
+ function mass(x){
+   return x!==0 && Math.abs(x)<.01?x.toPrecision(2):format(x,2)
+ }
+ function carbon(){
+   if(["vol","size","rate","sinks"].some(key=>!valid(key,el(key).valueAsNumber))){
+      el("carbon").textContent="Enter a nonnegative amount in each field."
+      return
+   }
+   const frost=state.size*1609.344**2*state.rate/1e12
+   const required=frost+state.sinks
+   const net=state.vol-required
+   const row=(label,x)=>'<div class="wc-between"><span>'+label+'</span><span>'+mass(x)+' Mt/yr</span></div>'
+   el("carbon").innerHTML=row("CO₂ trapped as frost",frost)+row("Emissions needed for balance",required)+row(net>0?"Surplus":net<0?"Shortfall":"Balance",Math.abs(net))
+ }
+ function valid(k,x){
+   const field=el(k)
+   return Number.isFinite(x)&&x>=+field.min&&x<=+field.max&&(field.step==="any"||Number.isInteger((x-field.min)/field.step))
+ }
+ function restore(data){
+   const saved=data?.modelContent
+   state={...defaults}
+   for(const k of fields){
+     if(valid(k,saved?.[k]))state[k]=saved[k]
+     if(el(k).valueAsNumber!==state[k])el(k).value=String(state[k])
+   }
+   heat()
+   carbon()
+ }
+ restore(window.openai?.widgetState)
+ for(const k of fields){
+   const field=el(k)
+   field.addEventListener("input",()=>{
+     if(valid(k,field.valueAsNumber))state[k]=field.valueAsNumber
+     if(field.type==="range")heat()
+     else carbon()
+   })
+   field.addEventListener("change",()=>{
+     if(valid(k,field.valueAsNumber))window.openai?.setWidgetState?.({modelContent:{...state},privateContent:null}).catch(()=>{})
+   })
+ }
+ window.addEventListener("openai:set_globals",e=>{
+   const g=e.detail?.globals
+   if(g && "widgetState" in g)restore(g.widgetState)
+ })
+})()
+</script>

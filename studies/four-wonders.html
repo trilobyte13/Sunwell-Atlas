@@ -1,0 +1,203 @@
+<div id="pf-four-wonders">
+  <style>
+    #pf-four-wonders {
+      --water:var(--viz-series-1);
+      --trace:var(--viz-series-2);
+      --leaf:var(--viz-series-3);
+      --edge:color-mix(in srgb,var(--foreground) 54%,var(--background));
+      --fine:color-mix(in srgb,var(--foreground) 18%,var(--background));
+      --rock:color-mix(in srgb,var(--foreground) 9%,var(--background));
+      --wood:color-mix(in srgb,var(--leaf) 18%,var(--background));
+      --mist:color-mix(in srgb,var(--water) 12%,var(--background));
+      --day:color-mix(in srgb,var(--trace) 15%,var(--background));
+    }
+    #pf-four-wonders .drawing {width:100%;display:block;margin:6px 0}
+    #pf-four-wonders .drawing text {font-family:inherit;font-variant-numeric:tabular-nums}
+    #pf-four-wonders .drawing path {stroke-linecap:round;stroke-linejoin:round}
+    #pf-four-wonders .select-scene {padding-right:82px}
+    @media(max-width:620px){#pf-four-wonders .select-scene{padding-right:0}}
+    #pf-four-wonders .measure {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+  </style>
+  <div class="select-scene"><div class="viz-row" role="group" aria-label="Explore another world">
+    <button class="btn" type="button" aria-pressed="true">Thaw Road</button>
+    <button class="btn" type="button" aria-pressed="false">Eight Needles</button>
+    <button class="btn" type="button" aria-pressed="false">Seven Bells</button>
+    <button class="btn" type="button" aria-pressed="false">Stone Boughs</button>
+  </div></div>
+  <svg class="drawing" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="measure">
+    <label for="pf-wonders-range"></label>
+    <output class="tabular-nums" for="pf-wonders-range" aria-live="polite"></output>
+  </div>
+  <input class="form-range" id="pf-wonders-range" type="range" min="0" max="36" value="18">
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("pf-four-wonders"),svg=root.querySelector("svg"),range=root.querySelector("input"),label=root.querySelector("label"),output=root.querySelector("output"),buttons=[...root.querySelectorAll("button")];
+  const F="var(--foreground)",B="var(--background)",E="var(--edge)",Q="var(--fine)",R="var(--rock)",L="var(--wood)",W="var(--mist)",U="var(--water)",O="var(--trace)",G="var(--leaf)",D="var(--day)";
+  const tau=2*Math.PI,cos=Math.cos,sin=Math.sin;
+  let view=0,values=[0,0,0,3],w,small,frag;
+  const settings=[
+    ["Years elapsed",0,25000,125],
+    ["Watch position", -30,30,1],
+    ["Hours since grand ebb",0,144,1],
+    ["Distance from the west quay",0,8,1]
+  ];
+  const num=n=>Math.round(n).toLocaleString("en-US");
+  function add(tag,attrs,t){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+    if(t!==undefined)el.textContent=t;
+    frag.append(el);return el;
+  }
+  function path(d,stroke=E,width=1,fill="none",dash="none"){
+    return add("path",{d,stroke,fill,"stroke-width":width,"stroke-dasharray":dash});
+  }
+  const polygon=(p,f,c=E,l=1)=>path("M"+p.map(a=>a.slice(0,2).join(",")).join("L")+"Z",c,l,f);
+  const line=(a,b,c=E,l=1,d="none")=>path("M"+a.slice(0,2).join(",")+"L"+b.slice(0,2).join(","),c,l,"none",d);
+  const dot=(x,y,r,fill,stroke="none",s=1)=>add("circle",{cx:x,cy:y,r,fill,stroke,"stroke-width":s});
+  function text(x,y,t,anchor="middle",size=small?12:14,color=F){add("text",{x,y,"text-anchor":anchor,"font-size":size,fill:color},t)}
+  function frame(h,desc,info){
+    svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h);
+    svg.setAttribute("aria-label",desc);
+    output.textContent=info;
+    range.setAttribute("aria-valuetext",info);
+  }
+  function thaw(n){
+    const cx=small?w/2:w*.36,cy=140,r=Math.min(126,w*.435),a=tau*n/25000-.55;
+    const pt=(t,q=1)=>[cx+r*q*cos(t),cy+r*q*sin(t)];
+    const inThaw=cos(a)>.707106;
+    frame(small?316:284,"A quarter of the disk stays temperate at a time. As the warm sector moves clockwise, the town marked on the eastern plain freezes and thaws.",num(n)+" years · "+(inThaw?"Town in thaw":"Town in ice"));
+    dot(cx,cy,r,W,E);
+    const series=(t,u,q)=>Array.from({length:65},(_,i)=>pt(t+(u-t)*i/64,q));
+    polygon([[cx,cy],...series(a-tau/8,a+tau/8,1)],L,G,1.2);
+    for(let i=0;i<30;i++){
+      const t=i*tau/30;
+      const j=.38+.22*cos(4*t)**2;
+      line(pt(t,.99),pt(t+.1,.88),Q,.8);
+      line(pt(t+.1,.88),pt(t-.03,j),Q,.8);
+    }
+    dot(cx,cy,r*2/3,"none",E,.8).setAttribute("stroke-dasharray","3 4");
+    for(let j=0;j<7;j++){
+      const t=tau*j/7+.2, points=[];
+      for(let i=0;i<=32;i++)points.push(pt(t+.34*i/32,.40+.08*sin(i*.24+j)+.02*cos(i*2)));
+      path("M"+points.join("L"),E,1);
+    }
+    dot(cx,cy,r*.225,W,U,1.5);
+    for(let j=-1;j<=1;j++)path("M"+(cx-14)+" "+(cy+j*6)+"q4 -3 8 0t8 0t8 0",U,1.1);
+    const arc=series(a-.36,a+.36,.89),[xx,yy]=arc.at(-1);
+    path("M"+arc.join("L"),G,2);
+    path("M-7 -4L0 0L-7 4",G,1.8).setAttribute("transform","translate("+xx+" "+yy+") rotate("+(90+(a+.36)*360/tau)+")");
+    const [tx,ty]=pt(0,2/3);
+    dot(tx,ty,6,O,B,1.7);dot(tx,ty,1.6,B);
+    const dx=small?w/2-123:w*.36+r+26,dy=small?290:98;
+    ["Town","Thaw","Ice","Inner sea"].forEach((t,j)=>{
+      const x=dx+(small?[0,66,131,183][j]:0),y=dy+(small?0:j*29);
+      if(j===0)dot(x,y,5,O);else polygon([[x-5,y-5],[x+5,y-5],[x+5,y+5],[x-5,y+5]],[O,L,W,W][j],[O,G,E,U][j],1.3);
+      text(x+10,y+4,t,"start");
+    });
+  }
+  function needles(n){
+    const cx=w/2-7,cy=136,r=Math.min(119,w*.39);
+    const p=(t,f=1)=>[cx+r*f*cos(t*tau/360),cy+r*f*sin(t*tau/360)];
+    const guard=p(180+n,.81),hi=p(-45,.81),lo=p(45,.81);
+    const lengths=[135-n,135+n].map(d=>(100*sin(d*tau/720)).toFixed(1));
+    frame(300,"The ground around a Needle unfolded into a 270 degree sector. The two diamonds mark a single bell on the joined edges. A guard sees it along two straight paths.",(n>0?"+":"")+n+"° · "+lengths.join(" / ")+" ft");
+    polygon([[cx,cy],...Array.from({length:109},(_,i)=>p(45+2.5*i))],R,E);
+    for(let j=1;j<=3;j++)path("M"+Array.from({length:91},(_,i)=>p(45+3*i,j*.27)).join("L"),Q,.8);
+    for(const theta of [135,225])line([cx,cy],p(theta),E,1,"3 4");
+    for(const theta of [-45,45]){
+      line([cx,cy],p(theta),O,1.7);
+      for(const f of [.51,.57])line(p(theta-4,f),p(theta+4,f),O,1.2);
+    }
+    line(guard,hi,U,2.2);line(guard,lo,U,2.2,"5 4");
+    for(const [x,y] of [hi,lo])polygon([[x-6,y],[x,y-6],[x+6,y],[x,y+6]],O,B,1.4);
+    dot(cx,cy,r*.046,F);dot(...guard,5,B,U,2.2);
+    text(cx+14,cy+4,"Needle","start");
+    text(cx+9,hi[1]-18,lengths[0]+" ft","middle",12);
+    text(cx+9,lo[1]+24,lengths[1]+" ft","middle",12);
+    const x=w/2-116;
+    dot(x,280,4,B,U,2);text(x+10,284,"Guard","start",12);
+    polygon([[x+70,280],[x+76,274],[x+82,280],[x+76,286]],O,O);
+    text(x+88,284,"One bell, two views","start",12);
+  }
+  function bells(n){
+    const periods=[6,8,9,12,16,18,24],levels=periods.map(p=>-15*cos(tau*n/p));
+    const left=small?53:85,right=w-left;
+    frame(303,"Seven basins shown in section with exaggerated wave height. West and east shores rise and fall in opposite phases. All seven western low waters coincide after 144 hours.",n+" h · "+levels.filter(h=>h< -14.999).length+" of 7 at west low");
+    text(left-10,18,"West","end",12);text(right+10,18,"East","start",12);text(w/2,18,"Sea level relative to mean","middle",small?12:14);
+    const val=v=>(Math.abs(v)<.05?"0":(v>0?"+":"−")+Math.abs(v).toFixed(1))+" m";
+    for(let j=0;j<7;j++){
+      const y=45+j*37,v=levels[j],scale=.72;
+      const pts=Array.from({length:61},(_,i)=>[left+(right-left)*i/60,y-scale*v*cos(Math.PI*i/60)]);
+      polygon([...pts,[right,y+15],[left,y+15]],W,"none");
+      path("M"+left+" "+(y-14)+"v29H"+right+"v-29",E,1);
+      line([left,y],[right,y],Q,1,"3 3");
+      path("M"+pts.join("L"),U,1.7);
+      dot(left,y-v*scale,3,v< -14.999?O:U);
+      text(left-8,y+4,val(v),"end",12);
+      text(right+8,y+4,val(-v),"start",12);
+      add("rect",{x:w/2-17,y:y-9,width:34,height:18,rx:3,fill:B});
+      text(w/2,y+4,periods[j]+" h","middle",12);
+    }
+    dot(w/2-64,292,3.7,O);text(w/2-54,296,"Western low water","start",12);
+  }
+  function boughs(n){
+    const l=Math.max(38,w*.154),r=w-l,mid=w/2,k=(r-l)/8,x=l+k*n,g=1-n/4;
+    frame(272,"Two opposing inhabited branches, eight kilometres apart. The weight of a cable car diminishes as it approaches the middle, then reverses in direction.",n+" km · "+(n===4?"Weightless":Math.abs(g).toFixed(2)+" g "+(g>0?"west":"east")));
+    for(const flip of [false,true]){
+      const xx=v=>flip?w-v:v,b=xx(l),sign=flip?-1:1;
+      const edge=Array.from({length:85},(_,i)=>{const yy=28+i*2.5;return [xx(l-18*((i-42)/42)**2+Math.sin(i*1.2)*Math.cos(i*.3)*3),yy]});
+      polygon([[xx(0),28],...edge,[xx(0),238]],R,Q);
+      path("M"+edge.join("L"),G,2);
+      for(let j=1;j<=3;j++)path("M"+edge.map(([X,Y])=>[X-sign*j*l*.19,Y]).join("L"),Q,.8);
+      for(let j of [67,186]){
+        const d=xx(l-5);
+        polygon([[d,j-8],[d,j+8],[d+sign*18,j+8],[d+sign*18,j-8]],B,E);
+        polygon([[d+sign*18,j-10],[d+sign*28,j],[d+sign*18,j+10]],D,E);
+        line([d+sign*8,j],[d+sign*12,j],E,2);
+      }
+      text(xx(7),16,flip?"East quay":"West quay",flip?"end":"start",12);
+      polygon([[b,127],[b-sign*17,116],[b-sign*17,144],[b,134]],D,E);
+    }
+    line([mid,30],[mid,229],E,1,"4 5");
+    text(mid,16,"Divide","middle",12);
+    line([l,130],[r,130],E,1.6);
+    for(let i=1;i<8;i++)line([l+i*k,126],[l+i*k,134],E,1.2);
+    dot(x,130,9,D,O,1.7);dot(x,130,3,O);
+    if(g){
+      const ax=x-g*Math.min(84,k*2.2),sg=g>0?1:-1;
+      line([x,158],[ax,158],U,2);
+      path("M"+(ax+5*sg)+" 154L"+ax+" 158L"+(ax+5*sg)+" 162",U,2);
+    }
+    text(mid,257,"8 km between quays");
+  }
+  function draw(){
+    w=Math.floor(root.getBoundingClientRect().width);if(w<235)return;
+    small=w<490;frag=document.createDocumentFragment();
+    [thaw,needles,bells,boughs][view](values[view]);
+    svg.replaceChildren(frag);
+  }
+  function save(){
+    if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{view,values:[...values]}}).catch(()=>{});
+  }
+  function switchTo(i){
+    view=i;buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===view)));
+    const [title,min,max,step]=settings[i];label.textContent=title;
+    range.min=min;range.max=max;range.step=step;range.value=values[i];draw();
+  }
+  function restore(state){
+    const p=state?.privateContent;
+    if(Array.isArray(p?.values))settings.forEach(([,lo,hi,step],i)=>{
+      const v=p.values[i];if(Number.isInteger(v)&&v>=lo&&v<=hi&&(v-lo)%step===0)values[i]=v;
+    });
+    switchTo(Number.isInteger(p?.view)&&p.view>=0&&p.view<=3?p.view:0);
+  }
+  buttons.forEach((b,i)=>b.addEventListener("click",()=>{switchTo(i);save()}));
+  range.addEventListener("input",()=>{values[view]=range.valueAsNumber;draw()});
+  range.addEventListener("change",save);
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)restore(g.widgetState)});
+  new ResizeObserver(draw).observe(root);
+})();
+</script>

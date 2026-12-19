@@ -1,0 +1,255 @@
+// Run this optional check with node verify.cjs, without third-party packages.
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const source = fs.readFileSync(path.join(__dirname,"Sunwell Atlas.html"),"utf8");
+const engine = source.split('<script id="engine">')[1].split("</script>")[0];
+const C = Function(engine+"\nreturn AtlasCore()")();
+// Keep the fixed-template benchmarks from the first release.
+const config = (changes={}) => ({...C.initial,evolve:false,spacing:150,seed:"7722",mix:1,...changes});
+const moving = (changes={}) => ({...C.initial,...changes});
+function near(actual,target,tolerance=1e-6){
+  assert(Number.isFinite(actual) && Math.abs(actual-target)<tolerance,actual+" vs "+target);
+}
+const big = C.world(config({count:C.MAX}));
+const loc = new Set();
+for(const c of big) {
+  const key = C.code(c.q,c.r);
+  assert(!loc.has(key));
+  assert.equal(C.closest(c.x,c.y),key);
+  if (c.id) assert([[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]].some(([q,r])=>loc.has(C.code(c.q+q,c.r+r))));
+  loc.add(key);
+}
+for(const n of [1,2,7,13,19,20,37,59,61,127,318,2048,4096]) {
+  const small = C.world(config({count:n}));
+  assert.equal(small.length,n);
+  assert.deepEqual(small,big.slice(0,n));
+}
+assert.notDeepEqual(C.world(config({seed:'another seed'})),big.slice(0,19));
+const check = C.simulate(config({count:7,active:100,absent:0,spacing:100,edits:{0:{kind:"dormant"}}}));
+near(check.rows[0].center-273.15,11.6191,.01);
+const five = C.simulate(config({count:7,active:100,absent:0,spacing:100,edits:{0:{kind:"dormant"},1:{kind:"absent"}}}));
+near(five.rows[0].center-273.15,-8.26,.04);
+assert.equal(five.stats.active,5);
+// A site surrounded by hot stars can melt outside any caldera.
+const closeRing = {count:7,active:100,absent:0,spacing:10,edits:{0:{kind:'dormant'}},rise:1,vent:50};
+const molten=C.simulate(config({...closeRing,redD:3.5})).rows[0];
+assert(molten.center>1500 && !molten.inCaldera);
+assert(C.simulate(config({...closeRing,redD:4})).rows[0].inCaldera);
+for(const hot of [0,100]){
+  const s = config({count:1,active:100,hot,absent:0});
+  const star = C.world(s)[0];
+  const [r1,r2] = hot ? [520.55,2186.18] : [20.89,87.73];
+  const src=C.sources([star],s,6000);
+  near(C.point(r1/s.spacing,0,src,s).k,333.15,.06);
+  near(C.point(r2/s.spacing,0,src,s).k,173.15,.06);
+  const raw = {...s,wind:0,vent:0,green:0};
+  const bare=C.sources([star],raw,6000);
+  for(const r of [star.a*1.8,star.h,star.h*3]){
+    const expected=.7*star.t**4*star.d**2*star.h/(4*Math.PI*r*(r*r+star.h**2));
+    near(C.point(r/s.spacing,0,bare,raw).k,expected**.25,.005);
+  }
+}
+for(const green of [0,50,100,120]){
+  for(const t of [0,100,180,198.21,235,270.25,287.9,288,300,400])near(C.thermal(C.outgoing(t,green),green),t,.002);
+}
+const dark=C.simulate(config({count:13,active:0,absent:100}));
+assert.equal(dark.stats.warm,0);
+assert.equal(dark.stats.frost,dark.stats.samples);
+assert.equal(dark.routes.paths.length,0);
+assert(dark.T.every(t=>t===0));
+const sample=C.simulate(config());
+assert.equal(sample.stats.active,9);
+assert.equal(sample.routes.pop,9);
+assert.equal(sample.routes.paths.length,8);
+assert.equal(sample.stats.samples,sample.rows.reduce((a,b)=>a+b.n,0));
+near(sample.stats.area,19*150**2*Math.sqrt(3)/2);
+for(const p of sample.routes.paths){
+  assert(C.mild(sample.T[p[0]])&&C.mild(sample.T[p.at(-1)]));
+  for(const i of p)assert(sample.owner[i]>=0&&C.broad(sample.T[i]));
+}
+const blocked = new Uint8Array(25),temp=new Float32Array(25).fill(280);
+blocked[6]=blocked[12]=2;
+assert.equal(C.corridors(temp,blocked,5,1).paths.length,0);
+const large = C.simulate(config({count:C.MAX,active:100,absent:0,res:512,spacing:1000,hot:3}));
+assert.equal(large.cells.length,C.MAX);
+assert(large.n**2*large.stats.active<=C.LIMIT);
+assert(large.T.every(Number.isFinite));
+assert(Number.isFinite(large.stats.samples)&&large.stats.samples>0);
+console.log("Verified 1–4096 hex geometry, seed stability, direct and shared heat, airless limit, route connectivity, and workload cap.");
+console.log("Fixed red dwarf sample:", sample.stats);
+console.log("4096 active wells:",large.n,"samples per side.");
+
+near(C.birthOdds.reduce((x,y)=>x+y),1);
+const births=C.classes.map(()=>0);
+for(let gen=1;gen<=50000;gen++)births[C.classes.indexOf(C.drawType(C.initial,"demo",gen))]++;
+C.birthOdds.forEach((v,i)=>near(births[i]/50000,v,.006));
+for(const [i,kind] of C.classes.entries()){
+  const s=moving({count:1,active:100,absent:0,mix:2+i,edits:{0:{kind,year:0,age:0}}});
+  const life=s[kind+'Life'],at=C.well(s,0,0,0);
+  assert.equal(at(0).kind,kind);
+  assert(at(0).uplift<.001 && at(life*.005).ventPulse>.99);
+  assert.equal(at(life*.01).ventPulse,0);
+  assert.equal(at(-1).phase,'Dormancy');
+  const stages=C.cuts.slice(0,5).map(t=>at(Math.round(t*life)).phase);
+  assert.deepEqual(stages,C.stages);
+  assert(at(life/2).gain<at(Math.round(life*.96)).gain);
+  assert(at(life-1).gain<.001);
+  assert.equal(at(life).phase,'Dormancy');
+  const next=at(life).end;
+  assert.equal(at(next).phase,"Formation");
+  assert.equal(at(next).age,0);
+  for(const year of [0,-2500000,8500000,-5000000,next,0])
+    assert.deepEqual(at(year),C.well(s,0,0,0)(year));
+  for(const t of [0,life*.5,.97*life,life]){
+    const m=C.simulate({...s,year:Math.round(t),res:128});
+    const k=64*128+101;
+    near(m.T[k],C.point(m.x0+101*m.step,m.y0+64*m.step,C.sources(m.cells,s,10000),s).k,.001);
+  }
+}
+const evolving=C.world(moving({count:100,year:-935000}));
+assert.deepEqual(evolving.slice(0,19),C.world(moving({year:-935000})));
+const now=C.simulate(C.initial);
+assert.equal(now.cells[0].kind,'orange');
+assert.equal(now.cells[0].phase,'Decline');
+assert.equal(now.stats.groups,1);
+assert.equal(now.archive,null);
+const death=now.cells[0].end;
+assert.equal(death,2819);
+const ep=moving({year:death});
+const later=C.simulate(ep,true);
+assert.equal(later.stats.groups,9);
+assert.equal(later.cells[0].phase,'Dormancy');
+const a=later.archive;
+assert(a.pastOnly>0 && a.current>0);
+assert(a.work*a.n*a.n<=C.LIMIT);
+assert.equal(a.pastOnly,later.rows.reduce((sum,row)=>sum+row.pastOnly,0));
+// Compare individual records with independent climate calculations at every survey date.
+const points=[.35,.52,.65,.7,.82].map(f=>Math.floor(a.n*f)+Math.floor(.5*a.n)*a.n);
+const trace=points.map(()=>({hits:0,last:0,now:0}));
+for(let j=0;j<=a.steps;j++){
+  const date=j===a.steps?ep.year:ep.year-ep.lookback+Math.floor((j+.5)*a.dt);
+  const stars=C.sources(C.world({...ep,year:date}),ep,10000);
+  points.forEach((p,i)=>{
+    const k=C.point(a.x0+p%a.n*a.step,a.y0+Math.floor(p/a.n)*a.step,stars,ep).k;
+    if(!C.mild(k))return;
+    if(j===a.steps)trace[i].now=1;
+    else {trace[i].hits++;trace[i].last=j+1}
+  });
+}
+points.forEach((p,i)=>assert.deepEqual(trace[i],{hits:a.hits[p],last:a.last[p],now:a.now[p]}));
+assert(trace.some(t=>t.hits));
+const voidWorld=C.simulate(moving({count:1,absent:100,active:0}),true);
+assert.equal(voidWorld.archive.pastOnly+voidWorld.archive.current,0);
+const maxSurvey=C.simulate(moving({count:C.MAX,active:100,absent:0}),true).archive;
+assert(maxSurvey.work*maxSurvey.n**2<=C.LIMIT);
+console.log("Verified birth frequencies, four lifecycles, replay, history sampling, and large surveys.");
+
+// Fixed low coastal inlet, enclosed bowl and a spill pass of known height.
+const basinN=9;
+const bed=new Float32Array(81).fill(20),inside=new Int16Array(81).fill(-1);
+for(let i=1;i<=7;i++)for(let j=1;j<=7;j++)inside[i*basinN+j]=0;
+bed[37]=-8;bed[38]=-5;bed[39]=10;bed[40]=-10;bed[41]=-5;
+const bowl=(level,fill)=>C.flood(bed,inside,basinN,level,fill);
+const lake=bowl(0,50);
+assert.equal(lake.water[38],1);
+assert.equal(lake.depth[38],5);
+assert.equal(lake.water[40],2);
+assert.equal(lake.depth[40],10);
+assert.equal(lake.depth[40]+bed[40],lake.depth[41]+bed[41]);
+assert.equal(bowl(0,100).depth[40],20);
+assert.equal(bowl(0,0).water[40],0);
+assert.equal(bowl(12,0).water[40],1);
+assert.equal(bowl(12,0).depth[40],22);
+assert.equal(C.cover(274,2,30,0,.09),2);
+assert.equal(C.cover(255,2,1000,0,.09),4);
+assert.equal(C.cover(255,1,100,0,.09),5);
+assert.equal(C.cover(255,2,1000,0,0),6);
+assert.equal(C.cover(374,1,1000,0,.1),8);
+near(C.cooled(288,{z:[2000],depth:[0]},0,{sea:0}),275);
+const coast=moving({terrain:true,sea:-400,lookback:1000000});
+const shore=C.simulate(coast,true),g=shore.geo;
+assert(shore.stats.sea>0 && shore.stats.lake>0 && shore.stats.under>0);
+assert(shore.stats.old>0 && shore.stats.mild>0);
+assert.equal(shore.stats.wet,shore.stats.sea+shore.stats.lake+shore.stats.steam);
+assert(shore.archive.underwater>0 && shore.archive.underwater<=shore.archive.pastOnly);
+assert.equal(shore.archive.underwater,shore.rows.reduce((n,r)=>n+r.drowned,0));
+for(const route of shore.routes.paths)for(const k of route)assert(!g.water[k]);
+const strata=C.eruptions(coast,shore.cells[0]);
+assert(strata.length===6&&strata[0].live);
+for(let i=1;i<strata.length;i++)assert(strata[i].death<strata[i-1].birth);
+const after=C.simulate({...coast,year:130000});
+assert.notDeepEqual(g.z,after.geo.z);
+assert.deepEqual(C.simulate(coast).geo.z,g.z);
+const seaUp=C.simulate({...coast,sea:600});
+assert.deepEqual(seaUp.geo.z,g.z);
+for(let k=0;k<g.water.length;k++)if(g.water[k]===1)assert.equal(seaUp.geo.water[k],1);
+const flat=C.simulate({...coast,relief:0,sea:20});
+assert.equal(flat.stats.wet,flat.stats.samples);
+assert.equal(flat.stats.warm,0);
+assert.equal(flat.routes.paths.length,0);
+const off=C.simulate({...coast,terrain:false});
+assert.deepEqual(now.T,off.T);
+const full=C.simulate({...coast,count:4096,res:128,year:500000},true);
+assert(full.T.every(Number.isFinite)&&full.geo.depth.every(d=>Number.isFinite(d)&&d>=0));
+assert(full.archive.work*full.archive.n**2<=C.LIMIT);
+console.log('Verified basin spill, flooding, ice, lapse rate, land routes, replay, 4096-hex surveys and drowned sites.',
+  shore.archive.underwater,'of',shore.archive.traces,'samples, peak hex',1+shore.rows.findIndex(r=>r.drowned===Math.max(...shore.rows.map(v=>v.drowned))));
+
+const climate={...coast,seasons:true,iceRoad:true};
+const summer=C.simulate(climate);
+const winter=C.simulate({...climate,date:18});
+assert.equal(summer.stats.polarDay,summer.stats.samples);
+assert.equal(winter.stats.polarNight,winter.stats.samples);
+assert.equal(summer.cycle,winter.cycle);
+assert.notDeepEqual(winter.T,summer.T);
+assert(summer.stats.productive>0&&summer.stats.seasonalSea>0&&winter.routes.iceLinks>0);
+for(const m of [summer,winter]){
+  const y=m.cycle;
+  assert(y.series.every(k=>Number.isFinite(k)&&k>=0));
+  for(let k=0;k<m.T.length;k++){
+    assert.equal(m.T[k],y.series[k*24+m.s.date]);
+    assert(y.low[k]<=m.T[k]&&y.high[k]>=m.T[k]);
+    assert(y.grow[k]<=360&&y.sail[k]+y.frozen[k]<=360);
+  }
+  for(const p of m.routes.paths)for(const k of p){
+    if(m.geo.water[k])assert(C.crossing(y.series,k*24,m.s.date));
+    else assert(C.broad(m.T[k]));
+  }
+  for(const profile of y.calendar.light.slice(1,3))
+    near(profile.reduce((sum,h)=>sum+h,0)/24,12);
+}
+const limited=C.simulate({...climate,date:18,iceRoad:false});
+assert.equal(limited.routes.iceLinks,0);
+for(const p of limited.routes.paths)assert(p.every(k=>!limited.geo.water[k]));
+const equilibrium=C.simulate({...climate,swing:0});
+assert.deepEqual(equilibrium.T,shore.T);
+assert(equilibrium.cycle.high.every((v,k)=>v===equilibrium.cycle.low[k]));
+const split=C.simulate({...climate,seed:'7722',spacing:160,lag:180,cutoff:3,date:0,res:128});
+assert(split.stats.polarDay>0&&split.stats.polarNight>0);
+// Matched annual heat input. The ocean damps and delays the temperature peak.
+const storage=C.storage(climate);
+function exampleSurface(depth,temperature){
+  const series=new Float32Array(24),base=C.outgoing(temperature,climate.green);
+  const slush=C.climate(climate,storage,base,.85*base,0,{water:[depth>0],depth:[depth],z:[climate.sea-depth]},0,series,0);
+  const radiated=series.reduce((sum,t)=>sum+C.outgoing(t,climate.green),0)/24;
+  near(radiated,base,.025);
+  return {amplitude:Math.max(...series)-Math.min(...series),peak:series.indexOf(Math.max(...series)),slush};
+}
+const ocean=exampleSurface(500,300),dry=exampleSurface(0,300);
+assert(ocean.amplitude<dry.amplitude&&ocean.peak>dry.peak);
+assert(exampleSurface(500,280).slush!==0);
+const direct=config({seasons:true,count:1,active:100,absent:0,vent:0,wind:0,inertia:0,lag:0,cutoff:0});
+const starList=C.sources(C.world(direct),direct,1000);
+const sampleAt=C.probeClimate(direct,starList,.4,0,null,0,C.storage(direct));
+near(sampleAt.series[18],0);
+const midpoint=C.point(.4,0,starList,direct).power;
+near(sampleAt.series[6],C.thermal(2*midpoint,direct.green),.001);
+near(sampleAt.series[0],C.thermal(midpoint,direct.green),.001);
+const withVent={...direct,vent:10};
+assert(C.probeClimate(withVent,C.sources(C.world(withVent),withVent,1000),.4,0,null,0,C.storage(withVent)).series[18]>0);
+const hugeYear=C.simulate({...climate,count:4096,active:100,absent:0,res:512});
+assert(hugeYear.cycle.series.every(Number.isFinite));
+assert(hugeYear.n**2*hugeYear.stats.active<=C.LIMIT);
+console.log("Verified seasonal energy balance, land/ocean lag, daylight, thaw, ice routes, equinox compatibility and 4096 active wells.");
+

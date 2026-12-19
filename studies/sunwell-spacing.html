@@ -1,0 +1,145 @@
+<div id="sunwell-spacing">
+  <style>
+    #sunwell-spacing .sp-label{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+    #sunwell-spacing .sp-label span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
+    #sunwell-spacing .sp-heading{padding-inline-end:82px}
+    #sunwell-spacing .sp-stats{display:flex;flex-wrap:wrap;gap:6px 24px;margin:8px 0 12px}
+    #sunwell-spacing .sp-number{font-weight:500;font-size:1.12em}
+    #sunwell-spacing .sp-chart{margin-bottom:14px}
+    #sunwell-spacing .sp-key{display:inline-block;vertical-align:middle;width:20px;margin-inline-end:5px;border-top:2px dashed var(--viz-series-2)}
+    #sunwell-spacing .sp-key.sp-air{border-top:2px dotted var(--viz-series-3)}
+  </style>
+  <h3 class="sp-heading">Ground temperature by well spacing</h3>
+  <div class="text-small text-muted">Equilibrium under the selected season’s daily average light</div>
+  <div class="sp-stats tabular-nums" aria-live="polite" aria-atomic="true">
+    <div><div class="text-small"><span class="sp-key"></span>CO₂ frost · 133 K</div><div class="sp-number" id="ss-frost">≈ 873 mi apart</div></div>
+    <div><div class="text-small"><span class="sp-key sp-air"></span>Liquid air · 82 K</div><div class="sp-number" id="ss-air">≈ 1,708 mi apart</div></div>
+  </div>
+  <div class="sp-chart" id="ss-plot" data-visualize-await-ready></div>
+  <div class="viz-controls">
+    <label class="form-label">Location
+      <select class="form-select" id="ss-location">
+        <option value="corner">Corner shared by 3 lit hexes</option>
+        <option value="center">Dark hex with 6 lit neighbors</option>
+      </select>
+    </label>
+    <label class="form-label"><span class="sp-label">Sun diameter<span id="ss-d-v">5 mi</span></span>
+      <input class="form-range" type="range" min="1" max="10" step="0.5" value="5" id="ss-d">
+    </label>
+    <label class="form-label"><span class="sp-label">Daylight<span id="ss-day-v">12 h</span></span>
+      <input class="form-range" type="range" min="0" max="24" step="1" value="12" id="ss-day">
+    </label>
+    <label class="form-label"><span class="sp-label">Background heat<span id="ss-heat-v">0.1 W/m²</span></span>
+      <input class="form-range" type="range" min="0.1" max="30" step="0.1" value="0.1" id="ss-heat">
+    </label>
+    <label class="form-label"><span class="sp-label">Daily amplitude<span id="ss-amp-v">25 diameters</span></span>
+      <input class="form-range" type="range" min="10" max="100" step="5" value="25" id="ss-amp">
+    </label>
+    <label class="form-label"><span class="sp-label">Star temperature<span id="ss-star-v">3,000 K</span></span>
+      <input class="form-range" type="range" min="2500" max="4000" step="100" value="3000" id="ss-star">
+    </label>
+  </div>
+</div>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root = document.getElementById("sunwell-spacing")
+const el = key => root.querySelector("#ss-" + key)
+const defaults = {diameterMiles:5, daylightHours:12, backgroundWatts:0.1, amplitudeDiameters:25, starKelvin:3000, location:"corner"}
+const fields = {diameterMiles:"d", daylightHours:"day", backgroundWatts:"heat", amplitudeDiameters:"amp", starKelvin:"star", location:"location"}
+const fmt = x => x.toLocaleString("en-US",{maximumFractionDigits:1})
+let state, view
+function restore(saved) {
+  const given = saved?.modelContent
+  state = {...defaults}
+  for (const [key,id] of Object.entries(fields)) {
+    const input = el(id)
+    const v = given?.[key]
+    if (key === "location") {
+      if (v === "corner" || v === "center") state[key]=v
+    } else if (Number.isFinite(v) && v>=+input.min && v<=+input.max && Math.abs((v-input.min)/input.step - Math.round((v-input.min)/input.step)) < 1e-6) state[key]=v
+    input.value=String(state[key])
+  }
+  render()
+}
+function render() {
+  const {diameterMiles:d, daylightHours:hours, backgroundWatts:base, amplitudeDiameters:A,starKelvin:T,location:site}=state
+  const n = site === "corner" ? 3 : 6
+  const units={d:fmt(d)+" mi",day:hours+" h",heat:fmt(base)+" W/m²",amp:A+" diameters",star:fmt(T)+" K"}
+  for (const [id,content] of Object.entries(units)) {
+    el(id+"-v").textContent=content
+    el(id).setAttribute("aria-valuetext",content)
+  }
+  const sigma=5.670374419e-8
+  const count=240
+  const shift=Math.cos(Math.PI*hours/24)
+  const heights=[]
+  for(let k=0;k<count;k++) {
+    const z=A*(Math.cos(Math.PI*(k+.5)/count)-shift)
+    if(z>0) heights.push(z)
+  }
+  function equilibrium(x) {
+    const rr=x*x/(n===3 ? 3 : 1)
+    let total=0
+    for(const z of heights) {
+      const square=rr+z*z
+      total+=z/(square*Math.sqrt(square))
+    }
+    return Math.pow(base/sigma + n*.7*T**4*.25*total/count,.25)
+  }
+  function crossing(target) {
+    if (base>=sigma*target**4) return Infinity
+    if (equilibrium(1)<=target) return 0
+    let low=1, high=2
+    while(equilibrium(high)>target) high*=2
+    for(let i=0;i<45;i++) {
+      const x=(low+high)/2
+      if(equilibrium(x)>target) low=x
+      else high=x
+    }
+    return (low+high)/2
+  }
+  const thresholds=[{temp:133,id:"frost",name:"CO₂",color:"var(--viz-series-2)",dash:"6,4"},{temp:82,id:"air",name:"Air",color:"var(--viz-series-3)",dash:"2,3"}]
+  let end=100
+  for(const level of thresholds) {
+    const s=crossing(level.temp)
+    level.s=s
+    el(level.id).textContent=s===Infinity ? "Above at any spacing" : s<5 ? "Below at all shown gaps" : "≈ "+fmt(Math.round(s*d))+" mi apart"
+    if(Number.isFinite(s)) end=Math.max(end,s*1.23)
+  }
+  if(end===100) end= Math.max(100,2.5*crossing(160))
+  const start=Math.max(5,crossing(310))
+  end=Math.max(end,start*2.5)
+  const rows=Array.from({length:241},(_,i)=>{
+    const x=start+(end-start)*i/240
+    return {miles:x*d,kelvin:equilibrium(x)}
+  })
+  const marks=[]
+  for(const level of thresholds) {
+    const offset=level.temp===133?"CO₂":"Air"
+    marks.push(Plot.ruleY([level.temp],{stroke:level.color,strokeDasharray:level.dash}))
+    marks.push(Plot.text([{x:end*d,y:level.temp,tag:offset}],{x:"x",y:"y",text:"tag",dx:6,textAnchor:"start"}))
+  }
+  marks.push(Plot.lineY(rows,{x:"miles",y:"kelvin",stroke:"var(--viz-series-1)",tip:{format:{x:",.0f",y:".1f"}}}))
+  for(const level of thresholds) {
+    if(level.s>=start && level.s<=end) marks.push(Plot.dot([{x:level.s*d,y:level.temp}],{x:"x",y:"y",fill:level.color,r:4}))
+  }
+  const spec={height:243,marginRight:40,marginLeft:42,marginBottom:43,x:{label:"Adjacent well spacing (mi)",domain:[start*d,end*d],tickFormat:",.0f"},y:{label:"Temperature (K)",domain:[0,320],grid:true},marks}
+  if(view) view.update(spec)
+  else view=Plot.mount(el("plot"),spec)
+}
+restore(window.openai?.widgetState)
+for(const [key,id] of Object.entries(fields)) {
+  const input=el(id)
+  input.addEventListener("input",()=>{
+    state[key]=key==="location"?input.value:input.valueAsNumber
+    render()
+  })
+  input.addEventListener("change",()=>{
+    window.openai?.setWidgetState?.({modelContent:{...state},privateContent:null}).catch(()=>{})
+  })
+}
+window.addEventListener("openai:set_globals",e=>{
+  const globals=e.detail?.globals
+  if(globals && "widgetState" in globals) restore(globals.widgetState)
+})
+</script>

@@ -1,0 +1,97 @@
+<div id="well-cycle">
+  <style>
+    #well-cycle .sun-flex {display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+    #well-cycle .sun-key {display:inline-flex;align-items:center;gap:6px}
+    #well-cycle .sun-row {display:flex;gap:8px 22px;flex-wrap:wrap;margin:5px 0 8px}
+    #well-cycle .sun-panel {margin-bottom:4px}
+    #well-cycle .sun-trace {width:100%;display:block}
+    #well-cycle .sun-trace text {font-family:inherit;font-variant-numeric:tabular-nums}
+    #well-cycle .sun-stat {font-weight:500}
+  </style>
+  <h3>One day above the Sunwell</h3>
+  <div class="sun-row text-small">
+    <span class="sun-key"><svg width="26" height="10" aria-hidden="true"><path d="M0 5h26" stroke="var(--viz-series-1)" stroke-width="2.8"/></svg>Faster near the rim</span>
+    <span class="sun-key"><svg width="26" height="10" aria-hidden="true"><path d="M0 5h26" stroke="var(--viz-series-2)" stroke-dasharray="5 3" stroke-width="2.3"/></svg>Constant speed</span>
+  </div>
+  <div class="sun-panel">
+    <div class="sun-flex text-small"><span>Sun height</span><span>Noon height = 100%</span></div>
+    <div id="well-alt"></div>
+  </div>
+  <div class="sun-panel">
+    <div class="sun-flex text-small"><span>Direct light on flat ground</span><span>Local peak = 100%</span></div>
+    <div id="well-light"></div>
+  </div>
+  <div class="sun-flex">
+    <label for="well-ratio">Distance from pit ÷ noon height</label>
+    <output for="well-ratio" class="tabular-nums"></output>
+  </div>
+  <input type="range" id="well-ratio" class="form-range" min="10" max="200" step="1" value="30">
+  <div class="sun-flex tabular-nums" aria-live="polite">
+    <span>Change in daily energy</span>
+    <span class="sun-stat"></span>
+  </div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("well-cycle"), control=root.querySelector("input"),read=root.querySelector("output"),stat=root.querySelector(".sun-stat");
+  const panels=[document.getElementById("well-alt"),document.getElementById("well-light")];
+  const pi=Math.PI,blue="var(--viz-series-1)",amber="var(--viz-series-2)";
+  const times=["Dawn","¼ day","Noon","¾ day","Dusk"];
+  function strip(host,rows,k){
+    const width=Math.floor(host.getBoundingClientRect().width),height=k?151:84;
+    if(width<170)return;
+    const top=9,left=39,right=width-23,bottom=height-(k?27:12);
+    const x=t=>left+(right-left)*t,y=v=>bottom-(bottom-top)*v;
+    const tag=(name,att,txt)=>{
+      const el=document.createElementNS("http://www.w3.org/2000/svg",name);
+      for(const [a,v] of Object.entries(att))el.setAttribute(a,String(v));
+      if(txt!==undefined)el.textContent=txt;
+      return el;
+    };
+    const svg=tag("svg",{viewBox:"0 0 "+width+" "+height,height,role:"img","class":"sun-trace","aria-label":k?"Direct illumination by time of day, relative to each location’s peak.":"Height of the sun with sinusoidal and constant speed paths."});
+    const ink="color-mix(in srgb,var(--foreground) 16%,var(--background))";
+    function label(a,b,t,anchor){svg.append(tag("text",{x:a,y:b,"text-anchor":anchor,fill:"var(--foreground)","font-size":11.5},t))}
+    for(const v of [0,.5,1]){
+      svg.append(tag("path",{d:"M"+left+" "+y(v)+"H"+right,stroke:ink,fill:"none"}));
+      if(k||v!==.5)label(left-6,y(v)+4,Math.round(100*v)+"%","end");
+    }
+    times.forEach((t,i)=>{
+      const a=x(i/4);
+      svg.append(tag("path",{d:"M"+a+" "+top+"V"+bottom,stroke:ink,"stroke-dasharray":i===2?"none":"2 4"}));
+      if(k&&(width>360||i%2===0))label(a,height-7,t,"middle");
+    });
+    for(const key of ["smooth","steady"]){
+      const curved=key==="smooth",color=curved?blue:amber;
+      const d=rows.map((p,i)=>(i?"L":"M")+x(p.t).toFixed(2)+" "+y(p[key]).toFixed(2)).join("");
+      svg.append(tag("path",{d,fill:"none",stroke:color,"stroke-width":curved?2.6:2.1,"stroke-linejoin":"round","stroke-dasharray":curved?"none":"6 4"}));
+    }
+    host.replaceChildren(svg);
+  }
+  function draw(){
+    const q=control.valueAsNumber/100;
+    const gain=2/pi*(1+q/Math.hypot(1,q))-1;
+    const desc=(gain>0?"+":"−")+Math.abs(gain*100).toFixed(1)+"%";
+    read.textContent=q.toFixed(2);
+    stat.textContent=desc;
+    control.setAttribute("aria-valuetext",read.textContent+" times the noon height. Daily energy change "+desc);
+    const peakH=Math.min(1,q/Math.SQRT2),power=h=>h/Math.pow(q*q+h*h,1.5),peak=power(peakH);
+    const t1=peakH/2,t2=Math.asin(peakH)/pi;
+    const ts=Array.from({length:501},(_,i)=>i/500).concat([t1,1-t1,t2,1-t2]).sort((a,b)=>a-b);
+    const height=ts.map(t=>({t,smooth:t===1?0:Math.sin(pi*t),steady:1-Math.abs(2*t-1)}));
+    const flux=height.map(({t,smooth,steady})=>({t,smooth:power(smooth)/peak,steady:power(steady)/peak}));
+    strip(panels[0],height,0);strip(panels[1],flux,1);
+  }
+  function apply(state){
+    const n=state?.modelContent?.distanceOverHeight;
+    control.value=Number.isFinite(n)&&n>=.1&&n<=2?Math.round(n*100):30;
+    draw();
+  }
+  control.addEventListener("input",draw);
+  control.addEventListener("change",()=>{
+    if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{distanceOverHeight:control.valueAsNumber/100},privateContent:null}).catch(()=>{});
+  });
+  apply(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)apply(g.widgetState)});
+  new ResizeObserver(draw).observe(root);
+})();
+</script>

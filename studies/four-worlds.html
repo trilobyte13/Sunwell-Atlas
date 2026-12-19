@@ -1,0 +1,215 @@
+<div id="pfpaths">
+  <style>
+    #pfpaths {
+      --sea: var(--viz-series-1);
+      --gold: var(--viz-series-2);
+      --shore: color-mix(in srgb,var(--viz-series-3) 23%,var(--background));
+      --haze: color-mix(in srgb,var(--sea) 7%,var(--background));
+      --ink: color-mix(in srgb,var(--foreground) 65%,var(--background));
+      --edge: color-mix(in srgb,var(--foreground) 44%,var(--background));
+      --rule: color-mix(in srgb,var(--foreground) 16%,var(--background));
+      --stone: color-mix(in srgb,var(--foreground) 6%,var(--background));
+      --sun: color-mix(in srgb,var(--gold) 10%,var(--background));
+    }
+    #pfpaths .routes {display:block;width:100%;margin-top:8px}
+    #pfpaths .routes text {font-family:inherit; font-variant-numeric:tabular-nums}
+    #pfpaths .routes path {stroke-linejoin:round;stroke-linecap:round}
+    #pfpaths .selectworld {padding-right:78px}
+    @media(max-width:540px){#pfpaths .selectworld{padding-right:0}}
+  </style>
+  <div class="selectworld">
+    <div class="viz-row" role="group" aria-label="Compare travel in each world">
+      <button type="button" class="btn" aria-pressed="true">Fourwake</button>
+      <button type="button" class="btn" aria-pressed="false">High Crown</button>
+      <button type="button" class="btn" aria-pressed="false">Pilgrim Sea</button>
+      <button type="button" class="btn" aria-pressed="false">Deepwood</button>
+    </div>
+  </div>
+  <svg class="routes" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="sr-only" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("pfpaths"), svg=root.querySelector(".routes"), buttons=[...root.querySelectorAll("button")];
+  const desc=[
+    "Each 6,000 km passage east continues at the matching port on the left. The route runs from Clove to Amber to Rime to Pearl and back to Clove.",
+    "Cross section of the spinning cylinder. Opposite ports are 795 miles apart through the sky and 1,249 miles apart following the inner coast.",
+    "Profile of six linked seas, each 300 metres below its upstream neighbour. A buried pump lifts water 1,500 metres from the lowest sea to the highest.",
+    "Two straight paths 10 degrees apart after 600 km each. The endpoints are 315.5 km apart in the Deepwood and 104.6 km apart in a flat landscape."
+  ];
+  const S="var(--sea)",G="var(--gold)",E="var(--edge)",K="var(--ink)",B="var(--background)",F="var(--foreground)",R="var(--rule)",T="var(--stone)",W="var(--haze)",L="var(--shore)";
+  let chosen=0,w,small,els;
+  function add(name,attrs,txt){
+    const item=document.createElementNS("http://www.w3.org/2000/svg",name);
+    Object.entries(attrs).forEach(([k,v])=>item.setAttribute(k,v));
+    if(txt!==undefined)item.textContent=txt;
+    els.append(item);
+    return item;
+  }
+  function line(d,c=E,sw=1,fill="none",dash="none"){return add("path",{d,stroke:c,"stroke-width":sw,fill,"stroke-dasharray":dash})}
+  function dot(x,y,r,c,s="none"){add("circle",{cx:x,cy:y,r,fill:c,stroke:s,"stroke-width":1.2})}
+  function label(x,y,t,pos="middle",size=small?12:14,ink=F){add("text",{x,y,fill:ink,"text-anchor":pos,"font-size":size},t)}
+  function arrow(x,y,c=S,angle=0){line("M-6 -4L0 0L-6 4",c,1.9).setAttribute("transform","translate("+x+" "+y+") rotate("+angle+")")}
+  function frame(h){svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.setAttribute("height",h)}
+  function boat(x,y,k){
+    const tr="translate("+x+" "+y+") scale("+k+")";
+    line("M-12 0L-7 6H7L13 0Z",K,1,T).setAttribute("transform",tr);
+    line("M0 0V-18L9 -3H0M-3 -14L-10 -3H-3Z",K,1,"var(--sun)").setAttribute("transform",tr);
+  }
+  function tower(x,y,a){
+    const tr="translate("+x+" "+y+") rotate("+a+")";
+    line("M-6 0L-5 -16H5L6 0ZM-7 -16L0 -25L7 -16Z",K,1.1,B).setAttribute("transform",tr);
+    line("M0 -12v4M0 -25v-6l7 2.5l-7 .5",K,1.2,G).setAttribute("transform",tr);
+  }
+  function wake(){
+    const l=small?54:85,r=w-l,d=r-l,top=34,bottom=274,names=["Pearl","Rime","Amber","Clove"];
+    frame(284);
+    label(l-12,19,small?"West":"West edge","end",12);
+    label(r+12,19,small?"East":"East edge","start",12);
+    label(w/2,19,small?"6,000 km east":"Due east  ·  6,000 km");
+    line("M"+l+" "+top+"H"+r+"V"+bottom+"H"+l+"Z",E,1,W);
+    for(let i=1;i<8;i++)line("M"+(l+d*i/8)+" 34V274",R,.7);
+    for(let i=1;i<4;i++)line("M"+l+" "+(top+60*i)+"h"+d,R,.8);
+    for(let i=0;i<4;i++){
+      const y=top+30+i*60;
+      const x=l+d*[.52,.26,.7,.33][i];
+      const y0=y+(i%2?19:-19),scale=Math.min(1,d/350);
+      line("M-41 1l14 -3l4 -4l17 2l5 -5l17 4l5 4l17 3l-8 3l-11 -2l-12 5l-12 -3l-12 1l-2 -3l-13 2Z M43 1l7 -2l3 4l-10 1Z",E,.8,L).setAttribute("transform","translate("+x+" "+y0+") scale("+scale+" 1)");
+      if(i===1||i===3)line("M-13 1l6 -6l5 5l7 -10l8 10l5 -4l4 4",K,.9,T).setAttribute("transform","translate("+x+" "+y0+") scale("+scale+" .75)");
+      label(l-11,y+4,names[i],"end");
+      label(r+11,y+4,names[(i+3)%4],"start");
+      line("M"+(l+6)+" "+y+"H"+(r-8),S,1.8);
+      arrow(r-8,y);
+      dot(l,y,4,B,S);
+      dot(r,y,3,S);
+      const px=l+d*[.23,.65,.3,.75][i];
+      boat(px,y-2,.91);
+      line("M"+(px-32)+" "+(y+3)+"h15m-9 3h12",S,.8);
+    }
+  }
+  function crown(){
+    const radius=Math.min(123,small?(w-44)/2:(w-205)/2),cx=small?w/2:w*.34,cy=radius+17,lo=cy+radius,hi=cy-radius;
+    frame(small?lo+77:lo+19);
+    dot(cx,cy,radius+7,T,K);
+    dot(cx,cy,radius,W,E);
+    line("M"+(cx-radius)+" "+cy+"a"+radius+" "+radius+" 0 0 0 "+radius*2+" 0Z","none",0,"var(--sun)");
+    for(let a=15;a<180;a+=15){
+      const t=a*Math.PI/180;
+      line("M"+(cx+16*Math.cos(t))+" "+(cy+16*Math.sin(t))+"L"+(cx+(radius-6)*Math.cos(t))+" "+(cy+(radius-6)*Math.sin(t)),R,.8);
+    }
+    for(const [start,end] of [[-.44,.65],[.97,1.48],[1.84,2.42],[2.96,3.42],[3.91,4.61],[5.04,5.8]]){
+      const curve=[];
+      const p=(a,h)=>[(cx+Math.cos(a)*(radius-h)),(cy+Math.sin(a)*(radius-h))].join(" ");
+      for(let i=0;i<=25;i++)curve.push(p(start+(end-start)*i/25,i===0||i===25?0:3+5*Math.sin(i*22+start)**2+6*Math.cos(i*2.1)**6));
+      for(let i=24;i>=0;i--)curve.push(p(start+(end-start)*i/25,0));
+      line("M"+curve.join("L")+"Z",E,.85,L);
+    }
+    line("M"+cx+" "+lo+"A"+radius+" "+radius+" 0 0 1 "+cx+" "+hi,S,2.8);
+    arrow(cx-radius,cy-1,S,-90);
+    line("M"+cx+" "+(lo-3)+"V"+(hi+3),G,2.1,"none","5 4");
+    arrow(cx,hi+11,G,-90);
+    dot(cx,cy,8,"var(--sun)",G);
+    dot(cx,cy,3,G);
+    tower(cx+11,hi+1,175);
+    tower(cx+11,lo-1,5);
+    dot(cx,hi,4,B,K);dot(cx,lo,4,B,K);
+    label(cx-14,cy-18,"Axis","end",12);
+    label(cx-14,hi+37,"Night","end",12);
+    label(cx-14,lo-28,"Day","end",12);
+    let xx=small?w/2-96:cx+radius+30;
+    if(small)xx=12;
+    const yy=small?lo+35:cy-37;
+    for(let j=0;j<2;j++){
+      const y=yy+j*(small?26:64);
+      line("M"+xx+" "+y+"h26",j?G:S,2.6,"none",j?"5 4":"none");
+      label(xx+36,y+4,j?"Across the sky":"Along the rim","start");
+      label(small?w-15:xx+36,small?y+4:y+24,j?"795 mi":"1,249 mi",small?"end":"start",13,K);
+    }
+  }
+  function stairs(){
+    frame(279);
+    const left=small?23:38,step=(w-left*2)/6,Y=i=>42+30*i,X=i=>left+i*step;
+    let edge="M"+left+" 242V"+Y(0);
+    for(let i=0;i<6;i++)edge+="H"+X(i+1)+(i<5?"V"+Y(i+1):"");
+    line(edge+"V242Z",E,.9,T);
+    for(let i=0;i<6;i++){
+      const x=X(i),y=Y(i),u=x+step;
+      line("M"+x+" "+y+"H"+u+"l-5 8l-"+(step-11)+" 6l-6 -2Z","none",0,W);
+      line("M"+x+" "+y+"H"+u+(i<5?"v30":""),S,2);
+      if(i!==2&&i!==0){arrow(x+step*.68,y)}
+      else boat(x+step*.46,y-3,.87);
+      if(i<5){
+        line("M"+(u-4)+" "+(y+10)+"v16m7 -20v18m-6 4l5 -3l6 4l4 -3",S,1);
+        if(i===3)label(u+13,y+14,"300 m","start",12);
+      }
+      for(let p=0;p<3;p++){
+        line("M"+(x+6)+" "+(y+19+p*5)+"q"+step*.3+" "+(p%2?3:-3)+" "+(step-13)+" 0",R,.9);
+      }
+    }
+    label(X(0),15,"High springs","start",13);
+    label(small?w-2:X(6),Y(5)-12,"Low sea","end",small?12:13);
+    const a=X(0)+6,b=X(6)-7;
+    line("M"+b+" 193V220Q"+b+" 230 "+(b-10)+" 230H"+(a+10)+"Q"+a+" 230 "+a+" 220V47",G,2.3,"none","6 4");
+    arrow(a,52,G,-90);arrow(w*.7,230,G,180);arrow(w*.31,230,G,180);
+    dot(w/2,230,9,B,G);
+    line("M"+(w/2+4)+" 225l-8 5l8 5Z",G,1.3,G);
+    label(w/2,265,"Pumped return  ·  1,500 m lift");
+  }
+  function wood(){
+    const a=Math.PI/36, scale=Math.min(.74,(w-(small?92:149))/600),left=(w-scale*600-(small?64:89))/2,cy=scale*158+46;
+    frame(cy*2+27);
+    const proj=(d,theta)=>[left+scale*200*Math.atanh(Math.cos(theta)*Math.tanh(d/200)),cy+scale*200*Math.asinh(Math.sin(theta)*Math.sinh(d/200))];
+    const xy=(d,s)=>proj(d,s*a);
+    for(let j=1;j<=6;j++){
+      const arc=[];
+      for(let i=-20;i<=20;i++)arc.push(proj(j*100,a*i/20).join(" "));
+      line("M"+arc.join("L"),R,.85);
+    }
+    const xe=xy(600,1)[0],xf=left+scale*600*Math.cos(a);
+    for(let sign of [-1,1]){
+      const pts=[];
+      for(let d=0;d<=600;d+=5)pts.push(xy(d,sign).join(" "));
+      const [x,y]=xy(600,sign),fy=cy+sign*scale*600*Math.sin(a);
+      line("M"+left+" "+cy+"L"+xf+" "+fy,G,2,"none","5 4");
+      line("M"+pts.join("L"),S,2.2);
+      dot(x,y,3.8,B,S);dot(xf,fy,3.5,B,G);
+      line("M"+(x+6)+" "+y+"H"+(xf+10),E,1);
+      line("M"+(xf+6)+" "+fy+"h4",E,1);
+      for(let j=0;j<7;j++){
+        const tx=left+scale*(57+63*j),ty=cy+sign*(24+scale*(j*9+16*Math.cos(j*2)**2+Math.pow(j,2)*1.6));
+        line("M"+tx+" "+(ty+6)+"v5m-5 -5l5 -13l5 13Z",E,.85,L);
+      }
+    }
+    const dx=xf+13;
+    line("M"+dx+" "+xy(600,-1)[1]+"V"+xy(600,1)[1],S,1.1);
+    line("M"+(dx-4)+" "+(cy-scale*600*Math.sin(a))+"v"+(scale*1200*Math.sin(a)),G,1.6,"none","3 3");
+    label(dx+(small?4:10),xy(600,-1)[1]+4,"315.5 km","start",small?12:14);
+    label(dx+(small?4:10),cy+4,"104.6 km","start",small?12:14);
+    dot(left,cy,3.8,F);label(left,cy-13,"10°","start",12);
+    label(left,19,"600 km per trail","start");
+    const offset=small?10:w/2-136,base=cy*2+14;
+    line("M"+offset+" "+base+"h22",S,2.2);label(offset+30,base+4,"Deepwood","start");
+    line("M"+(offset+143)+" "+base+"h22",G,2,"none","5 4");label(offset+173,base+4,"Flat ground","start");
+  }
+  function draw(){
+    w=Math.floor(root.getBoundingClientRect().width);
+    if(w<200)return;
+    small=w<482;
+    els=document.createDocumentFragment();
+    [wake,crown,stairs,wood][chosen]();
+    svg.replaceChildren(els);
+    svg.setAttribute("aria-label",desc[chosen]);
+  }
+  function select(n,save=false){
+    chosen=Number.isInteger(n)&&n>=0&&n<4?n:0;
+    buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===chosen)));
+    root.querySelector(".sr-only").textContent=desc[chosen];
+    draw();
+    if(save&&window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{view:chosen}}).catch(()=>{});
+  }
+  buttons.forEach((b,i)=>b.addEventListener("click",()=>select(i,true)));
+  select(window.openai?.widgetState?.privateContent?.view);
+  window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)select(g.widgetState?.privateContent?.view)});
+  new ResizeObserver(draw).observe(root);
+})();
+</script>

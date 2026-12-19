@@ -1,0 +1,217 @@
+<div id="season-worlds">
+  <style>
+    #season-worlds {
+      --water:var(--viz-series-1);
+      --trace:var(--viz-series-2);
+      --leaf:var(--viz-series-3);
+      --edge:color-mix(in srgb,var(--foreground) 54%,var(--background));
+      --fine:color-mix(in srgb,var(--foreground) 18%,var(--background));
+      --rock:color-mix(in srgb,var(--foreground) 9%,var(--background));
+      --wood:color-mix(in srgb,var(--leaf) 18%,var(--background));
+      --mist:color-mix(in srgb,var(--water) 12%,var(--background));
+      --day:color-mix(in srgb,var(--trace) 15%,var(--background));
+    }
+    #season-worlds .drawing {width:100%;display:block;margin:6px 0}
+    #season-worlds .drawing text {font-family:inherit;font-variant-numeric:tabular-nums}
+    #season-worlds .drawing path {stroke-linecap:round;stroke-linejoin:round}
+    #season-worlds .select-scene {padding-right:82px}
+    @media(max-width:620px){#season-worlds .select-scene{padding-right:0}}
+    #season-worlds .measure {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+  </style>
+  <div class="select-scene"><div class="viz-row" role="group" aria-label="Compare the four seasonal patterns">
+    <button class="btn" type="button" aria-pressed="true">Summerfork</button>
+    <button class="btn" type="button" aria-pressed="false">Walking Sea</button>
+    <button class="btn" type="button" aria-pressed="false">Sun Orchard</button>
+    <button class="btn" type="button" aria-pressed="false">Ashen Stairs</button>
+  </div></div>
+  <svg class="drawing" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="measure">
+    <label for="season-range"></label>
+    <output class="tabular-nums" for="season-range" aria-live="polite"></output>
+  </div>
+  <input class="form-range" id="season-range" type="range" min="0" max="36" value="18">
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("season-worlds"),svg=root.querySelector("svg"),range=root.querySelector("input"),label=root.querySelector("label"),output=root.querySelector("output"),buttons=[...root.querySelectorAll("button")];
+  const F="var(--foreground)",B="var(--background)",E="var(--edge)",Q="var(--fine)",R="var(--rock)",L="var(--wood)",W="var(--mist)",U="var(--water)",O="var(--trace)",G="var(--leaf)",D="var(--day)";
+  const tau=2*Math.PI,cos=Math.cos,sin=Math.sin;
+  let view=0,values=[410,10,2,5],w,small,frag;
+  const settings=[
+    ["Years from overlap",0,600,5],
+    ["Year of the tide",0,100,1],
+    ["Example year",1,30,1],
+    ["Cooling at the pass",0,30,1]
+  ];
+  const num=n=>Math.round(n).toLocaleString("en-US");
+  function add(tag,attrs,t){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+    if(t!==undefined)el.textContent=t;
+    frag.append(el);return el;
+  }
+  function path(d,stroke=E,width=1,fill="none",dash="none"){
+    return add("path",{d,stroke,fill,"stroke-width":width,"stroke-dasharray":dash});
+  }
+  const polygon=(p,f,c=E,l=1)=>path("M"+p.map(a=>a.slice(0,2).join(",")).join("L")+"Z",c,l,f);
+  const line=(a,b,c=E,l=1,d="none")=>path("M"+a.slice(0,2).join(",")+"L"+b.slice(0,2).join(","),c,l,"none",d);
+  const dot=(x,y,r,fill,stroke="none",s=1)=>add("circle",{cx:x,cy:y,r,fill,stroke,"stroke-width":s});
+  function text(x,y,t,anchor="middle",size=small?12:14,color=F){add("text",{x,y,"text-anchor":anchor,"font-size":size,fill:color},t)}
+  function frame(h,desc,info){
+    svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h);
+    svg.setAttribute("aria-label",desc);
+    output.textContent=info;
+    range.setAttribute("aria-valuetext",info);
+  }
+  function tree(x,y){
+    line([x,y],[x,y-11],E,1.2);
+    polygon([[x-5,y-4],[x,y-18],[x+5,y-4]],L);
+  }
+  function tower(x,y){
+    const tr="translate("+x+" "+y+")";
+    path("M-8 0v-21h16V0ZM-10 -21l10 -11l10 11Z",E,1,B).setAttribute("transform",tr);
+    path("M-3 0v-6a3 3 0 0 1 6 0V0M-3 -16v4m6 -4v4",E,1.2,R).setAttribute("transform",tr);
+  }
+  function rect(x,y,width,height,fill){
+    if(width>0)add("rect",{x,y,width,height,fill});
+  }
+  function sun(x,y,r){
+    for(let i=0;i<10;i++){
+      const a=tau*i/10;
+      line([x+(r+3)*cos(a),y+(r+3)*sin(a)],[x+(r+6)*cos(a),y+(r+6)*sin(a)],O,1.35);
+    }
+    dot(x,y,r,D,O,1.6);
+  }
+  function fork(n){
+    const left=8,right=w-8,cx=w/2,x=v=>cx+v*(w-16)/6000;
+    const a=x(-3*n-1000),b=x(-3*n+1000),c=x(2*n-600),d=x(2*n+600);
+    const state=n<=300?"Double summer":n<=333?"Single summer":"Winter";
+    frame(244,"Two heat bands pass a fixed town. One travels west at 3 km per year and one travels east at 2 km per year. The gap between them grows by 5 km a year once they separate.","Year "+n+" · "+state);
+    for(let j=0;j<2;j++){
+      const y=36+j*53,p=j?c:a,q=j?d:b,s=j?1:-1;
+      text(left,y-14,j?"Eastbound · 2 km/year":"Westbound · 3 km/year","start",12);
+      rect(left,y-5,right-left,12,R);
+      rect(p,y-8,q-p,18,j?D:L);
+      const tip=s===1?q-2:p+2,color=j?O:G;
+      line([p+2,y+1],[q-2,y+1],color,2);
+      path("M"+(tip-6*s)+" "+(y-4)+"l"+(6*s)+" 5l"+(-6*s)+" 5",color,2);
+      line([cx,y-10],[cx,y+11],E,1,"3 3");
+    }
+    rect(left,126,right-left,69,W);
+    rect(a,126,b-a,69,L);rect(c,126,d-c,69,L);
+    if(c<b)rect(Math.max(a,c),126,Math.min(b,d)-Math.max(a,c),69,D);
+    for(let j=0;j<23;j++){
+      const px=left+(j+.5)*(right-left)/23;
+      if(Math.abs(px-cx)<21)continue;
+      const h=6+Math.sin(j*2.3)**2*11;
+      if((px>a&&px<b)||(px>c&&px<d))tree(px,185-h/2);
+      else polygon([[px-7,181],[px,181-h],[px+7,181]],B,Q,.9);
+    }
+    tower(cx,178);line([cx-12,178],[cx+12,178],E,1.3);
+    text(cx,118,"Old city","middle",12);
+    for(let j=-3;j<=3;j++)line([x(j*1000),195],[x(j*1000),200],E,1);
+    text(left,218,"3,000 km W","start",12);
+    text(right,218,"3,000 km E","end",12);
+    text(cx,218,"0","middle",12);
+    text(cx,239,n<=320?"Overlapping bands · "+num(Math.min(1200,1600-5*n))+" km":"Cold gap · "+num(5*n-1600)+" km","middle",12);
+  }
+  function shore(n){
+    const h=35*sin(tau*n/17)+25*sin(tau*n/29),dy=h*1.05,land=x=>141-152*(x/w-.5),p=w*(.5+dy/152);
+    const z=Math.round(5*h);
+    frame(250,"Cross section through the Walking Sea. A shelf rising one metre per five kilometres turns modest changes in water level into large changes in shoreline position.","Year "+n+" · "+(z===0?"At port":num(Math.abs(z))+" km "+(z>0?"inland":"offshore")));
+    polygon([[0,land(0)],[w,land(w)],[w,228],[0,228]],R,E);
+    for(let i=1;i<5;i++){
+      const width=w*(1-0.12*i);
+      line([w,land(w)+20*i],[w-width,land(w-width)+20*i],Q,.8);
+    }
+    for(let j=0;j<7;j++)tree(w*(.922+.012*j),land(w*(.922+.012*j)));
+    line([0,land(0)],[w,land(w)],G,1.5);
+    tower(w/2,141);
+    polygon([[0,141-dy],[p,141-dy],[0,land(0)]],W,"none");
+    line([0,141-dy],[p,141-dy],U,2);
+    for(let i=0;i<3;i++)if(p>90+i*35)path("M11 "+(147-dy+6*i)+"q6 -4 12 0t12 0t12 0",U,.9);
+    line([w/2,59],[w/2,103],E,1,"3 3");
+    text(w/2,49,"Old port","middle",12);
+    line([p,141-dy],[p,225],U,1,"4 4");dot(p,141-dy,4,B,U,2);
+    text(6,20,"Water level  "+(h>0?"+":"")+h.toFixed(1)+" m","start");
+    text(w-6,20,"Slope 1 in 5,000","end",12);
+    text(6,244,"Sea","start",12);
+    text(w-6,244,"Uplands","end",12);
+  }
+  function orchard(n){
+    const ends=[4,10,13,21,23,30],period=ends.findIndex(y=>n<=y),active=period%3;
+    const names=["Larch","Reed","Thorn"],r=Math.min(78,(w-12)/3.47),cx=w/2,cy=r+13,xx=Math.sqrt(3)*r*.5;
+    const yr=period?ends[period-1]+1:1;
+    frame(Math.ceil(3.5*r+46),"Three basins share one source of extra heat. In this illustrative sequence each handoff follows the seasonal melting of three mountain snowfields.","Year "+n+" · "+names[active]+" in summer");
+    const locs=[[cx-xx,cy],[cx+xx,cy],[cx,cy+r*1.5]];
+    for(let i=0;i<3;i++){
+      const [x,y]=locs[i],hot=i===active,polygonPoints=Array.from({length:6},(_,j)=>[x+r*sin(j*tau/6),y+r*cos(j*tau/6)]);
+      polygon(polygonPoints,hot?D:W,E,1.1);
+      text(x,y+2,names[i],"middle",14);
+      if(hot)sun(x,y-24,8);
+      else{
+        for(let j=0;j<3;j++)line([x+11*cos(j*tau/6),y-25+11*sin(j*tau/6)],[x-11*cos(j*tau/6),y-25-11*sin(j*tau/6)],U,1.5);
+      }
+      for(let m=-1;m<=1;m++){
+        const base=y+34,peak=x+m*18,tip=base-16+(m===0?-4:0);
+        polygon([[peak-11,base],[peak,tip],[peak+11,base]],hot?L:R,E);
+        if(!hot||m+1>=Math.floor(3*(n-yr+1)/(ends[period]-yr+1)))polygon([[peak-5,tip+8],[peak,tip],[peak+5,tip+8],[peak,tip+6]],B,U,.7);
+      }
+    }
+    text(cx,3.5*r+37,"Current summer · years "+yr+"–"+ends[period],"middle",13);
+  }
+  function ash(n){
+    const d=n/10,days=Math.round(365*Math.acos(Math.min(1,(8+d)/10))/Math.PI),base=145+28*(d-2);
+    frame(254,"An illustrative pass at 3,000 metres with an average temperature of minus eight Celsius and a ten degree annual swing. Volcanic cooling lowers the summer freezing level.",d.toFixed(1)+" °C · "+days+" days above freezing");
+    const peaks=[[0,222],[.1,188],[.17,168],[.23,92],[.3,54],[.37,91],[.44,124],[.5,145],[.57,102],[.62,76],[.69,44],[.74,101],[.84,153],[.92,203],[1,228]];
+    const pts=peaks.map(([x,y])=>[x*w,y]);
+    polygon([...pts,[w,233],[0,233]],L,E);
+    for(let j=0;j<pts.length-1;j++){
+      const [x,y]=pts[j],[z,u]=pts[j+1];
+      if(y>=base&&u>=base)continue;
+      const ix=x+(base-y)*(z-x)/(u-y);
+      const left=y<base?[x,y]:[ix,base],right=u<base?[z,u]:[ix,base];
+      polygon([left,right,[right[0],base],[left[0],base]],W,W,.9);
+    }
+    path("M"+pts.join("L"),E,1.4);
+    for(let j=0;j<4;j++){tree(w*(.05+j*.022),207-j*6);tree(w*(.925+j*.018),206+j*4)}
+    sun(w*.5,31,10);
+    for(let i=0;i<n;i++){
+      const xx=w*(.06+.88*((i*17)%31)/31);
+      line([xx-5,38+10*sin(i*2)],[xx+7,38+10*sin(i*2)],E,1);
+    }
+    line([0,base],[w,base],U,1.5,"4 3");
+    dot(w/2,145,4,O,B,1.5);
+    text(w/2,214,"Pass · 3,000 m","middle",12);
+    line([w/2,151],[w/2,197],E,1,"3 3");
+    text(w/2,249,"Summer freezing level · "+num(3000+(2-d)*1000/6)+" m","middle",12);
+  }
+  function draw(){
+    w=Math.floor(root.getBoundingClientRect().width);if(w<235)return;
+    small=w<490;frag=document.createDocumentFragment();
+    [fork,shore,orchard,ash][view](values[view]);
+    svg.replaceChildren(frag);
+  }
+  function save(){
+    if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{view,values:[...values]}}).catch(()=>{});
+  }
+  function switchTo(i){
+    view=i;buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===view)));
+    const [title,min,max,step]=settings[i];label.textContent=title;
+    range.min=min;range.max=max;range.step=step;range.value=values[i];draw();
+  }
+  function restore(state){
+    const p=state?.privateContent;
+    if(Array.isArray(p?.values))settings.forEach(([,lo,hi,step],i)=>{
+      const v=p.values[i];if(Number.isInteger(v)&&v>=lo&&v<=hi&&(v-lo)%step===0)values[i]=v;
+    });
+    switchTo(Number.isInteger(p?.view)&&p.view>=0&&p.view<=3?p.view:0);
+  }
+  buttons.forEach((b,i)=>b.addEventListener("click",()=>{switchTo(i);save()}));
+  range.addEventListener("input",()=>{values[view]=range.valueAsNumber;draw()});
+  range.addEventListener("change",save);
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)restore(g.widgetState)});
+  new ResizeObserver(draw).observe(root);
+})();
+</script>

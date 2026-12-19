@@ -1,0 +1,149 @@
+<div id="well-thermal-radii">
+  <style>
+    #well-thermal-radii {--rim:color-mix(in srgb,var(--foreground) 24%,var(--background));--mark:color-mix(in srgb,var(--foreground) 64%,var(--background))}
+    #well-thermal-radii .tw-title {padding-inline-end:88px;margin-bottom:10px}
+    #well-thermal-radii .tw-inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,4%,32px);margin-top:14px}
+    #well-thermal-radii .tw-pair {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 5px}
+    #well-thermal-radii .tw-pair span:last-child {font-weight:500}
+    #well-thermal-radii .tw-legend {display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,1.3fr) minmax(0,1fr);align-items:center;text-align:center}
+    #well-thermal-radii .tw-legend>div {padding:5px 0;min-width:0;overflow-wrap:anywhere}
+    #well-thermal-radii .tw-label {display:flex;align-items:center;justify-content:center;gap:6px}
+    #well-thermal-radii .tw-pip {display:inline-block;width:10px;height:10px;flex-shrink:0;border-radius:50%}
+    #well-thermal-radii .tw-divider {border-top:1px solid var(--border);margin-top:3px}
+    #well-thermal-radii svg {display:block;width:100%;overflow:visible;font-size:12px;font-variant-numeric:tabular-nums}
+    #well-thermal-radii .tw-method {margin-top:8px}
+    #well-thermal-radii .tw-numbers {font-weight:500}
+    #well-thermal-radii .tw-sub {display:block}
+  </style>
+  <h3 class="tw-title">Heat exposure by radius</h3>
+  <div role="group" class="viz-row" aria-label="Radiation geometry">
+    <button class="btn" id="tw-wall" type="button" aria-pressed="true">Wall at closest pass</button>
+    <button class="btn" id="tw-plain" type="button" aria-pressed="false">Plain over 24 hours</button>
+  </div>
+  <div class="tw-method text-small text-muted" id="tw-method">Peak direct flux · Black surface facing the sun</div>
+  <div class="tw-inputs tabular-nums">
+    <div>
+      <label class="form-label"><span class="tw-pair"><span>Sun A</span><span id="tw-ta-value">3,000 K</span></span>
+        <input id="tw-ta" type="range" class="form-range" aria-label="Sun A effective temperature" min="2500" max="7000" step="100" value="3000">
+      </label>
+      <label class="form-label"><span class="tw-pair"><span>Diameter</span><span id="tw-da-value">1 mi</span></span>
+        <input id="tw-da" type="range" class="form-range" aria-label="Sun A diameter" min="1" max="10" step="0.5" value="1">
+      </label>
+    </div>
+    <div>
+      <label class="form-label"><span class="tw-pair"><span>Sun B</span><span id="tw-tb-value">5,700 K</span></span>
+        <input id="tw-tb" type="range" class="form-range" aria-label="Sun B effective temperature" min="2500" max="7000" step="100" value="5700">
+      </label>
+      <label class="form-label"><span class="tw-pair"><span>Diameter</span><span id="tw-db-value">1 mi</span></span>
+        <input id="tw-db" type="range" class="form-range" aria-label="Sun B diameter" min="1" max="10" step="0.5" value="1">
+      </label>
+    </div>
+  </div>
+  <svg id="tw-diagram" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Two sets of concentric exposure contours, using the same distance scale"></svg>
+  <div id="tw-key" class="tabular-nums" aria-live="polite" aria-atomic="true"></div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("well-thermal-radii")
+  const get=id=>root.querySelector("#tw-"+id)
+  const defaults={ta:3000,tb:5700,da:1,db:1,mode:"wall"}
+  const keys=["ta","tb","da","db"]
+  const sigma=5.670374419e-8
+  const fmt=(v,p=1)=>v.toLocaleString("en-US",{maximumFractionDigits:p})
+  const radius=v=>fmt(v,v<10?2:v<100?1:0)+" mi"
+  const heat=(t,d)=>{
+    const w=Math.PI*(d*1609.344)**2*sigma*t**4
+    return w>=1e15?fmt(w/1e15,2)+" PW":fmt(w/1e12,1)+" TW"
+  }
+  const colors=["var(--viz-series-2)","color-mix(in srgb,var(--viz-series-2) 59%,var(--background))","color-mix(in srgb,var(--viz-series-2) 26%,var(--background))","color-mix(in srgb,var(--viz-series-1) 32%,var(--background))","color-mix(in srgb,var(--viz-series-1) 13%,var(--background))"]
+  const wall=[["Lava","1,500 K",1500],["Partial melt limit","1,253 K",1253],["Hot rock","900 K",900],["Outer reference","600 K",600]]
+  const plain=[["Boiling point","373 K",373.15],["Freezing point","273 K",273.15],["Earth mean flux","240 W/m²",(240/sigma)**.25],["Deep cold","200 K",200],["CO₂ frost","133 K",133]]
+  let state, data, width=0
+  function distance(t,d,level){
+    if(state.mode==="wall") return d/2*(t/level)**2
+    const a=25
+    const target=.7*(t/level)**4*a/(4*Math.PI)
+    let lo=0,hi=2000
+    for(let i=0;i<54;i++){
+      const r=(lo+hi)/2
+      if(r*(r*r+a*a)<target) lo=r
+      else hi=r
+    }
+    return d*(lo+hi)/2
+  }
+  function draw(){
+    const svg=get("diagram")
+    const w=svg.getBoundingClientRect().width||root.clientWidth||320
+    width=w
+    const r=Math.min(w*.22,105)
+    const y=r+6
+    const h=2*r+47
+    const max=Math.max(data[data.length-1].a,data[data.length-1].b)
+    const unit=r/max
+    svg.setAttribute("viewBox","0 0 "+w+" "+h)
+    svg.setAttribute("height",String(h))
+    const parts=[]
+    const line=(x1,y1,x2,y2)=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="var(--mark)" stroke-width="1.2"/>'
+    const circle=(x,rad,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+col+'"/>'
+    for(const key of ["a","b"]){
+      const x=w*(key==="a"?.25:.75)
+      for(let i=data.length-1;i>=0;i--)parts.push(circle(x,data[i][key]*unit,colors[i]))
+      parts.push(circle(x,state["d"+key]*unit*.5,"var(--foreground)"))
+    }
+    const pow=10**Math.floor(Math.log10(max))
+    const length=(max>=5*pow?5:max>=2*pow?2:1)*pow
+    const left=(w-length*unit)/2,right=w-left,bar=h-23
+    parts.push(line(left,bar,right,bar),line(left,bar-4,left,bar+4),line(right,bar-4,right,bar+4))
+    parts.push('<text x="'+w/2+'" y="'+(h-5)+'" text-anchor="middle" fill="var(--foreground)">'+fmt(length)+' mi</text>')
+    svg.innerHTML=parts.join("")
+    svg.setAttribute("aria-label","Shared distance scale. Sun A outer radius "+radius(data[data.length-1].a)+", Sun B outer radius "+radius(data[data.length-1].b)+".")
+  }
+  function render(){
+    const {ta,tb,da,db,mode}=state
+    for(const id of keys){
+      const f=get(id)
+      const value=fmt(state[id])+(id[0]==="t"?" K":" mi")
+      get(id+"-value").textContent=value
+      f.setAttribute("aria-valuetext",value)
+    }
+    for(const id of ["wall","plain"])get(id).setAttribute("aria-pressed",String(id===mode))
+    get("method").textContent=mode==="wall"?"Peak direct flux · Black surface facing the sun":"Mean direct flux · Level ground · 12 h of daylight · Maximum height 25 diameters"
+    data=(mode==="wall"?wall:plain).map(([name,sub,t])=>({name,sub,a:distance(ta,da,t),b:distance(tb,db,t)}))
+    const row=(a,label,b,cls="")=>'<div class="tw-legend '+cls+'"><div>'+a+'</div><div>'+label+'</div><div>'+b+'</div></div>'
+    const key=(name,sub,color)=>'<span class="tw-label"><span class="tw-pip" style="background:'+color+'"></span><span>'+name+'</span></span>'+(sub?'<span class="tw-sub text-small text-muted">'+sub+'</span>':'')
+    let html=row("Sun A","Radius from center","Sun B","text-small text-muted")
+    html+=row(radius(da/2),key("Sun surface","","var(--foreground)"),radius(db/2))
+    data.forEach((v,i)=>{html+=row(radius(v.a),key(v.name,v.sub,colors[i]),radius(v.b))})
+    html+=row(heat(ta,da),"Total power",heat(tb,db),"tw-divider tw-numbers")
+    get("key").innerHTML=html
+    draw()
+  }
+  function restore(saved){
+    const s=saved?.modelContent
+    state={...defaults}
+    if(s?.mode==="plain")state.mode="plain"
+    for(const id of keys){
+      const node=get(id),v=s?.[id]
+      if(Number.isFinite(v)&&v>=+node.min&&v<=+node.max&&Number.isInteger((v-node.min)/node.step))state[id]=v
+      node.value=String(state[id])
+    }
+    render()
+  }
+  function save(){
+    window.openai?.setWidgetState?.({modelContent:{...state},privateContent:null}).catch(()=>{})
+  }
+  restore(window.openai?.widgetState)
+  for(const id of keys){
+    get(id).addEventListener("input",()=>{state[id]=get(id).valueAsNumber;render()})
+    get(id).addEventListener("change",save)
+  }
+  for(const mode of ["wall","plain"])get(mode).addEventListener("click",()=>{state.mode=mode;render();save()})
+  window.addEventListener("openai:set_globals",e=>{
+    const g=e.detail?.globals
+    if(g&&"widgetState" in g)restore(g.widgetState)
+  })
+  new ResizeObserver(entries=>{
+    if(Math.abs(entries[0].contentRect.width-width)>.5)draw()
+  }).observe(get("diagram"))
+})()
+</script>

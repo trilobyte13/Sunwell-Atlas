@@ -1,0 +1,231 @@
+<div id="four-realms-pf">
+  <style>
+    #four-realms-pf {
+      --water:var(--viz-series-1);
+      --trace:var(--viz-series-2);
+      --leaf:var(--viz-series-3);
+      --edge:color-mix(in srgb,var(--foreground) 54%,var(--background));
+      --fine:color-mix(in srgb,var(--foreground) 18%,var(--background));
+      --rock:color-mix(in srgb,var(--foreground) 9%,var(--background));
+      --wood:color-mix(in srgb,var(--leaf) 18%,var(--background));
+      --mist:color-mix(in srgb,var(--water) 12%,var(--background));
+      --day:color-mix(in srgb,var(--trace) 15%,var(--background));
+    }
+    #four-realms-pf .drawing {width:100%;display:block;margin:6px 0}
+    #four-realms-pf .drawing text {font-family:inherit;font-variant-numeric:tabular-nums}
+    #four-realms-pf .drawing path {stroke-linecap:round;stroke-linejoin:round}
+    #four-realms-pf .select-scene {padding-right:82px}
+    @media(max-width:620px){#four-realms-pf .select-scene{padding-right:0}}
+    #four-realms-pf .measure {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+  </style>
+  <div class="select-scene"><div class="viz-row" role="group" aria-label="Explore another world">
+    <button class="btn" type="button" aria-pressed="true">Long Hem</button>
+    <button class="btn" type="button" aria-pressed="false">Skylands</button>
+    <button class="btn" type="button" aria-pressed="false">Calendar Roads</button>
+    <button class="btn" type="button" aria-pressed="false">Sea of Noon</button>
+  </div></div>
+  <svg class="drawing" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="measure">
+    <label for="pf-realms-range"></label>
+    <output class="tabular-nums" for="pf-realms-range" aria-live="polite"></output>
+  </div>
+  <input class="form-range" id="pf-realms-range" type="range" min="0" max="36" value="18">
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("four-realms-pf"),svg=root.querySelector("svg"),range=root.querySelector("input"),label=root.querySelector("label"),output=root.querySelector("output"),buttons=[...root.querySelectorAll("button")];
+  const F="var(--foreground)",B="var(--background)",E="var(--edge)",Q="var(--fine)",R="var(--rock)",L="var(--wood)",W="var(--mist)",U="var(--water)",O="var(--trace)",G="var(--leaf)",D="var(--day)";
+  const tau=2*Math.PI,cos=Math.cos,sin=Math.sin;
+  let view=0,values=[18,35,4,1],w,small,frag;
+  const settings=[
+    ["Distance along the road",0,36,1],
+    ["Keel ore removed",0,60,5],
+    ["Month of the year",1,13,1],
+    ["Algal bloom position",0,2,1]
+  ];
+  const num=n=>Math.round(n).toLocaleString("en-US");
+  function add(tag,attrs,t){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+    if(t!==undefined)el.textContent=t;
+    frag.append(el);return el;
+  }
+  function path(d,stroke=E,width=1,fill="none",dash="none"){
+    return add("path",{d,stroke,fill,"stroke-width":width,"stroke-dasharray":dash});
+  }
+  const polygon=(p,f,c=E,l=1)=>path("M"+p.map(a=>a.slice(0,2).join(",")).join("L")+"Z",c,l,f);
+  const line=(a,b,c=E,l=1,d="none")=>path("M"+a.slice(0,2).join(",")+"L"+b.slice(0,2).join(","),c,l,"none",d);
+  const dot=(x,y,r,fill,stroke="none",s=1)=>add("circle",{cx:x,cy:y,r,fill,stroke,"stroke-width":s});
+  function text(x,y,t,anchor="middle",size=small?12:14,color=F){add("text",{x,y,"text-anchor":anchor,"font-size":size,fill:color},t)}
+  function frame(h,desc,info){
+    svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h);
+    svg.setAttribute("aria-label",desc);
+    output.textContent=info;
+    range.setAttribute("aria-valuetext",info);
+  }
+  function tree(x,y){
+    line([x,y],[x,y-11],E,1.2);
+    polygon([[x-5,y-4],[x,y-18],[x+5,y-4]],L);
+  }
+  function tower(x,y){
+    const tr="translate("+x+" "+y+")";
+    path("M-8 0v-21h16V0ZM-10 -21l10 -11l10 11Z",E,1,B).setAttribute("transform",tr);
+    path("M-3 0v-6a3 3 0 0 1 6 0V0M-3 -16v4m6 -4v4",E,1.2,R).setAttribute("transform",tr);
+  }
+  function ribbon(n){
+    const s=Math.min(157,(w-30)/2.38),cx=w/2,cy=24+s*.77;
+    const pos=(t,v,h)=>{
+      const r=1+v*cos(t/2)-h*sin(t/2),z=v*sin(t/2)+h*cos(t/2);
+      return [cx+s*r*sin(t),cy+s*(.48*r*cos(t)-.877*z),.877*r*cos(t)+.48*z];
+    };
+    const start=pos(0,0,.062),end=pos(tau,0,.062),mark=pos(tau*n/18,0,.062);
+    const where=n===18?"Under home":n===0||n===36?"Home":n<18?"Outward":"Returning";
+    frame(Math.ceil(cy+s*.82+26),"A thick band with a half twist. The center road reaches the reverse face after 18,000 km and closes after 36,000 km.",num(n*1000)+" km · "+where);
+    const facets=[],N=180,step=tau/N;
+    for(let i=0;i<N;i++){
+      const a=i*step,b=(i+1)*step;
+      for(let sign of [-1,1]){
+        const h=sign*.062,v=sign*.24;
+        const face=[pos(a,-.24,h),pos(b,-.24,h),pos(b,.24,h),pos(a,.24,h)];
+        const edge=[pos(a,v,-.062),pos(b,v,-.062),pos(b,v,.062),pos(a,v,.062)];
+        const depth=arr=>arr.reduce((t,p)=>t+p[2],0)/4;
+        facets.push({z:depth(face),draw:()=>{
+          const fill=sign>0?W:L;
+          polygon(face,fill,fill,1);
+          line(face[0],face[1],E,.9);line(face[2],face[3],E,.9);
+          if(i%12===0)line(face[0],face[3],Q,.8);
+          const reached=(sign>0?0:18)+i*18/N<n;
+          if(reached||i%4<2)line(pos(a,0,h),pos(b,0,h),reached?U:E,reached?2.1:1.1);
+        }});
+        facets.push({z:depth(edge),draw:()=>{
+          polygon(edge,R,R,1);line(edge[0],edge[1],E,.95);line(edge[2],edge[3],E,.95);
+        }});
+      }
+    }
+    facets.sort((a,b)=>a.z-b.z).forEach(f=>f.draw());
+    const ly=cy+s*.82;
+    line(start,[cx-15,start[1]],E,1);
+    line([cx-15,start[1]],[cx-42,ly-4],E,1);
+    line(end,[cx+18,end[1]],E,1,"3 3");
+    line([cx+18,end[1]],[cx+39,ly-4],E,1,"3 3");
+    dot(start[0],start[1],4,B,U,1.7);dot(end[0],end[1],4,B,E,1.6);
+    text(cx-46,ly,"Home","end");
+    text(cx+44,ly,"Underside","start");
+    dot(mark[0],mark[1],6,O,B,2);dot(mark[0],mark[1],2,B);
+  }
+  function islands(n){
+    const f=n/100,alt=2000+2000*Math.log((1-f)/(1-.1*f)),bottom=251,tip=bottom-alt*.050,x=w*.42,r=Math.min(w*.282,154);
+    frame(278,"Keel mineral provides lift. Extracting it lowers the island until the stronger field balances its remaining weight.",n+"% · "+num(alt)+" m clearance");
+    const shelf=tip-59;
+    path("M0 251H"+w+"v26H0Z","none",0,W);
+    line([0,251],[w,251],U,1.4);
+    text(w-6,270,"Ocean","end",12);
+    for(let j=0;j<3;j++){
+      const h=tip+(bottom-tip)*(j+1)/4;
+      path("M"+(x-r*.8)+" "+h+"q"+(r*.8)+" 5 "+(r*1.6)+" 0",Q,.9,"none","4 5");
+    }
+    for(let i of [-1,1]){
+      const xx=x+i*r*.46;
+      line([xx,245],[xx,tip-4],U,1.4);
+      path("M"+(xx-4)+" "+(tip+2)+"l4 -6l4 6",U,1.4);
+    }
+    const p=(a,b)=>[x+r*a,shelf+b];
+    polygon([p(-1,0),p(-.75,-3),p(-.46,-39),p(-.32,-24),p(-.14,-52),p(.16,-11),p(.37,-1),p(.89,-3),p(1,0)],L);
+    polygon([p(-.26,-34),p(-.14,-52),p(-.01,-34),p(-.12,-39),p(-.16,-34)],B,Q);
+    polygon([p(-1,0),p(-.75,23),p(-.41,34),p(-.25,50),p(0,59),p(.27,46),p(.58,34),p(.71,22),p(1,0)],R);
+    for(let j=0;j<3;j++){
+      const dx=.81-j*.17;
+      line(p(-dx,12+j*9),p(dx,9+j*9),E,.7);
+    }
+    const m=.3*(1-f);
+    polygon([p(-m,35),p(m,35),p(m*.64,47),p(0,55),p(-m*.65,47)],D,O,1.6);
+    tower(x+.53*r,shelf-1);tree(x-.86*r,shelf);tree(x+.8*r,shelf-2);
+    line([x+m*r*.61,tip-14],[x+r*.83,tip-14],E,1);
+    text(x+r*.83+4,tip-10,"Keel","start");
+    const bx=x+r+13;
+    line([bx,tip],[bx,bottom],E,1);line([bx-4,tip],[bx+4,tip],E,1);line([bx-4,bottom],[bx+4,bottom],E,1);
+    text(bx+7,(tip+bottom)/2+4,num(alt)+" m","start",12);
+    text(x,14,"Lift field", "middle",12);
+    for(let i=0;i<3;i++)line([x-44+i*44,35],[x-44+i*44,21],U,1);
+    for(let i=0;i<3;i++)path("M"+(x-48+i*44)+" 26l4 -5l4 5",U,1);
+  }
+  function gates(n){
+    const names=["Flint","Tern","Pine","Reed","Salt","Rose","Wolf","Clay","Frost","Elm","Silk","Beryl","Lark"],idx=n-1;
+    frame(302,"Each line links two of the fourteen realms for a month. Every pair meets once in thirteen months.","Month "+n+" · Vale ↔ "+names[idx]);
+    const x=w/2,y=151,rx=Math.min(232,w/2-52),ry=112;
+    const p=(i,a=0)=>[x+(rx+a)*sin(tau*i/13),y-(ry+a)*cos(tau*i/13)];
+    add("ellipse",{cx:x,cy:y,rx,ry,stroke:Q,fill:"none","stroke-dasharray":"3 5"});
+    for(let j=1;j<=6;j++)line(p(idx+j),p(idx-j),U,1.8);
+    const vx=x+.344*(p(idx)[0]-x),vy=y+.344*(p(idx)[1]-y);
+    line([vx,vy],p(idx),B,7);line([vx,vy],p(idx),O,3);
+    for(let i=0;i<13;i++){
+      const [px,py]=p(i),t=sin(tau*i/13),[tx,ty]=p(i,13);
+      if(i===idx)polygon([[px,py-7],[px+7,py],[px,py+7],[px-7,py]],D,O,1.8);
+      else dot(px,py,5.5,B,U,1.8);
+      text(tx,ty+4,names[i],t>.1?"start":t<-.1?"end":"middle",small?12:13);
+    }
+    dot(vx,vy,small?17:20,D,O,1.6);text(vx,vy+4,"Vale","middle",small?12:13);
+  }
+  function noon(n){
+    const cell=w/3,mid=(n+.5)*cell,sites=["West","Central","East"];
+    frame(275,"A bloom in the shallow sea blocks direct sunlight above one of three valleys. Air and land lie below the sea's transparent bed.",sites[n]+" channel");
+    polygon([[0,28],[w,28],[w,92],[0,92]],W,"none");
+    polygon([[0,94],[w,94],[w,226],[0,226]],D,"none");
+    text(w/2,17,"Sunlight","middle",12);
+    for(let i=0;i<3;i++){
+      const mx=cell*(i+.5);
+      for(let j=-1;j<=1;j++){
+        const xx=mx+j*cell*.29;
+        line([xx,30],[xx,37],O,1.1);
+        line([xx,58],[xx,i===n?61:181],O,.9,"5 5");
+        if(i!==n)path("M"+(xx-3)+" 175l3 6l3 -6",O,1.2);
+      }
+    }
+    for(let i=0;i<w;i+=18)path("M"+i+" 28q4 -4 9 0t9 0",U,1);
+    polygon([[mid-.49*cell,69],[mid+.49*cell,69],[mid+.49*cell,226],[mid-.49*cell,226]],R,"none");
+    for(let i=0;i<20;i++){
+      const xx=mid+cell*.92*(i/19-.5);
+      dot(xx,69+Math.sin(1.4*i)*4,Math.min(cell*.047,9),L,G,1.1);
+    }
+    line([0,92],[w,92],E,1.9);line([0,95],[w,95],Q,1);
+    text(mid,52,"Bloom","middle",12);
+    const clear=((n+1)%3+.5)*cell;
+    text(clear,56,"Upper sea","middle",12);
+    text(mid,122,"Shadow","middle",12);
+    for(let i=0;i<3;i++){
+      const x0=i*cell,m=x0+cell/2;
+      polygon([[x0,190],[m-.25*cell,212],[m-.1*cell,218],[m+.17*cell,218],[m+.31*cell,200],[x0+cell,190],[x0+cell,237],[x0,237]],L);
+      tower(m,218);tree(m-.25*cell,212);tree(m+.27*cell,207);
+      text(m,258,["Westmere","Highcourt","Eastreach"][i],"middle",small?12:14);
+    }
+    line([0,237],[w,237],E,.8);
+  }
+  function draw(){
+    w=Math.floor(root.getBoundingClientRect().width);if(w<235)return;
+    small=w<490;frag=document.createDocumentFragment();
+    [ribbon,islands,gates,noon][view](values[view]);
+    svg.replaceChildren(frag);
+  }
+  function save(){
+    if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{view,values:[...values]}}).catch(()=>{});
+  }
+  function switchTo(i){
+    view=i;buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===view)));
+    const [title,min,max,step]=settings[i];label.textContent=title;
+    range.min=min;range.max=max;range.step=step;range.value=values[i];draw();
+  }
+  function restore(state){
+    const p=state?.privateContent;
+    if(Array.isArray(p?.values))settings.forEach(([,lo,hi,step],i)=>{
+      const v=p.values[i];if(Number.isInteger(v)&&v>=lo&&v<=hi&&(v-lo)%step===0)values[i]=v;
+    });
+    switchTo(Number.isInteger(p?.view)&&p.view>=0&&p.view<=3?p.view:0);
+  }
+  buttons.forEach((b,i)=>b.addEventListener("click",()=>{switchTo(i);save()}));
+  range.addEventListener("input",()=>{values[view]=range.valueAsNumber;draw()});
+  range.addEventListener("change",save);
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)restore(g.widgetState)});
+  new ResizeObserver(draw).observe(root);
+})();
+</script>

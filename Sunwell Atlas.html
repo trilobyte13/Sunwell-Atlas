@@ -1,0 +1,2628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Sunwell Atlas · Seasons</title>
+<style>
+:root{--bg:#091119;--panel:#101b25;--raised:#172634;--line:#273642;--ink:#e7edf1;--muted:#99afbe;--brass:#f3c881;--sea:#75d1c1;--cool:#82bdeb;--red:#fa9873;--sans:"Segoe UI",system-ui,sans-serif;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;accent-color:var(--brass);min-width:0}
+button,select,summary,input[type=checkbox],input[type=range]{cursor:pointer}
+button,select,input[type=number],input[type=text]{border:1px solid #334655;border-radius:7px;background:#142330;padding:6px 10px;transition:background .12s,border-color .12s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:500;white-space:nowrap}
+button:hover:not(:disabled),select:hover,input[type=number]:hover,input[type=text]:hover{background:#203442;border-color:#526674}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+button.gold{background:var(--brass);border-color:var(--brass);color:#292111;font-weight:650}
+button.gold:hover:not(:disabled){background:#ffdb9f;border-color:#ffdb9f}
+button.icon{padding:0;width:31px;height:31px;flex-shrink:0}
+button.small{font-size:12px;padding:4px 9px}
+button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+svg{vertical-align:middle;flex-shrink:0}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h2{font-size:15px;font-weight:620}h3{font-size:13px;font-weight:600}
+label{font-size:13px}
+small,.smalltext{font-size:12px;line-height:1.45;color:var(--muted)}
+.mono{font-family:var(--mono)}
+.flex,.between,.inline{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.inline{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.eyebrow{text-transform:uppercase;letter-spacing:1.6px;font:600 10.5px var(--sans);color:var(--muted)}
+.amber{color:var(--brass)}
+.teal{color:var(--sea)}
+header{background:#101c26;display:flex;align-items:center;gap:14px;padding:0 20px;min-height:66px;border-bottom:1px solid var(--line);z-index:2}
+.brand{gap:11px}
+h1{font:normal 25px/1.1 Georgia,serif;color:#f5e6c9;letter-spacing:.2px;white-space:nowrap}
+.phase{border-left:1px solid #374653;padding-left:16px;display:flex;align-items:center;gap:8px;color:#bdcddb;font-size:13px}
+.toptools{gap:9px;display:flex;align-items:center;margin-left:auto}
+.pop{position:relative}
+.menu{position:absolute;z-index:12;top:calc(100% + 7px);right:0;background:var(--panel);padding:6px;border:1px solid #3a4c58;border-radius:9px;box-shadow:0 10px 28px #02070ba8;min-width:196px}
+.menu button{justify-content:start;border:0;background:none;width:100%;font-size:13px;padding:9px}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+main{min-height:0;flex:1;display:grid;grid-template-columns:clamp(254px,20vw,300px) minmax(0,1fr) clamp(252px,19vw,288px)}
+aside{overflow-y:auto;background:var(--panel);scrollbar-width:thin;scrollbar-color:#364953 transparent}
+aside.left{border-right:1px solid var(--line)}
+aside.right{border-left:1px solid var(--line)}
+.block,details{padding:17px 18px;border-bottom:1px solid var(--line)}
+aside>:last-child{border-bottom:0}
+summary{list-style:none;display:flex;align-items:center;gap:9px;color:#dbe4e9;font-size:14px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:6px;height:6px;transform:rotate(45deg);border:solid var(--muted);border-width:0 1.5px 1.5px 0;margin-left:auto;margin-right:3px}
+details[open] summary:after{transform:rotate(225deg)}
+summary svg{color:var(--brass)}
+.control{margin-top:13px}
+.control label,.label{font-size:13px;color:#c7d6e0}
+.control .between{gap:3px}
+select{width:100%;text-overflow:ellipsis;padding:7px 8px;font-size:13px}
+input[type=text]{width:100%;font:14px var(--mono);height:32px}
+input[type=number]{width:70px;text-align:right;padding:4px 5px;font:14px var(--mono);color:#ffdc9e;appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{display:none}
+input[type=range]{width:100%;display:block;margin:1px 0;height:20px;appearance:none;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(to right,#c99f64 var(--pos,0%),#354855 var(--pos,0%))}
+input[type=range]::-webkit-slider-thumb{height:13px;width:13px;border-radius:50%;appearance:none;background:var(--brass);margin-top:-4.5px;box-shadow:0 0 0 2px #101b25}
+input[type=range]::-moz-range-track{height:4px;border-radius:3px;background:#354855}
+input[type=range]::-moz-range-progress{height:4px;background:#c99f64}
+input[type=range]::-moz-range-thumb{height:13px;width:13px;border-radius:50%;background:var(--brass);border:0}
+input[type=checkbox]{width:14px;height:14px;margin:0}
+.values{display:flex;align-items:center;gap:5px;font:12px var(--mono);color:var(--muted)}
+.values input{width:56px}
+.rings{display:flex;gap:4px;margin:9px 0}
+.rings button{font:13px var(--mono);flex:1;padding:5px 2px;color:#becfdb}
+button[aria-pressed=true],.rings button[aria-pressed=true]{background:#393326;border-color:#8c7145;color:#ffda9e}
+.fieldpair{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.fieldpair label{display:block;font-size:12px;color:var(--muted)}
+.fieldpair input[type=number]{width:100%;margin-top:4px;text-align:left;padding:6px 7px}
+.seedrow{margin-top:6px}
+.banner{padding:8px 10px;border-radius:6px;background:#25281f;color:#f3d49c;font-size:12px}
+#sampling{font-size:12px;color:var(--muted);margin-top:8px}
+.swatch{display:inline-block;border-radius:50%;width:9px;height:9px;flex-shrink:0}
+#stage{background:#0a141e;display:flex;min-height:0;min-width:0;flex-direction:column}
+#layers{display:flex;gap:1px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0e1923;padding:0 12px;min-height:52px}
+#layers button{background:none;border:0;color:var(--muted);font-size:13px;font-weight:550;border-radius:0;align-self:stretch;padding:0 7px}
+#layers button:hover{color:var(--ink)}
+#layers button[aria-pressed=true]{box-shadow:inset 0 -2px var(--brass);color:var(--brass)}
+#mapFrame{flex:1;position:relative;isolation:isolate;min-height:160px;overflow:hidden}
+canvas#map{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;touch-action:none}
+#map.dragging{cursor:grabbing}
+.floating{background:#0c1721ee;border:1px solid #334552;border-radius:8px;box-shadow:0 2px 15px #0002}
+#tools{position:absolute;top:16px;right:16px;display:flex;flex-direction:column;padding:3px;gap:2px}
+#tools button{background:none;border:0;color:#cfdee7}
+#tools button:hover,#tools button[aria-pressed=true]{background:#253948;color:#ffda9e}
+.split{height:1px;margin:2px 3px;background:var(--line)}
+#maplabel{position:absolute;top:17px;left:18px;pointer-events:none}
+#maplabel strong{font-family:Georgia,serif;display:block;font-size:21px;font-weight:400;text-shadow:0 1px 4px #000;color:#f1e6d0}
+#maplabel span{font-size:12px;color:#b7cad7;text-shadow:0 1px 4px #000}
+#readout{display:none;position:absolute;pointer-events:none;width:max-content;max-width:205px;padding:10px 12px;z-index:4;font-size:12px;color:#becdd7}
+#readout b{color:#ffdea8;font-size:14px}
+#busy{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);padding:8px 14px;font-size:12px;color:var(--brass);pointer-events:none;white-space:nowrap}
+#mapinfo{position:absolute;left:17px;right:17px;bottom:13px;pointer-events:none;display:flex;justify-content:space-between;align-items:end;gap:7px;font:12px var(--mono);color:#b6c6d1;text-shadow:1px 1px 3px #000}
+#line{border:solid #c1d3df;border-width:0 1px 2px;height:6px;margin-top:4px}
+#legendBox{background:#0e1a25;border-top:1px solid var(--line);padding:13px 20px 12px}
+#legend{font-size:12px;color:#c1d1db}
+#legend .inline{justify-content:center;gap:5px 15px}
+.lkey{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.lkey i{width:11px;height:11px;border-radius:3px}
+#wellkey{font-size:12px;color:var(--muted);justify-content:center;gap:6px 17px;margin-top:10px;line-height:1.1}
+#wellkey svg{overflow:visible}
+#legendBox .ramp{border-radius:4px;height:10px;margin:3px 0 6px}
+#legendBox .ticks{display:flex;justify-content:space-between;font-size:11px}
+#hint{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+#selectedTitle{font:normal 22px Georgia,serif;color:#f6e7c9}
+#coords{font:12px var(--mono);color:var(--muted);margin-top:3px}
+#selection{border-bottom:1px solid var(--line)}
+#selection .heading{margin-bottom:10px}
+#selection .state{font-size:12px;line-height:1.6;margin:9px 0 3px;color:var(--muted)}
+#centerValue{margin:10px 0;padding:8px 10px;border-radius:6px;background:#0b161f;line-height:1.55;font-size:12px;color:var(--muted)}
+#centerValue strong{display:block;font-size:15px;font-weight:500;color:#dfebf2}
+#release{width:100%;margin-top:6px}
+#livecount{font:12px var(--mono);display:flex;color:var(--brass);align-items:center;gap:5px}
+#livecount:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brass)}
+.keyresult{display:flex;align-items:baseline;gap:7px;margin:14px 0 2px}
+#mainValue{font:32px Georgia,serif;color:var(--sea)}
+#mainArea{font:13px var(--mono);color:#c8dadf}
+#strip{height:8px;display:flex;overflow:hidden;border-radius:5px;margin:11px 0 12px}
+#strip span{display:block;height:100%}
+.metrics{display:grid;gap:8px;margin-top:8px;color:#bbcdd7;font-size:12.5px}
+.metrics div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.metrics b{font-family:var(--mono);color:#edf4f6;font-weight:400;text-align:right}
+#rightNote{margin-top:11px}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#263c49;border:1px solid #547080;border-radius:8px;box-shadow:0 8px 24px #0004;padding:10px 15px;z-index:8;max-width:95vw}
+dl,dd{margin:0}
+dialog{padding:0;background:#111f2a;border:1px solid #455968;border-radius:12px;color:var(--ink);width:min(615px,94vw);max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#03080dc9}
+.guideTop{position:sticky;top:0;background:#111f2af8;padding:16px 20px;border-bottom:1px solid var(--line)}
+.guideTop h2{font:22px Georgia,serif;color:#ffe2ac}
+.guide{padding:0 20px 20px;line-height:1.57;color:#c0d0da}
+.guide h3{color:var(--brass);font-size:15px;margin:16px 0 4px}
+.guide p{margin-bottom:8px}
+#biomeKey{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;font-size:12px}
+#biomeKey .between{padding:4px 0;border-bottom:1px solid var(--line)}
+@media(min-width:981px) and (max-width:1240px){
+ main{grid-template-columns:234px minmax(0,1fr) 232px}
+ .block,details{padding:13px}
+ #layers{padding:0 5px;min-height:47px}#layers button{font-size:12px;padding:0 4px}
+ #legendBox{padding:10px}
+ #maplabel strong{font-size:18px}
+ header{gap:10px}
+}
+@media(min-width:981px) and (max-width:1070px){
+ #layers{flex-wrap:wrap;justify-content:center;gap:0 6px}
+ #layers button{min-height:32px}
+ .phase{display:none}
+}
+@media(max-width:980px){
+ #app{height:auto;min-height:100dvh}
+ main{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}
+ #stage{grid-column:1/-1;grid-row:1;min-height:570px;height:72dvh;border-bottom:1px solid var(--line)}
+ .left,.right{grid-row:2;overflow:visible}
+ .phase{display:none}
+ header{padding:8px 13px;gap:7px}
+ #layers{justify-content:space-evenly;min-height:45px}
+ .toptools{gap:5px}
+ button.icon{width:34px;height:34px}
+}
+@media(max-width:700px){
+ header{min-height:56px;flex-wrap:wrap}h1{font-size:21px}.toptools{gap:4px}
+ .toptools button span.hideNarrow,.hideNarrow{display:none}
+ .toptools>button{padding:7px}.toptools .gold{padding:7px 9px}
+ .brand{gap:6px}.brand svg{width:30px}
+ #layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 5px;gap:0}
+ #layers button{min-height:33px;font-size:12px;padding:0 3px}
+ #layers button:first-child{grid-column:span 2}
+ #maplabel{top:9px;left:10px}#maplabel strong{font-size:17px}#maplabel span{font-size:11px}
+ #tools{right:7px;top:8px}
+ #tools button{width:28px;height:29px}
+ #mapinfo{left:10px;right:10px;bottom:10px;font-size:11px}
+ #legendBox{padding:10px}#legend .inline,#wellkey{gap:5px 9px;font-size:11px}
+ #hint{font-size:11px}
+ #stage{height:73dvh;min-height:525px}
+ #biomeKey{grid-template-columns:1fr}
+}
+@media(max-width:570px){
+ main{display:flex;flex-direction:column}#stage{order:-1}
+ aside.right{order:0;border:0;display:flex;flex-direction:column}
+ aside.left{order:1;border:0}
+ #selection{order:-1}#app{min-height:100vh}
+ .block,details{padding:15px 17px;border-top:1px solid var(--line);border-bottom:0}
+ input[type=number],input[type=text],select{font-size:16px}
+ .control{margin-top:12px}
+}
+/* Timeline and the selected well's history */
+#timeline{padding:11px 16px 10px;background:#122330;border-top:1px solid #34495a}
+#timeline .flex{gap:6px}
+#timeline input[type=number]{width:99px}
+#timeline select{width:auto;padding:4px 6px;font-size:12px}
+#timeline .rangeLine{margin-top:6px;color:var(--muted);font:11px var(--mono)}
+#timeline label{font-size:12px}
+#timeline button{padding:4px 7px}
+#timeline .dateLine{flex-wrap:wrap}
+#timeline #scrub{min-width:65px;flex:1}
+#timeline.off .dateLine> :not(.evolution){display:none}
+#timeline.off .dateLine:after{content:'Fixed stars at template brightness';color:var(--muted);font-size:12px}
+#timeline.off .rangeLine{display:none}
+#historyBar{padding:8px 12px;background:#142736;gap:7px;display:flex;align-items:center}
+#historyBar select{padding:5px;font-size:12px;flex:1}
+#historyBar .label{font-size:12px}
+#historyBar #metric{flex:1.15}
+#populationMix{display:flex;justify-content:space-between;gap:3px;margin:10px 0}
+#populationMix div{background:#0c161f;flex:1;border-radius:5px;font:12px var(--mono);padding:5px 0;text-align:center}
+#populationMix b{display:block;margin-bottom:2px}
+#mixture select{margin-top:5px}
+#timeCard{padding:9px 0 7px;font-size:12px;color:#bacbd8}
+#timeCard strong{font-size:13px;font-weight:600}
+#timeCard button{padding:4px 6px}
+#lifeTrack{height:7px;position:relative;border-radius:3px;margin:9px 0 8px}
+#lifeTrack i{display:block;position:absolute;width:2px;top:-3px;height:13px;background:#fff;box-shadow:0 0 4px #000}
+#when{margin:7px 0 4px;color:var(--muted);font-size:11.5px}
+#when .flex{gap:2px}
+#historyInfo{margin-top:10px;background:#0a1824;padding:9px;border-radius:6px;color:#bbd0de;font-size:12px}
+#historyInfo b{font-size:14px;color:var(--brass)}
+#pastProbe{margin:8px 0;color:var(--brass);font-size:12px}
+#pastProbe:empty{display:none}
+#lives .between{margin-top:9px}
+#lives input[type=number],#ageEdit input[type=number]{width:92px}
+.guide a{color:var(--cool)}
+#layers{flex-wrap:wrap}
+#layers button{min-height:32px}
+@media(min-width:981px) and (max-width:1160px){
+ #layers{justify-content:center;gap:0 5px}#layers button{padding:0 4px}
+ #timeline{padding:8px}#timeline .flex{gap:4px}
+}
+@media(max-width:980px){
+ #stage{min-height:665px}
+}
+@media(max-width:700px){
+ #layers button:first-child{grid-column:auto}#layers button{font-size:11px}
+ #timeline{padding:8px 10px}#timeline .dateLine{justify-content:center;gap:5px}
+ #timeline .dateLine .grow,#timeline .evolution svg,#historyBar .label{display:none}
+ #historyBar{flex-wrap:wrap;padding:5px}
+ #historyBar select{font-size:11px;padding:5px 1px}
+ #historyBar #lookback{flex:.78}
+ #stage{min-height:655px}
+}
+@media(max-width:400px){
+ #layers button{font-size:10px}#timeline .dateLine{gap:4px}
+ #timeline .dateLine label{font-size:11px}#timeline .rangeLine{font-size:10px}
+ #timeline .dateLine .yearLabel{display:none}
+}
+#terrainBar{padding:8px 14px;background:#122330;border-bottom:1px solid var(--line);display:flex;gap:7px;align-items:center}
+#terrainBar select{max-width:170px}
+#terrainBar label{white-space:nowrap;font-size:12px}
+#terrainBar #oceanRange{flex:1}
+#coastStats{margin-top:10px}
+#ground .values input{width:62px}
+#mapSample{margin:9px 0;padding:9px 10px;border-radius:6px;background:#112636;font-size:12px;color:#bfced8}
+#mapSample b{color:#f9da9c;font-weight:550;font-size:13px}
+#mapSample .teal{display:block;margin-top:4px}
+#deposits{margin-top:10px}
+#deposits .event{display:grid;grid-template-columns:16px 1fr 1fr;gap:3px;margin-top:4px;align-items:center}
+#deposits .event button{font:12px var(--mono);padding:5px 3px}
+#deposits .event span{font:12px var(--mono);text-align:center}
+#layers button{padding:0 5px}
+@media(min-width:981px) and (max-width:1240px){
+ #layers{justify-content:center;gap:0 4px}#layers button{font-size:11.5px;padding:0 3px}
+}
+@media(max-width:780px){
+ #layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 5px;gap:0}
+ #layers button{font-size:12px;min-height:29px;padding:0}
+ #terrainBar{padding:7px;gap:5px}
+ #terrainBar select{width:31%;padding:6px 3px;font-size:12px}
+ #terrainBar #oceanLevel{width:56px;font-size:13px}
+ #stage{min-height:695px}
+}
+#dateBar{padding:8px 16px;background:#122330;border-bottom:1px solid var(--line)}
+#dateBar .dateTop{justify-content:space-between;gap:6px}
+#dateBar #quarters{gap:4px}
+#dateBar button{padding:4px 9px;font-size:12px}
+#dateBar select{width:clamp(140px,37%,218px);padding:5px}
+#dateBar .dateBottom{gap:8px;margin-top:6px}
+#dateBar #dateDay{min-width:67px;color:var(--brass);font:14px var(--mono)}
+#dateBar #date{flex:1}
+#dateBar .dateBottom button{padding:2px 8px}
+#dateBar .dateTop:has(select[hidden]){justify-content:center}
+#annualInputs select{margin-top:4px}
+#annualInputs #mixed{margin-bottom:2px}
+#yearPlot{background:#0a1722;border:1px solid #293d4a;padding:10px;border-radius:8px;font-size:12px;color:#bbcfdb;margin-top:12px}
+#yearPlot b{font-size:14px;color:#ffd790;font-weight:500}
+#yearPlot svg{display:block;width:100%;height:auto;margin:6px 0 2px;cursor:crosshair}
+#yearPlot .between{gap:2px}
+#yearPlot .plotCaption{font-size:11px;color:var(--muted)}
+#yearStats{color:#a6cbd5}
+#yearStats b{color:#92dbcb}
+#stage.inYear #legendBox{padding-top:9px;padding-bottom:9px}
+#stage.inYear #timeline{padding-top:8px;padding-bottom:8px}
+#stage.inYear #layers{min-height:42px}
+#layers button{font-size:12px;padding:0 4px}
+#layers{gap:0}
+@media(min-width:981px) and (max-width:1210px),(min-width:781px) and (max-width:815px){
+ #layers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+ #layers button{font-size:11.5px}
+ #dateBar{padding:6px 9px}#dateBar button{padding:4px 6px}
+}
+@media(max-width:980px){
+ #stage.inYear{min-height:760px}
+}
+@media(max-width:780px){
+ #layers{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+ #layers button{font-size:11px;padding:0}
+ #dateBar{padding:7px 9px}
+ #dateBar .dateTop{flex-wrap:wrap;justify-content:center}
+ #dateBar button{padding:5px 7px}
+ #dateBar select{width:auto}
+ #dateBar .dateBottom small{display:none}
+ #dateBar #quarters{gap:3px}
+}
+@media(max-width:490px){
+ #layers{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #layers button:nth-child(3),#layers button:nth-child(8){grid-column:span 2}
+ #dateBar select{width:100%;padding:4px}
+ #quarters{width:100%}#quarters button{flex:1}
+ #stage.inYear{min-height:785px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="flex brand">
+  <svg viewBox="0 0 42 44" width="38" height="40" fill="none" stroke="#f3c881" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+   <path d="M21 2 38.4 12v20L21 42 3.6 32V12Z"/><circle cx="21" cy="19" r="6" fill="#f3c881"/>
+   <path d="M21 7v3m0 18v2M9 19h3m18 0h3M12 10l2.5 2.5m13 0L30 10M8 27l13 7 13-7M13 26l8 4 8-4" stroke-linecap="round"/>
+  </svg>
+  <h1>Sunwell Atlas</h1>
+ </div>
+ <div class="phase"><i data-icon="time"></i> <span id="dateLabel">Seasonal climate</span></div>
+ <div class="toptools">
+  <button id="undo" class="ghost" title="Undo last change" aria-label="Undo last change" disabled><i data-icon="undo"></i><span class="hideNarrow">Undo</span></button>
+  <button id="help" title="Field guide" aria-label="Field guide"><i data-icon="book"></i><span class="hideNarrow">Field guide</span></button>
+  <button id="load" title="Open saved world" aria-label="Open saved world"><i data-icon="open"></i><span class="hideNarrow">Open</span></button>
+  <input type="file" id="upload" accept=".json,application/json" hidden>
+  <div class="pop">
+   <button id="export" class="gold" aria-controls="menu" aria-expanded="false" aria-label="Save or export"><i data-icon="save"></i><span class="hideNarrow">Save / export</span><i data-icon="down"></i></button>
+   <div id="menu" class="menu" hidden>
+    <button id="json">Save world (.json)</button>
+    <button id="png">Export map (.png)</button>
+    <button id="cycleCSV" hidden>Export selected climate (.csv)</button>
+    <button id="csv">Export hex data (.csv)</button>
+   </div>
+  </div>
+ </div>
+</header>
+<main>
+ <aside class="left" aria-label="World controls">
+  <div class="block">
+   <div class="between"><h2>World</h2><button id="defaults" class="small ghost">Reset</button></div>
+   <label class="smalltext" for="sample">Starting scenario</label>
+   <select id="sample">
+    <option value="solstice">The Long Thaw</option><option value="midnight">Two summers</option>
+    <option value="shore">The Drowned Crown</option><option value="icefield">The buried seas</option>
+    <option value="fading">A fading K star</option><option value="four">Four stellar classes</option>
+    <option value="cluster">Red dwarf frontier</option><option value="six">Six around a dark well</option>
+    <option value="mixed">Mixed stellar frontier</option><option value="one">Isolated red dwarf</option>
+    <option value="large">Isolated Sunlike star</option><option value="custom" disabled>Custom world</option>
+   </select>
+   <div class="control between"><label for="count">Number of hexes</label><input type="number" id="count" min="1" max="4096" step="1" data-setting></div>
+   <div class="rings" aria-label="Complete hexagonal rings">
+    <button data-count="7">7</button><button data-count="19">19</button><button data-count="37">37</button><button data-count="61">61</button><button data-count="127">127</button>
+   </div>
+   <small>1–4,096 hexes · any whole number</small>
+   <div id="pitch"></div>
+   <div class="control"><label for="seed">World seed</label>
+    <div class="flex seedrow">
+      <input type="text" id="seed" maxlength="72" data-setting spellcheck="false">
+      <button id="roll" class="icon" title="Generate a new seed" aria-label="Generate a new seed"><i data-icon="dice"></i></button>
+    </div>
+   </div>
+   <small id="pinned" hidden></small>
+  </div>
+  <details id="weather" open><summary><i data-icon="time"></i>Seasonal climate</summary>
+    <label class="flex control"><input type="checkbox" id="seasons" data-setting> Simulate a 360-day year</label>
+    <div id="annualInputs">
+     <div id="orbitFields"></div>
+     <small>At 100% the longest day lasts 24 hours. Higher values extend the polar season.</small>
+     <div id="phaseFields"></div>
+     <small>Two groups of wells peak this many days apart.</small>
+     <div id="thermalFields"></div>
+     <label for="mixed" class="smalltext">Ocean mixing depth</label>
+     <select id="mixed" data-setting>
+      <option value="1">1 m</option><option value="5">5 m</option><option value="10">10 m</option><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option>
+     </select>
+     <label class="flex control"><input type="checkbox" id="iceRoad" data-setting> Allow ice routes</label>
+     <small id="iceNote">A campaign travel rule for sustained freezes. Routes update with the chosen day.</small>
+     <div id="hazeFields"></div>
+     <small>Local daylight counts suns above this reference flux. Set 0 to count every risen sun.</small>
+    </div>
+  </details>
+  <details id="ground"><summary><i data-icon="land"></i>Oceans &amp; geology</summary>
+    <label class="flex control"><input type="checkbox" id="terrain" data-setting> Model terrain and water</label>
+    <div id="geoControls"></div>
+    <small id="geoExplain">Sea level follows the outer boundary. Lakes fill a fraction of the height to their outlet.</small>
+  </details>
+  <details><summary><i data-icon="sun"></i>Stellar population</summary>
+    <div id="population"></div>
+    <div class="between"><small id="dormant"></small><small>Seeded odds</small></div>
+    <div id="mixture" class="control">
+     <label for="mix">Birth distribution</label>
+     <select id="mix" data-setting>
+      <option value="0">Typical births · M K G F</option><option value="1">Custom M / G mix</option>
+      <option value="2">M only</option><option value="3">K only</option>
+      <option value="4">G only</option><option value="5">F only</option>
+     </select>
+     <div id="customMix"></div><div id="populationMix"></div>
+     <small id="mixNote"></small>
+    </div>
+  </details>
+  <details id="lives"><summary><i data-icon="time"></i>Stellar lifetimes</summary>
+    <small>Campaign years per generation</small>
+    <div id="lifeInputs"></div>
+    <div class="between"><label for="rest">Mean dormancy</label><input type="number" id="rest" min="10000" max="10000000" step="1" data-setting></div>
+    <small>Each gap varies by up to 40% around the mean. Changing a duration rebuilds the timeline.</small>
+  </details>
+  <details id="stars"><summary><i data-icon="tune"></i>Sun types &amp; height</summary>
+   <div class="control"><h3 class="flex"><i class="swatch" style="background:var(--red)"></i>M · Red dwarf</h3><div id="redFields"></div></div>
+   <div class="control"><h3 class="flex"><i class="swatch" style="background:#ffb745"></i>K · Orange dwarf</h3><div id="orangeFields"></div></div>
+   <div class="control"><h3 class="flex"><i class="swatch" style="background:#fff2b7"></i>G · Sunlike star</h3><div id="sunFields"></div></div>
+   <div class="control"><h3 class="flex"><i class="swatch" style="background:#bae2ff"></i>F · Yellow-white star</h3><div id="whiteFields"></div></div>
+   <div id="height"></div><small>Peak height in caldera radii for all classes.</small>
+  </details>
+  <details><summary><i data-icon="wind"></i>Atmosphere &amp; heat</summary>
+   <div id="heat"></div>
+   <label class="flex control"><input type="checkbox" id="linked" data-setting>Transport distance = peak height</label>
+   <div id="fixed"></div><small>Greenhouse strength is relative to an Earthlike reference.</small>
+  </details>
+  <div class="block">
+   <label for="res">Sampling resolution</label>
+   <select id="res" data-setting style="margin-top:6px"><option value="128">128 × 128 · Draft</option><option value="256">256 × 256 · Standard</option><option value="384">384 × 384 · Fine</option><option value="512">512 × 512 · Detailed</option></select>
+   <div id="sampling"></div>
+  </div>
+ </aside>
+ <section id="stage" aria-label="Atlas">
+  <nav id="layers" aria-label="Map layers"></nav>
+  <div id="dateBar" hidden>
+   <div class="dateTop flex">
+    <select id="seasonView" data-setting aria-label="Seasons map">
+     <option value="0">Temperature today</option><option value="1">Daylight today</option>
+     <option value="2">Warmest period</option><option value="3">Coldest period</option>
+     <option value="4">Annual swing</option><option value="5">Growing season</option>
+     <option value="6">Land travel</option><option value="7">Open water</option><option value="8">Ice crossings</option>
+    </select>
+    <div id="quarters" class="flex">
+     <button data-quarter="0">Spring</button><button data-quarter="6">Summer</button><button data-quarter="12">Autumn</button><button data-quarter="18">Winter</button>
+    </div>
+   </div>
+   <div class="dateBottom flex">
+    <label for="date" id="dateDay">Day 91</label>
+    <button id="backDay" aria-label="15 days earlier">−</button>
+    <input type="range" id="date" min="0" max="23" step="1" data-setting aria-label="Seasonal date">
+    <button id="aheadDay" aria-label="15 days later">+</button>
+    <small>15-day steps</small>
+   </div>
+  </div>
+  <div id="terrainBar">
+   <select id="atlas" data-setting aria-label="Terrain view"><option value="0">Shaded relief</option><option value="1">Water &amp; ice</option><option value="2">Geology</option></select>
+   <label for="oceanLevel">Sea level</label>
+   <input type="range" id="oceanRange" min="-6000" max="6000" step="25" aria-label="Adjust sea level">
+   <input id="oceanLevel" type="number" min="-6000" max="6000" step="1" aria-label="Sea level in meters"><small>m</small>
+  </div>
+  <div id="historyBar" hidden>
+   <span class="label">History</span>
+   <select id="metric" data-setting aria-label="History map measure"><option value="0">Last in range</option><option value="1">Time in range</option><option value="2">Drowned sites</option></select>
+   <select id="range" data-setting aria-label="Historical temperature range"><option value="0">Mild · 0 to 30°C</option><option value="1">−100 to 60°C</option></select>
+   <select id="lookback" data-setting aria-label="History window in years"><option value="1000">1,000 yr</option><option value="10000">10,000 yr</option><option value="50000">50,000 yr</option><option value="250000">250,000 yr</option><option value="1000000">1M yr</option><option value="5000000">5M yr</option></select>
+  </div>
+  <div id="mapFrame">
+   <canvas id="map" tabindex="0" aria-label="Map of sunwells. Click to select a hex or use the inspector arrows. Drag to pan, scroll to zoom."></canvas>
+   <div id="maplabel"><strong id="layerTitle"></strong><span id="mapSub"></span></div>
+   <div id="tools" class="floating">
+    <button class="icon" id="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+    <button class="icon" id="minus" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+    <button class="icon" id="home" title="Fit world" aria-label="Fit world"><i data-icon="fit"></i></button>
+    <div class="split"></div>
+    <button class="icon" id="grid" aria-pressed="true" title="Toggle hex grid" aria-label="Toggle hex grid"><i data-icon="hex"></i></button>
+    <button class="icon" id="marks" aria-pressed="true" title="Toggle well symbols" aria-label="Toggle well symbols"><i data-icon="sun"></i></button>
+   </div>
+   <div id="mapinfo"><div><div id="scale"></div><div id="line"></div></div><span id="zoom"></span></div>
+   <div id="readout" class="floating"></div>
+   <div id="busy" class="floating" role="status">Calculating…</div>
+  </div>
+  <div id="timeline">
+    <div class="dateLine flex">
+      <label class="flex evolution"><input type="checkbox" id="evolve" data-setting><i data-icon="time"></i> Evolve</label>
+      <div class="grow"></div>
+      <label class="yearLabel" for="year">Year</label>
+      <input type="number" id="year" min="-10000000" max="10000000" step="1" data-setting aria-label="Campaign year">
+      <button id="zero" class="small" title="Return to year zero">Year 0</button>
+      <div class="grow"></div>
+      <select id="span" data-setting aria-label="Timeline zoom">
+        <option value="1000">±1,000 yr</option><option value="10000">±10,000 yr</option>
+        <option value="100000">±100,000 yr</option><option value="1000000">±1M yr</option>
+        <option value="10000000">±10M yr</option>
+      </select>
+    </div>
+    <div class="rangeLine flex">
+     <span id="firstYear"></span>
+     <button id="earlier" class="small" aria-label="Step back">−</button>
+     <input type="range" id="scrub" aria-label="Survey the years" step="1">
+     <button id="later" class="small" aria-label="Step forward">+</button>
+     <span id="lastYear"></span>
+    </div>
+  </div>
+  <div id="legendBox">
+   <div id="legend"></div>
+   <div id="wellkey" class="inline"></div>
+   <div id="hint"></div>
+  </div>
+ </section>
+ <aside class="right" aria-label="Results and well inspector">
+  <div class="block">
+   <div class="between"><h2>World overview</h2><span id="livecount"></span></div>
+   <div class="keyresult"><span id="mainValue"></span><span id="mainArea"></span></div>
+   <span class="smalltext" id="rangeTitle">Habitable range · −100 to 60°C</span>
+   <div id="strip"></div>
+   <div id="yearPlot" hidden></div>
+   <div class="metrics" id="counts"></div>
+   <div id="yearStats" class="metrics" hidden></div>
+   <div id="coastStats" class="metrics" hidden></div>
+   <div id="historyInfo" hidden></div>
+   <div id="rightNote" class="banner" hidden></div>
+  </div>
+  <div id="selection" class="block">
+   <div class="between heading">
+    <span class="eyebrow">Selected hex</span>
+    <div class="flex">
+     <button class="icon ghost" id="prev" title="Previous hex" aria-label="Previous hex"><i data-icon="left"></i></button>
+     <button class="icon ghost" id="next" title="Next hex" aria-label="Next hex"><i data-icon="right"></i></button>
+    </div>
+   </div>
+   <div class="between"><h2 id="selectedTitle"></h2><button class="small" id="locate" title="Zoom to this hex">Locate</button></div>
+   <div id="coords"></div>
+   <div id="mapSample" hidden></div>
+   <div id="timeCard" hidden>
+    <div id="lifeHead" class="between"></div>
+    <div id="lifeTrack"><i></i></div>
+    <div id="lifeText"></div>
+    <div id="when" class="between">
+      <button class="small" id="prior" title="Jump to the previous stage">‹ Previous</button>
+      <button class="small" id="after" title="Jump to the next stage">Next stage ›</button>
+    </div>
+   </div>
+   <div id="pastProbe"></div>
+   <div id="rocks" hidden><div class="between"><h3>Well history</h3><small>Jump to year</small></div><div id="deposits"></div></div>
+   <div id="centerValue"></div>
+   <label for="kind">Well state</label>
+   <select id="kind" style="margin-top:5px">
+    <option value="red">M · Red dwarf</option><option value="orange">K · Orange dwarf</option>
+    <option value="sun">G · Sunlike star</option><option value="white">F · Yellow-white star</option>
+    <option value="dormant">Dormant well</option><option value="absent">No well</option>
+   </select>
+   <div id="siteFields" class="fieldpair">
+    <label>Diameter (mi)<input id="siteD" type="number" min="0.1" max="100" step="any"></label>
+    <label>Surface (K)<input id="siteT" type="number" min="1500" max="10000" step="any"></label>
+   </div>
+   <div class="between control" id="ageEdit"><label for="siteAge">Age in cycle (%)</label><input id="siteAge" type="number" min="0" max="99.99999" step="any"></div>
+   <div class="state" id="detail"></div>
+   <button class="small" id="release" hidden>Restore seeded hex</button>
+  </div>
+  <div class="block">
+   <h2>Connectivity</h2>
+   <div id="links" class="metrics"></div>
+   <button id="showPaths" class="small" style="margin-top:12px">Show routes <i data-icon="right"></i></button>
+  </div>
+ </aside>
+</main>
+</div>
+<div id="notice" role="status" hidden></div>
+<dialog id="guide">
+ <div class="guideTop between"><h2>Field guide</h2><button class="icon" aria-label="Close field guide" id="closeHelp"><i data-icon="close"></i></button></div>
+ <div class="guide">
+  <h3>Follow a year in the Long Thaw</h3>
+  <p>Start with Seasons. The ring in hex #05 marks a sample of dry land. Click any point to plot its climate. The teal line tracks temperature, gold bars show local daylight and a dashed line marks freezing when the annual cycle crosses it. Click the plot to visit that date. Save / export includes the selected sample’s 24 observations.</p>
+  <p>The top slider changes the day of a 360-day year in 15-day steps. The four shortcuts jump to days 1, 91, 181 and 271 of the reference calendar. The bottom timeline changes which generation of stars is shining. Each annual calculation holds that generation and terrain fixed. Older saved worlds keep their previous equilibrium climate until you enable Seasons.</p>
+  <p>Try Two summers for regions in opposite seasons. Temperature, Biomes, Habitat, Cold traps, Water &amp; ice and Routes follow the chosen day. Annual highs and lows can occur on different dates across the map. Influence compares mean stellar heating over the year. History uses equilibrium at annual mean heating to keep long surveys lightweight. The overview always reports the selected date.</p>
+  <h3>What makes a polar night?</h3>
+  <p>The vertical motion of the suns follows two regional cycles, A and B. The seed assigns a cycle to each well. The offset separates their summer peaks symmetrically around day 91. All suns share local noon. The number of hours a sun spends above the rim follows a sine wave centered on 12 hours, limited to 0–24 hours. A 100% variation reaches those limits at the peak. Larger values sustain them for weeks.</p>
+  <p>Each sun radiates isotropically at the same intrinsic power throughout a day. It traverses the daytime arc over the available daylight interval. Above-ground heating scales with daylight, while power carried out of the well at night scales with the remaining hours. Nearby wells can therefore warm a dark area. Average power over a year is preserved.</p>
+  <p>The local daylight map counts the longest overlapping day among suns meeting the reference threshold. This is a campaign proxy for useful daylight. The threshold uses direct absorbed flux in W/m² at the sample under a 12-hour day, before redistribution. It changes growing conditions and the daylight map only. Set it to zero to count every risen sun in the sample, even a very distant one. A local night can still have faint light from other wells.</p>
+  <h3>Heat storage, thaw and travel</h3>
+  <p>The model balances incoming heat against outgoing radiation in 15-day steps and repeats the year to reduce dependence on the initial temperature. Its <a target="_blank" rel="noopener" href="https://doi.org/10.1029/2019JE006222">energy-balance reference</a> gives effective capacities of 5.25 MJ/m²/K over land and 10.5 over ice. Liquid water adds 4.2 per meter to the land value. Mixing depth is limited by the basin depth and rounded down to a modeled layer of 1, 5, 10, 25, 50 or 100 m. Very shallow water uses the land capacity.</p>
+  <p>A surface layer up to half a meter thick absorbs or releases latent heat at freezing. Slush marks this transition. The Heat storage slider scales capacity and latent heat together. Setting it to zero gives instant equilibrium. With terrain enabled, the lapse correction shifts the freezing threshold. The ice model approximates a surface layer and does not resolve ice dynamics or currents.</p>
+  <p>Growing days count dry-land intervals with 5–35°C and at least 8 hours of local daylight. Land travel uses −100 to 60°C. Open water counts liquid intervals above 0°C and below 100°C. These totals may include separated windows. A 60°C swing is a campaign marker for a severe annual contrast.</p>
+  <p>Allow ice routes adds a campaign travel rule. Water must be below −5°C on two successive samples including today and at least −100°C today. The check wraps across the end of the year. Blue terrain in Routes shows eligible ice. The rule makes no prediction of load-bearing strength. Land area and land connectivity metrics continue to exclude water. Route counts change as mild regions appear or vanish.</p>
+  <h3>Explore the Drowned Crown</h3>
+  <p>Select Terrain and switch between Shaded relief, Water &amp; ice and Geology. Drag Sea level to redraw the shores. Selecting a point shows its sampled ground elevation, water depth, ice and the well responsible for its strongest volcanic feature. The shaded relief uses an imaginary light for legibility. All suns still radiate equally in every direction.</p>
+  <p>Open History and choose Drowned sites. Cyan marks terrain that was once dry and within your chosen temperature band and is now submerged. Historical sea level stays at the selected setting. The ground itself rises, sinks and erodes. The survey suggests where to search for ruins without assuming people lived there.</p>
+  <p>For a closer look, select a well on Terrain. Scroll down in Selected hex to its Well history. Click a birth or extinction date to jump there. Dates outside the timeline are dimmed. The buried seas scenario visits the same region long after the central star has gone dark.</p>
+  <h3>How landforms survive a sun</h3>
+  <p>The seed fixes an underlying pattern of uplands, folds and basins. Crust scale sets the characteristic size in hex spacings. Each birth adds a dome, a rugged ring, an inner depression and a subsiding outer belt. The size depends on the well’s reference radius. The footprint grows in relief during formation whether the site is wet or dry.</p>
+  <p>After extinction the floor gradually sinks and residual heat declines. Erosion time is the interval in thousands of years for a solitary old edifice to retain roughly 37% of its relief. Younger eruptions bury older features. The simulation retains up to six generations at each site. Geology shows the strongest surviving contribution above 45 m, colored by years since extinction. Purple shows net subsidence.</p>
+  <p>These are approximate landforms. There is no plate-motion solver, sediment budget or river erosion simulation. Fixed-star mode uses just the present generation. Turn off Model terrain and water to compare the earlier flat climate. Opening Terrain enables the terrain calculation.</p>
+  <h3>Ocean, lake or ice?</h3>
+  <p>The sea can enter from any low edge of the sampled region. An inland basin drains across its lowest spill point. Lake fill sets how far the water rises from the deepest point toward that outlet. A lake can be above sea level. Changing the map size or resolution may open new connections. The outside ocean is treated as a reservoir with a specified level. This model does not track a fixed water inventory, rainfall, evaporation or flow down sunwells.</p>
+  <p>Basal heat is in milliwatts per square meter. Each generation also leaves local heat that decays after extinction. We add ground heat to stellar heating and use an approximate <a target="_blank" rel="noopener" href="https://ntrs.nasa.gov/api/citations/19930083952/downloads/19930083952.pdf#page=13">6.5°C per km cooling rate</a> up to 9 km above sea level, tapering the correction between 200 and 140 K. Sunlight uses flat geometry, so slopes and mountain shadows do not redirect it.</p>
+  <p>Below freezing, <a target="_blank" rel="noopener" href="https://doi.org/10.1088/0004-637X/774/1/51">conductive ice thickness</a> is estimated in meters as 651 × ln(273.15 / T) / q, where T is surface temperature in kelvins and q is local heat in W/m². Where the bed is deeper, liquid can survive beneath ice. Water uses fresh-water thresholds at a reference pressure. Flooded sites at or above 100°C are flagged as steam hazards. High, cold ground indicates glacier potential only. Actual ice formation, flow and melting take time.</p>
+  <p>Ocean and lake percentages include ice. Steam hazards are counted separately. Habitat always uses dry land. Routes can cross frozen water if the seasonal ice option is enabled. The historical survey recomputes terrain and water for each date on a coarser grid. Use a shorter survey for short-lived events and a smaller sample for local geography.</p>
+  <h3>Follow a dying sun</h3>
+  <p>Open “A fading K star”. Select the central well and step to the next stage, year +2,819. Compare Habitat and History. In History, choose a point in a gold band to find out how recently its climate was mild. These are possible sites for ruins. Settlement itself is left to the campaign.</p>
+  <p>Use the slider for nearby years, enter a year directly or change the scale to recenter on the current date. The − and + buttons move 1% of the selected half-span. Year 0 restores the reference date. Previous and Next stage move across the selected well’s phase boundaries. The world can be explored 10 million years either way.</p>
+  <h3>How the suns age</h3>
+  <p>Active and absent odds describe year zero. Empty sites stay empty. Each other site gets an independent schedule with a seeded starting age. Birth types and dormant intervals are drawn again for every generation. Each gap lasts 60–140% of the mean. A snapshot need not match the birth mix, particularly after short-lived stars die.</p>
+  <p>In campaign years, M lives 1,000,000, K lives 300,000, G lives 100,000 and F lives 45,000 by default. These adjustable durations and power curves are fictional. All four follow the same five stages. The colored strip tracks the age of one star or dormant interval.</p>
+  <p>During formation (first 1%) output rises from zero to 1.6 times the reference power. The rim rises gradually. Its gas release rate follows the uplift rate and peaks halfway through formation. Youth (1–6%) flickers and settles to 0.9. Maturity (6–90%) increases slowly to 1.1. Senescence (90–97%) peaks at 2.4, 3.5, 5 or 6 for M, K, G or F. The final 3% fades to zero. A dormant well emits no starlight. Its ground can remain warm. Uplift is the fraction of the new rim built. Gas release is relative to that event’s peak. Uplift affects terrain when enabled. Outgassing is an indicator only and does not change atmospheric chemistry.</p>
+  <p>Diameter and temperature define reference power πD²σT⁴ and the engineered well geometry. The age factor scales light and carried heat together. The caldera footprint and daily rise height stay fixed during a life. The basin mask is excluded from habitat. The daily cycle never changes intrinsic brightness. With seasonal climate disabled, each date uses an equinox equilibrium without thermal lag.</p>
+  <h3>Formation odds</h3>
+  <p>Typical births use the <a target="_blank" rel="noopener" href="https://academic.oup.com/mnras/article/429/2/1725/1048250">Kroupa mass distribution</a> integrated by number with slopes −1.3 below 0.5 solar masses and −2.3 above. I used approximate boundaries of 0.08, 0.58, 0.89, 1.10 and 1.68 solar masses from the <a target="_blank" rel="noopener" href="https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt">Mamajek dwarf sequence</a>. The four classes share 100% of births. These estimates exclude other stellar types.</p>
+  <h3>Reading the historical survey</h3>
+  <p>History samples 8 to 48 equally spaced interval midpoints before the chosen date. A separate reading at the chosen date marks land currently in range. Last in range colors former terrain by its most recent qualifying observation. Time in range adds all qualifying intervals, including disconnected episodes. The mild band is 0 to 30°C and the broad band is −100 to 60°C.</p>
+  <p>Click to inspect the nearest grid point. The last observation is approximate. No record means that no sampled date qualified in that window. The historical grid has its own work limit. Short episodes and narrow belts may be missed. Use a smaller world or shorter window for detail. The History CSV adds per-hex coverage and mean total years in range.</p>
+  <h3>Explore a patch of the plain</h3>
+  <p>Start with a scenario, then change the count, spacing and stellar odds. The seed fixes one random draw per axial coordinate. Changing the count adds or removes outside hexes. Complete rings are symmetric. Partial rings spread evenly around the edge. There are no hidden neighbors outside the sample.</p>
+  <p>Edit a well to anchor its type, age and reference properties at the displayed year. An edit replaces that site’s schedule in both directions. Its other births use the chosen distribution. No well removes the site at every date. Restore seeded hex removes the manual schedule. Resizing keeps pins. Scenarios clear them. Undo restores previous settings.</p>
+  <p>Earlier saves and the original examples open with fixed stars. Turn on Evolve to give them ages. History also enables evolution. Turning Evolve off shows the original fixed templates at their reference power.</p>
+  <p>Use the wheel or the zoom buttons, drag to pan and double-click to fit. The map also accepts +, − and 0. Save a world as JSON to reopen it later. Changes stay in memory until you save. PNG captures the full map and its key. CSV includes each hex’s center and sampled coverage.</p>
+  <h3>What the maps measure</h3>
+  <p>Temperature uses daily mean heat inputs, with thermal storage when seasonal climate is enabled. The molten caldera is a separate mask. Its 1,500 K reference is used for the cooling area. With no suns, the 0 K limit means no modeled heat source.</p>
+  <p>Habitat uses the campaign’s broad −100 to 60°C range and a mild 0 to 30°C subset. Neither guarantees human survival. Biomes are temperature bands only. Air condensation markers use an initially Earthlike atmosphere and fixed thresholds. They flag possible cold traps without simulating gas removal or pressure changes.</p>
+  <div id="biomeKey"></div>
+  <h3>Movement and influence</h3>
+  <p>Influence colors each point by the largest contribution to its heat budget. Colors repeat beyond 12 active suns. The pointer reports the exact source and share. Wells shows site types separately from climate.</p>
+  <p>Routes connect distinct mild patches through the broad range. Regions connect along shared edges. Routes also allow diagonal steps when both neighboring edges are passable. Each mile costs 1 + (ΔT / 30)², where ΔT is the distance in °C outside the mild range. The network keeps the least expensive links needed to connect each reachable group. It estimates potential migration paths.</p>
+  <h3>Heat calculation</h3>
+  <p>Every sun radiates isotropically throughout its cycle. The reference daytime arc is sinusoidal over 12 hours. Height H defaults to 16 times the caldera radius D(T / 1,500)² / √2, where D is diameter and T is effective temperature in kelvins. The ground absorbs 70% of incoming light.</p>
+  <p>On a flat plain the fraction of total stellar power absorbed inside radius r over a day is 0.175 × (2 / π) × atan(r / H). A portion of nighttime power and of daylight absorbed inside the rim enters the outward flow. Beyond the rim, the flow picks up a fraction of each ring’s sunlight and releases energy exponentially with distance.</p>
+  <p>Heat from all active wells and any ground heat are added before one greenhouse correction. The default outgoing radiation is σT⁴ times an emissivity decreasing linearly from 1 at 180 K to 0.615 at 288 K, clamped outside that range. The greenhouse control scales this reduction. The model has no artificial temperature floor.</p>
+  <h3>Limits of this first pass</h3>
+  <p>The model omits ocean currents, mountain shadows, resolved weather and carbon cycling. Winds from different suns do not deflect one another. Overlapping calderas are flagged. A large Sunlike star can overheat a tightly spaced red dwarf region. Try the mixed scenario for a wider sample.</p>
+  <p>Coverage is sampled inside the hexes and scaled to their exact combined area. Narrow belts can be missed. Small fragments can inflate region and route counts. Zoom changes the view only. Increase sampling or reduce the count to inspect fine structure. The app caps each climate pass near 24 million source samples. Seasonal dates reuse a single cached year. With terrain enabled the history survey also limits all dates together to 700,000 terrain samples.</p>
+ </div>
+</dialog>
+
+<script id="engine">
+function AtlasCore() {
+  'use strict';
+  const PI=Math.PI, RT=Math.sqrt(3), SIG=5.670374419e-8, TAU=2*PI;
+  const MAX=4096, LIMIT=24000000;
+  const directions=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+  const classes=['red','orange','sun','white'];
+  const spectral={red:'M',orange:'K',sun:'G',white:'F'};
+  const YEAR_MAX=10000000;
+  // Integrate the continuous Kroupa number IMF over approximate dwarf mass bins.
+  const edges=[.08,.58,.89,1.1,1.68];
+  const integral=(a,b,p)=>(a**(-p)-b**(-p))/p;
+  const bins=edges.slice(1).map((b,i)=>i?.5*integral(edges[i],b,1.3):
+    integral(.08,.5,.3)+.5*integral(.5,b,1.3));
+  const birthOdds=bins.map(x=>x/bins.reduce((a,b)=>a+b,0));
+  const initial={count:19,spacing:450,seed:'1757',active:45,absent:10,hot:0,res:256,
+    seasons:false,date:6,seasonView:0,swing:150,lag:60,cutoff:1,inertia:100,mixed:25,iceRoad:false,
+    terrain:false,sea:0,fill:78,relief:100,province:1.2,erosion:1400,geothermal:90,atlas:0,
+    evolve:true,year:0,span:10000,lookback:10000,range:0,metric:0,mix:0,
+    redLife:1000000,orangeLife:300000,sunLife:100000,whiteLife:45000,rest:650000,
+    orangeD:7,orangeT:4600,whiteD:14,whiteT:6550,
+    redD:1.5,redT:3000,sunD:10,sunT:5800,rise:16,green:100,wind:30,vent:10,reach:300,linked:true,edits:{}};
+  function hash(str){
+    let x=2166136261;
+    for(let i=0;i<str.length;i++)x=Math.imul(x^str.charCodeAt(i),16777619);
+    x=Math.imul(x^(x>>>16),0x7feb352d);
+    x=Math.imul(x^(x>>>15),0x846ca68b);
+    return ((x^(x>>>16))>>>0)/4294967296;
+  }
+  const code=(q,r)=>(q+256)*1024+r+256;
+  const pos=(q,r)=>[q+r*.5,r*RT/2];
+  function closest(x,y){
+    const r=y*2/RT,q=x-r*.5,z=-q-r;
+    let i=Math.round(q),j=Math.round(r),k=Math.round(z);
+    const a=Math.abs(i-q),b=Math.abs(j-r),c=Math.abs(k-z);
+    if(a>b&&a>c)i=-j-k;
+    else if(b>c)j=-i-k;
+    return code(i,j);
+  }
+  function drawType(s,key,gen){
+    const roll=hash(key+'/type'+(gen?'/'+gen:''));
+    if(s.mix===1)return roll*100<s.hot?'sun':'red'; // Original M/G scenarios
+    if(s.mix>=2)return classes[s.mix-2];
+    let cumulative=0;
+    for(let i=0;i<classes.length;i++){
+      cumulative+=birthOdds[i];
+      if(roll<cumulative)return classes[i];
+    }
+    return 'white';
+  }
+  const stages=['Formation','Youth','Maturity','Senescence','Decline'];
+  const cuts=[0,.01,.06,.9,.97,1];
+  const smooth=x=>x*x*(3-2*x);
+  // Power at the well relative to its mature template, independent of daily height.
+  function luminosity(kind,phase,u){
+    const peak={red:2.4,orange:3.5,sun:5,white:6}[kind];
+    const v=smooth(u);
+    if(phase===0)return 1.6*v;
+    if(phase===1)return 1.6-.7*v+.16*Math.sin(8*Math.PI*u)*Math.sin(Math.PI*u);
+    if(phase===2)return .9+.2*v;
+    if(phase===3)return 1.1+(peak-1.1)*v;
+    return peak*(1-v);
+  }
+  // Each cycle starts with a dormant gap, then one star. Generation zero is
+  // anchored at year zero or at the date a manual edit was made.
+  function well(s,id,q,r){
+    const key=s.seed+'/'+q+'/'+r,edit=s.edits[id],roll=100*hash(key+'/status');
+    const anchor=edit?edit.kind:roll<s.active?drawType(s,key,0):
+      roll>=100-s.absent?'absent':'dormant';
+    const fixed=anchor==='absent'||!s.evolve;
+    const kindAt=g=>g===0&&classes.includes(anchor)?anchor:drawType(s,key,g);
+    const gap=g=>Math.round(s.rest*(.6+.8*hash(key+'/sleep/'+g)));
+    const life=g=>s[kindAt(g)+'Life'];
+    let gen=0,start=0;
+    if(!fixed){
+      const frac=edit?.age??hash(key+'/age');
+      const length=anchor==='dormant'?gap(0):life(0);
+      start=(edit?.year??0)-Math.round(frac*(length-1))+(anchor==='dormant'?length:0);
+    }
+    // The cursor can be walked in either direction and reused for nearby dates.
+    return year=>{
+      let kind=anchor,phase=anchor==='absent'?'No well':'Fixed',gain=1;
+      let begin=null,end=null,phaseStart=null,phaseEnd=null,age=0,progress=0,position=0;
+      if(!fixed){
+        while(year<start-gap(gen)){start-=gap(gen)+life(gen-1);gen--}
+        while(year>=start+life(gen)){start+=life(gen)+gap(gen+1);gen++}
+        if(year<start){
+          kind='dormant';phase='Dormancy';begin=phaseStart=start-gap(gen);end=phaseEnd=start;
+        }else{
+          kind=kindAt(gen);begin=start;end=start+life(gen);
+          let i=0;
+          while(i<4&&year>=start+Math.round(cuts[i+1]*(end-start)))i++;
+          phase=stages[i];
+          phaseStart=begin+Math.round(cuts[i]*(end-begin));
+          phaseEnd=begin+Math.round(cuts[i+1]*(end-begin));
+          progress=(year-phaseStart+.5)/(phaseEnd-phaseStart);
+          gain=luminosity(kind,i,progress);
+        }
+        age=year-begin;position=age/(end-begin);
+      }
+      const live=classes.includes(kind);
+      const pinned=edit&&gen===0&&anchor===kind;
+      const d=live?(pinned?edit.d??s[kind+'D']:s[kind+'D']):0;
+      const t=live?(pinned?edit.t??s[kind+'T']:s[kind+'T']):0;
+      const a=d*Math.SQRT1_2*(t/1500)**2;
+      return {kind,live,d,t,a,h:a*s.rise,gain:live?gain:0,phase,begin,end,phaseStart,phaseEnd,
+        uplift:phase==='Formation'?smooth(progress):live?1:0,
+        ventPulse:phase==='Formation'?4*progress*(1-progress):0,
+        gen,age,progress,position,upcoming:!fixed&&kind==='dormant'?kindAt(gen):null};
+    };
+  }
+  function world(s){
+    const cells=[];
+    function add(q,r){
+      const id=cells.length,[x,y]=pos(q,r);
+      cells.push({id,q,r,x,y,...well(s,id,q,r)(s.year)});
+    }
+    add(0,0);
+    // Append the sides of each shell in turn. Partial shells grow on all six sides.
+    for(let k=1;cells.length<s.count;k++){
+      for(let j=0;j<k&&cells.length<s.count;j++){
+        for(let i=0;i<6&&cells.length<s.count;i++){
+          const [q,r]=directions[i], [u,v]=directions[(i+2)%6];
+          add(k*q+j*u,k*r+j*v);
+        }
+      }
+    }
+    return cells;
+  }
+  function extent(cells){
+    let left=0,right=0,top=0,bottom=0;
+    for(const c of cells){
+      left=Math.min(left,c.x-.5);right=Math.max(right,c.x+.5);
+      top=Math.min(top,c.y-1/RT);bottom=Math.max(bottom,c.y+1/RT);
+    }
+    return {left,right,top,bottom,x:(left+right)/2,y:(top+bottom)/2,w:right-left,h:bottom-top};
+  }
+  // Powers are expressed in (W/m²) × mi² so that every radial distance stays in miles.
+  // Daytime deposition integrated inside radius r = 0.175 L (2/pi) atan(r/H).
+  const BINS=320;
+  function profile(c,s,far){
+    const a=c.a,h=c.h,ell=s.linked?h:s.reach,f=s.wind/100;
+    const L=PI*c.d*c.d*SIG*c.t**4, coeff=.35*L/PI;
+    const n=Math.max(2,Math.ceil(BINS*Math.log(Math.max(a,far)/a))+3);
+    const vals=new Float64Array(n);
+    let r=a,air=s.vent/100*(.5*L+coeff*Math.atan(a/h));
+    for(let i=0;i<n;i++){
+      const direct=coeff*h/(r*r+h*h);
+      vals[i]=((1-f)*direct+air/ell)/(TAU*r);
+      const next=a*Math.exp((i+1)/BINS),z=(next-r)/ell,loss=-Math.expm1(-z);
+      const supplied=coeff*(Math.atan(next/h)-Math.atan(r/h));
+      air=air*(1-loss)+f*supplied*loss/z;
+      r=next;
+    }
+    return {vals,cut:a*a,offset:Math.log(a)*BINS};
+  }
+  function flux(prof,distSq){
+    if(distSq<=prof.cut)return prof.vals[0];
+    const x=Math.log(distSq)*(.5*BINS)-prof.offset, i=Math.max(0,Math.floor(x));
+    return prof.vals[i]+(x-i)*(prof.vals[i+1]-prof.vals[i]);
+  }
+  function outgoing(k,green){
+    return SIG*k**4*(1-.00385*green*Math.min(1,Math.max(0,(k-180)/108)));
+  }
+  function thermal(power,green){
+    if(power<=0)return 0;
+    const t=Math.sqrt(Math.sqrt(power/SIG));
+    if(t<=180||green===0)return t;
+    const upper=t/Math.pow(1-.00385*green,.25);
+    if(upper>=288)return upper;
+    let l=t,u=upper;
+    for(let i=0;i<16;i++){
+      const k=(u+l)/2;
+      if(outgoing(k,green)<power)l=k;else u=k;
+    }
+    return (u+l)/2;
+  }
+  function sources(cells,s,far,cache=new Map()){
+    return cells.filter(c=>c.live).map(c=>{
+      const key=c.d+'-'+c.t;
+      if(!cache.has(key))cache.set(key,profile(c,s,far));
+      return {...c,p:cache.get(key)};
+    });
+  }
+  function point(x,y,stars,s){
+    let power=0,peak=0,source=-1,basin=-1,dist=Infinity;
+    for(const c of stars){
+      const sq=((x-c.x)**2+(y-c.y)**2)*s.spacing**2;
+      const value=c.gain*flux(c.p,sq);
+      if(sq<=c.p.cut&&sq<dist){basin=c.id;dist=sq}
+      if(value>peak){source=c.id;peak=value}
+      power+=value;
+    }
+    return {k:basin>=0?1500:thermal(power,s.green),source:basin>=0?basin:source,share:power?peak/power:0,basin,power};
+  }
+  const mild=t=>t>=273.15&&t<=303.15;
+  const broad=t=>t>=173.15&&t<=333.15;
+  // Four-neighbor components ensure that two corners touching do not open a pass.
+  function components(mask,n,flag,labels){
+    const len=mask.length,queue=new Int32Array(len),sizes=[0];
+    let largest=0;
+    for(let i=0;i<len;i++){
+      if(!(mask[i]&flag)||labels[i])continue;
+      const id=sizes.length;
+      let head=0,end=1;queue[0]=i;labels[i]=id;
+      while(head<end){
+        const p=queue[head++];
+        for(let j=0;j<4;j++){
+          const q=p+(j===0?1:j===1?-1:j===2?n:-n);
+          if((mask[q]&flag)&&!labels[q]){labels[q]=id;queue[end++]=q}
+        }
+      }
+      sizes.push(end);largest=Math.max(largest,end);
+    }
+    return {largest,sizes};
+  }
+  // Multi-source least-cost paths between mild regions, reduced to a spanning forest.
+  function corridors(T,mask,n,miles){
+    const len=T.length,region=new Int32Array(len);
+    const {sizes}=components(mask,n,2,region);
+    const pop=sizes.length-1;
+    const paths=[];
+    const result={pop,paths,mean:0,tiny:sizes.slice(1).filter(v=>v<4).length};
+    if(pop<2)return result;
+    const cost=new Float64Array(len).fill(Infinity),prev=new Int32Array(len).fill(-1);
+    const fixed=new Uint8Array(len),heap=[],weights=new Float32Array(len);
+    function push(index,value){
+      let i=heap.length;
+      while(i){const j=(i-1)>>1;if(heap[j][0]<=value)break;heap[i]=heap[j];i=j}
+      heap[i]=[value,index];
+    }
+    function take(){
+      const out=heap[0],x=heap.pop();
+      if(heap.length){
+        let i=0;
+        while(2*i+1<heap.length){
+          let j=2*i+1;if(j+1<heap.length&&heap[j+1][0]<heap[j][0])j++;
+          if(heap[j][0]>=x[0])break;
+          heap[i]=heap[j];i=j;
+        }
+        heap[i]=x;
+      }
+      return out;
+    }
+    const moves=[1,-1,n,-n,1+n,1-n,-1+n,-1-n];
+    // Keep the same connectivity as the four-way flood fill: never slip through a blocked corner.
+    function allowed(i,d){
+      if(!mask[i+d])return false;
+      if(Math.abs(d)===1||Math.abs(d)===n)return true;
+      const y=d<0?-n:n;
+      return mask[i+y]&&mask[i+d-y];
+    }
+    for(let i=0;i<len;i++){
+      if(mask[i]&1)weights[i]=1+(Math.max(0,273.15-T[i],T[i]-303.15)/30)**2;
+      if(region[i]){
+        cost[i]=0;
+        if(moves.some(o=>allowed(i,o)&&region[i+o]!==region[i]))push(i,0);
+        else fixed[i]=1;
+      }
+    }
+    const links=new Map();
+    while(heap.length){
+      const [v,p]=take();
+      if(fixed[p])continue;
+      fixed[p]=1;
+      for(const step of moves){
+        const q=p+step;
+        if(!allowed(p,step))continue;
+        const diagonal=Math.abs(step)!==n&&Math.abs(step)!==1;
+        const u=v+(weights[p]+weights[q])*.5*(diagonal?Math.SQRT2:1);
+        if(fixed[q]){
+          if(region[p]!==region[q]){
+            const key=Math.min(region[p],region[q])*(pop+1)+Math.max(region[p],region[q]);
+            const price=u+cost[q],old=links.get(key);
+            if(!old||price<old.price)links.set(key,{p,q,price});
+          }
+        }else if(u<cost[q]){
+          cost[q]=u;region[q]=region[p];prev[q]=p;push(q,u);
+        }
+      }
+    }
+    const parent=Int32Array.from(sizes,(_,i)=>i);
+    function root(i){while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i}
+    function back(i){const a=[];while(i>=0){a.push(i);i=prev[i]}return a}
+    let total=0;
+    for(const edge of [...links.values()].sort((a,b)=>a.price-b.price)){
+      const x=root(region[edge.p]),y=root(region[edge.q]);
+      if(x===y)continue;
+      parent[x]=y;
+      const path=back(edge.p).reverse().concat(back(edge.q));
+      paths.push(path);
+      for(let k=1;k<path.length;k++){
+        const jump=Math.abs(path[k]-path[k-1]);
+        total+=miles*(jump===1||jump===n?1:Math.SQRT2);
+      }
+    }
+    result.mean=paths.length?total/paths.length:0;
+    return result;
+  }
+  // A common crust field in world coordinates keeps the same coastlines and
+  // folds at different zoom levels. Only open boundary conditions depend on size.
+  function substrate(s,cells,n,step,x0,y0){
+    const count=n*n,z=new Float32Array(count),warp=new Float32Array(count);
+    const owner=new Int16Array(count).fill(-1);
+    const site=new Map(cells.map(c=>[code(c.q,c.r),c.id]));
+    const salt=(hash(s.seed+'/basement')*4294967296)|0;
+    function random(i,j){
+      let k=Math.imul(i,1597334677)^Math.imul(j,3812015801)^salt;
+      k=Math.imul(k^(k>>>16),0x7feb352d);k=Math.imul(k^(k>>>15),0x846ca68b);
+      return ((k^(k>>>16))>>>0)/2147483648-1;
+    }
+    function noise(x,y){
+      const i=Math.floor(x),j=Math.floor(y),u=smooth(x-i),v=smooth(y-j);
+      return (1-v)*((1-u)*random(i,j)+u*random(i+1,j))+v*((1-u)*random(i,j+1)+u*random(i+1,j+1));
+    }
+    for(let i=0,k=0;i<n;i++)for(let j=0;j<n;j++,k++){
+      const x=x0+j*step,y=y0+i*step;
+      owner[k]=site.get(closest(x,y))??-1;
+      const a=(x*.83+y*.56)/s.province,b=(y*.83-x*.56)/s.province;
+      const p=a+.17*noise(4*a+21,4*b+17)+.042*noise(12*a,12*b);
+      const q=b+.17*noise(4*a-34,4*b-23)+.042*noise(12*a+2,12*b+41);
+      const crust=noise(p+15.7,q+22.4),fold=noise(p*2.4+52,q*2.4+77);
+      let hills=0,amp=1;
+      for(let h=0,f=4;h<6;h++,f*=2.09){
+        hills+=noise(f*p+h*25,f*q+9)*amp;amp*=.6;
+      }
+      const ridge=Math.max(0,1-Math.abs(fold)*4);
+      z[k]=(3950*crust+1370*fold+820*hills+1250*ridge*ridge-480)*s.relief/100;
+      warp[k]=noise(x*5+13,y*5+11)*.12+noise(x*18,y*18+7)*.055;
+    }
+    return {n,step,x0,y0,z,warp,owner};
+  }
+  // Reconstruct the last six stellar generations, walking exact phase boundaries.
+  function eruptions(s,c,year=s.year,at=well(s,c.id,c.q,c.r)){
+    let v=at(year);
+    if(v.kind==='absent'||(!s.evolve&&!v.live))return [];
+    if(!s.evolve)return [{kind:v.kind,birth:null,death:null,live:true,a:v.a,build:1,age:0,remain:1}];
+    const list=[];
+    let later=0;
+    while(list.length<6){
+      if(!v.live)v=at(v.begin-1);
+      const live=v.end>year,age=live?0:year-v.end;
+      const build=live?v.uplift:1;
+      // Replace an old edifice gradually as newer volcanoes accumulate.
+      const survive=Math.exp(-age/(1000*s.erosion))*Math.max(0,1-later/6)**2;
+      list.push({kind:v.kind,birth:v.begin,death:v.end,live,age,build,remain:build*survive,a:v.a});
+      later+=build;
+      if(list.length<6)v=at(v.begin-1);
+    }
+    return list;
+  }
+  // A priority flood computes the lowest spill saddle to any open map edge.
+  // A dry border of at least one sample surrounds every patch.
+  function flood(z,owner,n,sea,fill){
+    const size=n*n,head=new Float32Array(size),seen=new Uint8Array(size);
+    const heap=new Int32Array(size),deltas=[-1,1,-n,n];
+    let length=0;
+    function insert(k,h){
+      seen[k]=1;head[k]=h;
+      let i=length++;
+      while(i){
+        const p=(i-1)>>1;
+        if(head[heap[p]]<=h)break;
+        heap[i]=heap[p];i=p;
+      }
+      heap[i]=k;
+    }
+    for(let k=n+1;k<size-n-1;k++){
+      if(owner[k]<0)continue;
+      if(owner[k-1]<0||owner[k+1]<0||owner[k-n]<0||owner[k+n]<0)insert(k,Math.max(sea,z[k]));
+    }
+    while(length){
+      const k=heap[0],tail=heap[--length];
+      let i=0;
+      while(2*i+1<length){
+        let a=2*i+1;
+        if(a+1<length&&head[heap[a+1]]<head[heap[a]])a++;
+        if(head[tail]<=head[heap[a]])break;
+        heap[i]=heap[a];i=a;
+      }
+      heap[i]=tail;
+      for(let d=0;d<4;d++){
+        const m=k+deltas[d];
+        if(!seen[m]&&owner[m]>=0)insert(m,Math.max(z[m],head[k]));
+      }
+    }
+    // Inland basins share a horizontal surface. A single fill setting controls
+    // the fraction of the vertical distance from their floor to their outlet.
+    const water=new Uint8Array(size),depth=new Float32Array(size);
+    for(let k=0;k<size;k++){
+      if(owner[k]<0||head[k]<=z[k])continue;
+      if(head[k]===sea){water[k]=1;depth[k]=sea-z[k];continue}
+      if(!fill||seen[k]===2)continue;
+      const spill=head[k];
+      let count=1,bottom=z[k];heap[0]=k;seen[k]=2;
+      for(let i=0;i<count;i++)for(let d=0;d<4;d++){
+        const m=heap[i]+deltas[d];
+        if(seen[m]!==1||head[m]!==spill||z[m]>=spill)continue;
+        seen[m]=2;heap[count++]=m;bottom=Math.min(bottom,z[m]);
+      }
+      const level=bottom+(spill-bottom)*fill/100;
+      for(let i=0;i<count;i++){
+        const m=heap[i];
+        if(level>z[m]){water[m]=2;depth[m]=level-z[m]}
+      }
+    }
+    return {water,depth};
+  }
+  function land(s,cells,base,year=s.year,clocks=null){
+    const {n,x0,y0,step,warp,owner}=base,size=n*n;
+    const z=base.z.slice(),heat=new Float32Array(size).fill(s.geothermal/1000);
+    const age=new Int32Array(size).fill(-1),origin=new Int16Array(size).fill(-1);
+    const strongest=new Float32Array(size),change=new Float32Array(size);
+    for(const c of cells){
+      const events=eruptions(s,c,year,clocks?.[c.id]);
+      for(const e of events){
+        if(e.remain<.0001)continue;
+        const power=Math.log(1+e.a/5),width=Math.min(1.4,.16+.18*power+.4*e.a/s.spacing);
+        const radius=width*1.32;
+        const left=Math.max(0,Math.ceil((c.x-radius-x0)/step)),right=Math.min(n-1,Math.floor((c.x+radius-x0)/step));
+        const top=Math.max(0,Math.ceil((c.y-radius-y0)/step)),bottom=Math.min(n-1,Math.floor((c.y+radius-y0)/step));
+        const magnitude=(1780+600*power)*e.remain*s.relief/100;
+        const ring=Math.min(.58,.28+.24*e.a/(width*s.spacing));
+        const subsidence=1-Math.exp(-e.age/95000);
+        const residual=(.31+.08*power)*e.build*Math.exp(-e.age/220000);
+        for(let i=top;i<=bottom;i++){
+          const yy=((y0+i*step-c.y)/width)**2;
+          for(let j=left,k=i*n+j;j<=right;j++,k++){
+            const r=Math.sqrt(((x0+j*step-c.x)/width)**2+yy)*(1+warp[k]);
+            if(r>=1)continue;
+            const r2=r*r;
+            const rim=Math.exp(-(((r-ring)/.135)**2)),ridge=.66*Math.exp(-5.4*r2)+rim;
+            const trough=.28*Math.exp(-(((r-.76)/.16)**2)),pit=(.46+.94*subsidence)*Math.exp(-27*r2);
+            const fade=1-smooth(Math.max(0,(r-.8)*5));
+            const dz=magnitude*(ridge-trough-pit)*fade;
+            z[k]+=dz;change[k]+=dz;heat[k]+=residual*Math.exp(-7*r2)*fade;
+            if(Math.abs(dz)>Math.max(45,strongest[k])){
+              strongest[k]=Math.abs(dz);origin[k]=c.id;age[k]=e.live?0:e.age+1;
+            }
+          }
+        }
+      }
+    }
+    const {depth,water}=flood(z,owner,n,s.sea,s.fill);
+    return {z,depth,water,heat,change,origin,age};
+  }
+  function cooled(k,g,i,s){
+    const height=Math.min(9000,Math.max(0,g.z[i]+g.depth[i]-s.sea));
+    return k-height*.0065*Math.min(1,Math.max(0,(k-140)/60));
+  }
+  // Phase codes: open coast / lake, ice over liquid, frozen through, land ice,
+  // hot flooded floor. Ice in m from integral of k(T)=651/T at fixed heat flow.
+  function cover(k,wet,depth,bed,heat){
+    if(!wet)return bed>600&&k<268.15&&k>170?7:0;
+    if(k>=373.15)return 8;
+    if(k>=273.15)return wet;
+    return wet+(heat>0&&651*Math.log(273.15/Math.max(.001,k))<heat*depth?2:4);
+  }
+  function nearest(g,x,y){
+    const j=Math.max(0,Math.min(g.n-1,Math.round((x-g.x0)/g.step)));
+    const i=Math.max(0,Math.min(g.n-1,Math.round((y-g.y0)/g.step)));
+    return i*g.n+j;
+  }
+  // Only the History tab requests these extra samples. Midpoints measure total
+  // time, with an independent endpoint observation to classify today's terrain.
+  function past(s,cells,ext,far,rows){
+    const steps=s.count<=37?48:s.count<=255?32:s.count<=1000?16:8;
+    const dt=s.lookback/steps;
+    // A given location and template have one spatial heat pattern. Its age
+    // only scales that pattern. Collect the applicable dates before sampling.
+    const patterns=[];
+    let work=0;
+    for(const {id,q,r,x,y} of cells){
+      const at=well(s,id,q,r),byType=new Map();
+      for(let j=0;j<=steps;j++){
+        const date=j===steps?s.year:s.year-s.lookback+Math.floor((j+.5)*dt);
+        const a=at(date);
+        if(!a.live)continue;
+        const key=a.d+'-'+a.t;
+        if(!byType.has(key)){
+          const pattern={x,y,d:a.d,t:a.t,a:a.a,h:a.h,dates:[]};
+          byType.set(key,pattern);patterns.push(pattern);
+        }
+        byType.get(key).dates.push([j,a.gain]);work++;
+      }
+    }
+    const n=Math.min(s.res,s.terrain?Math.floor(Math.sqrt(700000/(steps+1))):256,Math.floor(Math.sqrt(LIMIT/Math.max(work,1))));
+    const count=n*n,step=Math.max(ext.w,ext.h)/(n-4);
+    const x0=ext.x-(n/2-.5)*step,y0=ext.y-(n/2-.5)*step;
+    const hits=new Uint8Array(count),last=new Uint8Array(count),now=new Uint8Array(count);
+    const drowned=new Uint8Array(count);
+    const frames=Array.from({length:steps+1},()=>new Float64Array(count));
+    const field=new Float64Array(count),dx=new Float64Array(n),cache=new Map();
+    const low=outgoing(s.range?173.15:273.15,s.green),high=outgoing(s.range?333.15:303.15,s.green);
+    for(const c of patterns){
+      const key=c.d+'-'+c.t;
+      if(!cache.has(key))cache.set(key,profile(c,s,far));
+      const p=cache.get(key);
+      for(let u=0;u<n;u++)dx[u]=((x0+u*step-c.x)*s.spacing)**2;
+      for(let v=0;v<n;v++){
+        const dy=((y0+v*step-c.y)*s.spacing)**2;
+        for(let u=0,k=v*n;u<n;u++,k++){
+          const rr=dx[u]+dy;
+          field[k]=rr<=p.cut?Infinity:flux(p,rr);
+        }
+      }
+      for(const [j,gain] of c.dates){
+        const sums=frames[j];
+        for(let k=0;k<count;k++)sums[k]+=gain*field[k];
+      }
+    }
+    const base=s.terrain?substrate(s,cells,n,step,x0,y0):null;
+    const clocks=base?cells.map(c=>well(s,c.id,c.q,c.r)):null;
+    for(let j=0;j<=steps;j++){
+      const date=j===steps?s.year:s.year-s.lookback+Math.floor((j+.5)*dt);
+      const geo=base?land(s,cells,base,date,clocks):null;
+      const sums=frames[j];
+      for(let k=0;k<count;k++){
+        if(geo){
+          if(j===steps&&geo.water[k]&&hits[k]&&base.owner[k]>=0&&Number.isFinite(sums[k])){
+            if(cooled(thermal(sums[k]+geo.heat[k],s.green),geo,k,s)<373.15)drowned[k]=1;
+          }
+          if(geo.water[k]||base.owner[k]<0||!Number.isFinite(sums[k]))continue;
+          const temp=cooled(thermal(sums[k]+geo.heat[k],s.green),geo,k,s);
+          if(!(s.range?broad(temp):mild(temp)))continue;
+        }else if(sums[k]<low||sums[k]>high)continue;
+        if(j===steps)now[k]=1;
+        else{hits[k]++;last[k]=j+1}
+      }
+    }
+    const index=new Map(cells.map(c=>[code(c.q,c.r),c.id]));
+    for(const row of rows){row.traces=0;row.pastOnly=0;row.years=0;row.drowned=0}
+    let traces=0,pastOnly=0,current=0,underwater=0;
+    for(let i=0;i<count;i++){
+      const id=index.get(closest(x0+i%n*step,y0+Math.floor(i/n)*step));
+      if(id===undefined)continue;
+      const row=rows[id];
+      if(drowned[i]){row.drowned++;underwater++}
+      row.traces++;traces++;row.years+=hits[i]*dt;
+      if(now[i])current++;
+      else if(hits[i]){pastOnly++;row.pastOnly++}
+    }
+    return {steps,dt,n,step,x0,y0,hits,last,now,work,traces,pastOnly,current,drowned,underwater};
+  }
+  // Two regional phases share local noon. Each above-horizon arc is a
+  // sinusoid stretched to its own length. Half a period swaps day and night.
+  const NDATE=24, INTERVAL=15;
+  function wave(s,group,day){
+    const phase=(day-(group?1:-1)*s.lag/(2*INTERVAL))/NDATE;
+    const val=Math.sin(TAU*phase)*s.swing/100;
+    return Math.abs(val)<1e-12?0:Math.max(-1,Math.min(1,val));
+  }
+  function calendar(s){
+    const A=[],B=[],light=[[],[],[],[]];
+    for(let j=0;j<NDATE;j++){
+      const a=wave(s,0,j),b=wave(s,1,j);
+      A.push(a);B.push(b);
+      light[0].push(0);light[1].push(12*(1+a));light[2].push(12*(1+b));
+      light[3].push(12*(1+Math.max(a,b)));
+    }
+    return {A,B,light};
+  }
+  // Reference profile = daylight + the half-day underground contribution.
+  // The two pieces vary oppositely with the length of the above-ground arc.
+  function starTerms(c,s){
+    const L=c.gain*PI*c.d*c.d*SIG*c.t**4,ell=s.linked?c.h:s.reach;
+    return {group:hash(s.seed+'/'+c.q+'/'+c.r+'/season')<.5?0:1,
+      ell,night:s.vent*.005*L/(TAU*ell),direct:.35*L*c.h/(PI*TAU)};
+  }
+  function orbital(c,t,r2,u,pass,k){
+    const r=Math.max(c.a,Math.sqrt(r2));
+    const night=t.night*Math.exp(-(r-c.a)/t.ell)/r;
+    const delta=u-2*Math.min(u,night);
+    if(t.group)pass.B[k]+=delta;else pass.A[k]+=delta;
+    if(t.direct/(r*(r*r+c.h*c.h))>=pass.threshold)pass.seen[k]|=1<<t.group;
+  }
+  function forcing(n,s){
+    return {A:new Float64Array(n),B:new Float64Array(n),seen:new Uint8Array(n),threshold:s.cutoff};
+  }
+  // Invert c*T + outgoing(T) for the backward-Euler step. The tables are
+  // indexed by sqrt(power) for precision on the low-temperature tail.
+  function balanceTable(c,green){
+    const inv=new Float64Array(14001);
+    let t=0,lo=0,hi=c*.125+outgoing(.125,green);
+    for(let j=1;j<inv.length;j++){
+      const power=(j/16)**2;
+      while(hi<power){
+        t+=.125;lo=hi;hi=c*(t+.125)+outgoing(t+.125,green);
+      }
+      inv[j]=t+.125*(power-lo)/(hi-lo);
+    }
+    return {c,inv,green};
+  }
+  function balance(v,table){
+    if(v<=0)return 0;
+    const x=Math.sqrt(v)*16,i=Math.floor(x),a=table.inv;
+    if(i<a.length-1)return a[i]+(a[i+1]-a[i])*(x-i);
+    let l=0,h=thermal(v,table.green);
+    for(let j=0;j<22;j++){
+      const t=(l+h)*.5;
+      if(t*table.c+outgoing(t,table.green)>v)h=t;else l=t;
+    }
+    return (l+h)*.5;
+  }
+  function storage(s){
+    const scale=s.inertia/100/(INTERVAL*.0864); // MJ/m² per interval per W/m²
+    const land=balanceTable(5.25*scale,s.green),ice=balanceTable(10.5*scale,s.green);
+    const depths=[1,5,10,25,50,100].filter(d=>d<=s.mixed);
+    const sea=depths.map(d=>balanceTable((5.25+4.2*d)*scale,s.green));
+    return {land,ice,sea,depths,scale,calendar:calendar(s),scratch:new Float64Array(NDATE)};
+  }
+  // Solve for a repeating year's initial enthalpy. The heat reservoir is
+  // measured in W/m² times one interval, relative to the local freezing point.
+  function climate(s,st,base,A,B,geo,k,out,offset){
+    const wet=geo&&geo.water[k],depth=wet?geo.depth[k]:0;
+    const f=273.15+(geo?Math.min(9000,Math.max(0,geo.z[k]+depth-s.sea))*.0065:0);
+    const mean=thermal(base,s.green),cal=st.calendar;
+    const cold=wet?st.ice:st.land;
+    let warm=st.land;
+    if(wet){
+      let bin=st.depths.length-1;
+      while(bin>=0&&st.depths[bin]>depth)bin--;
+      if(bin>=0)warm=st.sea[bin];
+    }
+    const latent=wet?306*Math.min(.5,depth)*st.scale:0;
+    const freezing=outgoing(f,s.green);
+    let start=mean<f?cold.c*(mean-f):latent+warm.c*(mean-f);
+    const input=st.scratch;
+    for(let j=0;j<NDATE;j++)input[j]=Math.max(0,base+A*cal.A[j]+B*cal.B[j]);
+    if(!s.swing||Math.abs(A)+Math.abs(B)<1e-12){
+      const ref=geo?cooled(mean,geo,k,s):mean;
+      out.fill(ref,offset,offset+NDATE);
+      return 0;
+    }
+    let last=0,err=0,lo=-Infinity,hi=Infinity,slush=0;
+    for(let year=0;year<9;year++){
+      let x=start;
+      slush=0;
+      for(let j=0;j<NDATE;j++){
+        const u=x+input[j];
+        let t;
+        if(!st.scale){
+          t=thermal(input[j],s.green);x=0;
+        }else if(u<freezing){
+          t=balance(u+cold.c*f,cold);x=cold.c*(t-f);
+        }else if(u>freezing+latent){
+          t=balance(u-latent+warm.c*f,warm);x=latent+warm.c*(t-f);
+        }else{
+          t=f;x=u-freezing;
+          if(wet&&latent)slush|=1<<j;
+        }
+        out[offset+j]=geo?cooled(t,geo,k,s):t;
+      }
+      const residual=x-start;
+      if(Math.abs(residual)<.003)break;
+      if(residual>0)lo=start;else hi=start;
+      let next=x;
+      if(year&&Math.abs(residual-err)>1e-9)next=start-residual*(start-last)/(residual-err);
+      if(next<=lo||next>=hi||!Number.isFinite(next))next=Number.isFinite(lo+hi)?(lo+hi)/2:x;
+      last=start;err=residual;start=next;
+    }
+    return slush;
+  }
+  function suitable(t,hours){return t>=278.15&&t<=308.15&&hours>=8}
+  function crossing(values,o,j){
+    return values[o+j]<268.15&&values[o+(j+NDATE-1)%NDATE]<268.15&&values[o+j]>=173.15;
+  }
+  function annual(s,sum,pass,geo,caldera){
+    const n=sum.length,st=storage(s),calendar=st.calendar,series=new Float32Array(n*NDATE);
+    const low=new Float32Array(n),high=new Float32Array(n),slush=new Uint32Array(n);
+    const grow=new Uint16Array(n),sail=new Uint16Array(n),frozen=new Uint16Array(n),walk=new Uint16Array(n);
+    const seen=pass.seen;
+    for(let k=0;k<n;k++){
+      const o=k*NDATE,wet=geo?.water[k];
+      if(caldera[k])series.fill(1500,o,o+NDATE);
+      else slush[k]=climate(s,st,sum[k]+(geo?geo.heat[k]:0),pass.A[k],pass.B[k],geo,k,series,o);
+      let min=Infinity,max=-Infinity;
+      for(let j=0;j<NDATE;j++){
+        const t=series[o+j];
+        min=Math.min(min,t);max=Math.max(max,t);
+        if(wet){
+          if(t>273.15&&t<373.15&&!(slush[k]&(1<<j)))sail[k]+=INTERVAL;
+          if(crossing(series,o,j))frozen[k]+=INTERVAL;
+        }else{
+          if(suitable(t,calendar.light[seen[k]][j]))grow[k]+=INTERVAL;
+          if(broad(t))walk[k]+=INTERVAL;
+        }
+      }
+      low[k]=min;high[k]=max;
+    }
+    return {series,low,high,seen,slush,grow,sail,frozen,walk,calendar};
+  }
+  function probeClimate(s,stars,x,y,geo,k,st){
+    const pass=forcing(1,s);
+    let base=geo?geo.heat[k]:0,caldera=false;
+    for(const c of stars){
+      const rr=((x-c.x)**2+(y-c.y)**2)*s.spacing**2,u=c.gain*flux(c.p,rr);
+      if(rr<=c.p.cut)caldera=true;
+      orbital(c,c.terms||starTerms(c,s),rr,u,pass,0);
+      base+=u;
+    }
+    const series=new Float32Array(NDATE);
+    if(caldera)series.fill(1500);
+    else climate(s,st,base,pass.A[0],pass.B[0],geo,k,series,0);
+    return {series,light:st.calendar.light[pass.seen[0]],caldera};
+  }
+  let cachedYear=null;
+  function field(s){
+    const key=s.seasons?JSON.stringify({...s,date:0,seasonView:0,iceRoad:false,atlas:0,metric:0,range:0,lookback:0,span:0}):null;
+    if(key&&key===cachedYear?.key)return cachedYear;
+    cachedYear=null;
+    const cells=world(s),ext=extent(cells),far=(Math.max(ext.w,ext.h)+1)*s.spacing*2;
+    const stars=sources(cells,s,far);
+    const n=Math.min(s.res,Math.max(64,8*Math.floor(Math.sqrt(LIMIT/Math.max(1,stars.length))/8)));
+    const count=n*n, step=Math.max(ext.w,ext.h)/(n-6);
+    const x0=ext.x-(n/2-.5)*step,y0=ext.y-(n/2-.5)*step;
+    const site=new Map(cells.map(c=>[code(c.q,c.r),c.id]));
+    const base=s.terrain?substrate(s,cells,n,step,x0,y0):null;
+    const geo=base?land(s,cells,base):null;
+    const T=new Float32Array(count),owner=base?base.owner:new Int16Array(count).fill(-1);
+    if(geo)geo.cover=new Uint8Array(count);
+    const best=new Int16Array(count).fill(-1),pass=s.seasons?forcing(count,s):null;
+    if(pass)for(const c of stars)c.terms=starTerms(c,s);
+    const plan=stars.map(c=>({...c,delta:new Float64Array(n)}));
+    for(const c of plan)for(let j=0;j<n;j++)c.delta[j]=((x0+j*step-c.x)*s.spacing)**2;
+    const sum=new Float64Array(count),top=new Float64Array(count);
+    for(const c of plan){
+      const terms=c.terms;
+      for(let i=0;i<n;i++){
+        const dy=((y0+i*step-c.y)*s.spacing)**2;
+        for(let j=0,k=i*n;j<n;j++,k++){
+          const r2=c.delta[j]+dy;
+          const u=c.gain*flux(c.p,r2);
+          sum[k]+=u;
+          if(pass)orbital(c,terms,r2,u,pass,k);
+          if(r2<=c.p.cut)T[k]=1500;
+          if(u>top[k]){top[k]=u;best[k]=c.id}
+        }
+      }
+    }
+    const cycle=pass?annual(s,sum,pass,geo,T):null;
+    const scene={key,cells,ext,far,stars,n,count,step,x0,y0,site,base,geo,caldera:T,owner,best,sum,cycle};
+    if(key)cachedYear=scene;
+    return scene;
+  }
+  function simulate(s,includePast=false){
+    const scene=field(s);
+    const {cells,ext,far,stars,n,count,step,x0,y0,site,base,caldera,owner,best,sum,cycle}=scene;
+    const T=new Float32Array(count),mask=new Uint8Array(count);
+    const geo=scene.geo?{...scene.geo,cover:new Uint8Array(count)}:null;
+    const rows=Array.from(cells,()=>({n:0,warm:0,mild:0,frost:0,collapse:0,center:0,low:Infinity,high:-Infinity}));
+    const stats={samples:0,warm:0,mild:0,frost:0,collapse:0,calderas:0,active:stars.length,
+      area:s.count*s.spacing*s.spacing*RT/2,overlap:false,res:n,cell:step*s.spacing};
+    if(geo){
+      for(const obj of [stats,...rows])Object.assign(obj,{sea:0,lake:0,ice:0,under:0,glacier:0,steam:0,high:-Infinity,deep:0,old:0,wet:0});
+    }
+    if(cycle)for(const record of [stats,...rows])Object.assign(record,{
+      polarDay:0,polarNight:0,productive:0,unstable:0,open:0,iceWay:0,seasonalSea:0,
+      totalSun:0,totalGrow:0,totalRange:0,groundCount:0,totalSail:0
+    });
+    for(let i=0,k=0;i<n;i++)for(let j=0;j<n;j++,k++){
+      const inCaldera=caldera[k]===1500;
+      if(cycle)T[k]=cycle.series[k*NDATE+s.date];
+      else if(inCaldera)T[k]=1500;
+      else T[k]=geo?cooled(thermal(sum[k]+geo.heat[k],s.green),geo,k,s):thermal(sum[k],s.green);
+      if(i<2||j<2||i>=n-2||j>=n-2)continue;
+      const id=site.get(closest(x0+j*step,y0+i*step));
+      if(id===undefined)continue;
+      owner[k]=id;
+      const row=rows[id],v=T[k];
+      if(cycle){
+        const hours=cycle.calendar.light[cycle.seen[k]][s.date],wet=geo?.water[k];
+        const diff=cycle.high[k]-cycle.low[k];
+        for(const record of [row,stats]){
+          record.totalSun+=hours;
+          record.totalRange+=diff;
+          if(hours>=23.99999)record.polarDay++;
+          if(hours===0)record.polarNight++;
+          if(diff>=60)record.unstable++;
+          if(wet){
+            if(v>273.15&&v<373.15&&!(cycle.slush[k]&(1<<s.date)))record.open++;
+            if(crossing(cycle.series,k*NDATE,s.date))record.iceWay++;
+            if(cycle.sail[k]>0&&cycle.sail[k]<360)record.seasonalSea++;
+            record.totalSail+=cycle.sail[k];
+          }else{
+            record.totalGrow+=cycle.grow[k];record.groundCount++;
+            if(cycle.grow[k]>=90)record.productive++;
+          }
+        }
+      }
+      stats.samples++;row.n++;
+      row.low=Math.min(row.low,v);row.high=Math.max(row.high,v);
+      if(inCaldera)stats.calderas++;
+      if(geo){
+        const wet=geo.water[k];
+        let state=cover(v,wet,geo.depth[k],geo.z[k]-s.sea,geo.heat[k]);
+        if(cycle&&wet){
+          if(cycle.slush[k]&(1<<s.date))state=9;
+          else if(v<273.15&&cycle.sail[k]&&state!==8)state=wet+2;
+        }
+        geo.cover[k]=state;
+        for(const obj of [row,stats]){
+          obj.high=Math.max(obj.high,geo.z[k]-s.sea);
+          obj.deep=Math.max(obj.deep,geo.depth[k]);
+          if(wet)obj.wet++;
+          if(state===8)obj.steam++;
+          else if(wet===1)obj.sea++;
+          else if(wet===2)obj.lake++;
+          if(state>=3&&state<=6)obj.ice++;
+          if(state===3||state===4)obj.under++;
+          if(state===7)obj.glacier++;
+          if(geo.age[k]>0)obj.old++;
+        }
+      }
+      if(!geo?.water[k]){
+        if(broad(v)){row.warm++;stats.warm++;mask[k]=1}
+        if(mild(v)){row.mild++;stats.mild++;mask[k]=3}
+      }
+      if(v<=133){row.frost++;stats.frost++}
+      if(v<=81.6){row.collapse++;stats.collapse++}
+    }
+    const st=cycle?storage(s):null;
+    for(const c of cells){
+      const k=geo?nearest(base,c.x,c.y):0;
+      if(cycle){
+        const center=c.live?null:probeClimate(s,stars,c.x,c.y,geo,k,st);
+        rows[c.id].center=c.live?1500:center.series[s.date];
+        rows[c.id].inCaldera=c.live||center.caldera;
+      }else{
+        const here=c.live?{k:1500,basin:c.id}:point(c.x,c.y,stars,s);
+        rows[c.id].center=geo&&here.basin<0?cooled(thermal(here.power+geo.heat[k],s.green),geo,k,s):here.k;
+        rows[c.id].inCaldera=here.basin>=0;
+      }
+    }
+    for(let i=0;i<stars.length&&!stats.overlap;i++){
+      for(let j=0;j<i;j++){
+        const a=stars[i],b=stars[j];
+        if((a.x-b.x)**2+(a.y-b.y)**2<((a.a+b.a)/s.spacing)**2){stats.overlap=true;break}
+      }
+    }
+    const {sizes,largest}=components(mask,n,1,new Int32Array(count));
+    stats.largest=largest;stats.groups=sizes.length-1;
+    if(cycle&&geo&&s.iceRoad){
+      for(let k=0;k<count;k++)if(owner[k]>=0&&geo.water[k]&&crossing(cycle.series,k*NDATE,s.date))mask[k]=5;
+    }
+    const routes=corridors(T,mask,n,step*s.spacing);
+    routes.iceLinks=routes.paths.filter(path=>path.some(k=>mask[k]===5)).length;
+    const archive=includePast&&s.evolve?past(s,cells,ext,far,rows):null;
+    return {s,cells,ext,rows,stats,T,best,owner,n,step,x0,y0,routes,archive,geo,cycle};
+  }
+  return {initial,MAX,LIMIT,RT,suitable,calendar,annual,storage,climate,probeClimate,starTerms,orbital,forcing,crossing,NDATE,INTERVAL,substrate,eruptions,land,flood,cover,cooled,nearest,classes,spectral,birthOdds,drawType,well,cuts,stages,luminosity,YEAR_MAX,world,code,closest,extent,sources,point,thermal,outgoing,simulate,profile,flux,mild,broad,corridors};
+}
+</script>
+<script>
+'use strict';
+const C=AtlasCore(),$=id=>document.getElementById(id),clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
+const fmt=(n,p=1)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:p});
+const mi=x=>fmt(x,x<10?2:x<100?1:0)+' mi';
+const square=x=>(x&&x<1?'<1':fmt(x,0))+' mi²';
+const pct=x=>x>0&&x<.001?'<0.1%':x<1&&x>.999?'>99.9%':fmt(100*x,1)+'%';
+const mark=id=>'#'+String(id+1).padStart(2,'0');
+const kelvin=k=>k===0?'No heat':fmt(k-273.15)+'°C';
+const paths={plus:'M12 5v14M5 12h14',minus:'M5 12h14',left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',down:'m6 9 6 6 6-6',close:'M6 6l12 12M6 18 18 6',
+ undo:'M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4',time:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
+ open:'M3 19V5h7l3 3h7v3M3 19l3-8h16l-3 8Z',save:'M12 3v12m5-5-5 5-5-5M4 15v5h16v-5',
+ book:'M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ dice:'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3ZM7 7h.6M16.4 7h.6M7 17h.6m8.8 0h.6M11.7 12h.6',
+ sun:'M12 17a5 5 0 1 0 0-10 5 5 0 1 0 0 10ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+ fit:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',hex:'M12 2 21 7v10l-9 5-9-5V7ZM12 12l9-5M12 12v10m0-10L3 7',
+ land:'M2 19 9 5l4 8 3-6 6 12ZM6 11l3 2 3-2M3 22h18',
+ tune:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h4m4 0h10M8 4v4h4V4ZM13 10v4h4v-4ZM7 16v4h4v-4Z',
+ wind:'M3 8h11a3 3 0 1 0-3-3M2 12h17a2 2 0 1 0-2-2M4 16h9a3 3 0 1 1-3 3'};
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="'+paths[i.dataset.icon]+'"/></svg>');
+const types={red:'M · Red',orange:'K · Orange',sun:'G · Sunlike',white:'F · Yellow-white',dormant:'Dormant',absent:'Absent'};
+const dateText=y=>y===0?'0':(y<0?'−':'+')+fmt(Math.abs(y),0);
+const yrs=n=>fmt(Math.round(n),0)+' yr';
+const sites={red:'#ff8667',orange:'#ffb944',sun:'#fff2b7',white:'#b7e1ff',dormant:'#abc3d4',absent:'#6f8597'};
+const layerList=[
+ ['terrain','Terrain','Oceans & highlands'],['season','Seasons','Seasonal climate'],
+ ['temp','Temperature','Surface temperature'],['biome','Biomes','Climate belts'],['hab','Habitat','Habitable terrain'],
+ ['ice','Cold traps','Atmospheric cold traps'],['source','Influence','Dominant heat source'],['route','Routes','Migration corridors'],['well','Wells','Stellar distribution'],['history','History','Formerly mild lands']
+];
+const biomes=[
+ [57,'Frozen exterior','#212a49'],[61,'Air freezing','#383968'],[79,'Liquid air','#4a5894'],[81.6,'Air liquefying','#647fba'],
+ [133,'CO₂ frost','#87adcd'],[173.15,'Deep freeze','#487b9d'],[213.15,'Extreme polar','#345c85'],
+ [253.15,'Glacial','#558cad'],[273.15,'Subpolar','#69b0b5'],[283.15,'Cool temperate','#458c78'],
+ [293.15,'Temperate','#7fb56e'],[303.15,'Tropical','#b3c366'],[313.15,'Hot subtropical','#daba69'],
+ [333.15,'Extreme desert','#e49853'],[373.15,'Scalding desert','#cb6042'],[1499.99,'Volcanic wasteland','#853b34'],[Infinity,'Molten surface','#ffdc8b']
+];
+const biome=k=>biomes.find((z,i)=>k<z[0]||((z[0]===133||z[0]===81.6)&&z[0]===k));
+const ramp=[[-273,'#141e38'],[-192,'#203053'],[-140,'#29486f'],[-100,'#37698d'],[-60,'#4391a5'],[-20,'#62b7b1'],[0,'#99c69c'],[15,'#d0d58c'],[30,'#f0cb75'],[60,'#ec944f'],[100,'#d35b3f'],[200,'#8f392e'],[350,'#562530']];
+const habPalette=['#203144','#34757e','#a6cd8b','#ae5939'];
+const icePalette=['#302647','#8562a6','#75abdb','#294348','#c48e4d'];
+function rgb(str){const v=parseInt(str.slice(1),16);return [v>>16,(v>>8)&255,v&255]}
+const rampRGB=ramp.map(([k,c])=>[k,rgb(c)]);
+function temperatureColor(k){
+  const t=k-273.15;
+  if(k>=1499.99)return [255,210,125];
+  if(t<=rampRGB[0][0])return rampRGB[0][1];
+  for(let i=1;i<rampRGB.length;i++)if(t<rampRGB[i][0]){
+    const [a,u]=rampRGB[i-1],[b,v]=rampRGB[i],g=(t-a)/(b-a);
+    return u.map((q,j)=>q+(v[j]-q)*g);
+  }
+  return rampRGB[rampRGB.length-1][1];
+}
+function color(k,view){
+  if(view==='temp')return temperatureColor(k);
+  if(view==='biome')return rgb(biome(k)[2]);
+  if(view==='ice')return rgb(icePalette[k<=57?0:k<=81.6?1:k<=133?2:k<273.15?3:4]);
+  if(view==='route')return rgb(k<173.15?'#17283b':k>333.15?'#452e2c':C.mild(k)?'#7fc4a0':'#2d5762');
+  return rgb(habPalette[k<173.15?0:k>333.15?3:C.mild(k)?2:1]);
+}
+const lookups={};
+function lookup(view){
+  if(!lookups[view])lookups[view]=Array.from({length:15001},(_,i)=>color(i/10,view));
+  return lookups[view];
+}
+const influenceColors=['#318b92','#c19154','#8168af','#c46461','#5c8ed4','#92ab5e','#b4608a','#47a885','#af7751','#558ba8','#b297bb','#909bd6'];
+const sourceTint=i=>influenceColors[model.cells[i].tone];
+let cfg=structuredClone(C.initial),selected=4,layer='season',grid=false,markers=true,model,stars,siteIndex;
+const thaw={terrain:true,sea:-400,span:1000000,lookback:1000000,seasons:true,iceRoad:true};
+Object.assign(cfg,thaw);
+let historyList=[],scenario='solstice',view={zoom:1,dx:0,dy:0},task=0,inFlight=false,timer,worker,toastTimer;
+const map=$('map'),ctx=map.getContext('2d'),frame=$('mapFrame');
+let raster,camera,raf=0,fitNext=true;
+function tell(msg){clearTimeout(toastTimer);$('notice').textContent=msg;$('notice').hidden=false;toastTimer=setTimeout(()=>$('notice').hidden=true,3700)}
+function control(host,id,title,min,max,step,unit,log=false){
+  const slot=document.createElement('div');slot.className='control';
+  slot.innerHTML='<div class="between"><label for="'+id+'">'+title+'</label><div class="values"><input data-setting id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="'+step+'"><span>'+unit+'</span></div></div>'+
+    '<input aria-label="'+title+'" type="range" id="slider-'+id+'" min="'+(log?0:min)+'" max="'+(log?1000:max)+'" step="'+(log?1:step)+'">';
+  $(host).append(slot);
+  const field=$(id),slider=$('slider-'+id);
+  field.paint=()=>{
+    const pos=log?Math.log(field.valueAsNumber/min)/Math.log(max/min):(field.valueAsNumber-min)/(max-min);
+    slider.value=log?pos*1000:field.value;
+    slider.style.setProperty('--pos',100*pos+'%');
+    slider.setAttribute('aria-valuetext',field.value+' '+unit);
+  };
+  let changing=false;
+  slider.addEventListener('input',()=>{
+    const v=log?Math.round(min*(max/min)**(+slider.value/1000)):+slider.value;
+    if(v!==cfg[id]){if(!changing){remember();changing=true}changeValue(id,v,125)}
+  });
+  slider.addEventListener('change',()=>{changing=false});
+}
+function pair(host,prefix){
+  $(host).innerHTML='<div class="fieldpair"><label>Diameter (mi)<input data-setting id="'+prefix+'D" type="number" min="0.1" max="100" step="any"></label><label>Surface (K)<input data-setting id="'+prefix+'T" type="number" min="1500" max="10000" step="any"></label></div>';
+}
+control('pitch','spacing','Center spacing',10,20000,1,'mi',true);
+control('orbitFields','swing','Day length variation',0,200,5,'%');
+control('phaseFields','lag','Season offset',0,180,15,'d');
+control('thermalFields','inertia','Heat storage',0,200,5,'%');
+control('hazeFields','cutoff','Daylight threshold',0,50,1,'W/m²');
+control('geoControls','sea','Sea level',-6000,6000,1,'m');
+control('geoControls','fill','Lake fill',0,100,1,'%');
+control('geoControls','relief','Relief',0,180,5,'%');
+control('geoControls','province','Crust scale',.5,8,.1,'hex');
+control('geoControls','erosion','Erosion time',100,5000,50,'kyr');
+control('geoControls','geothermal','Basal heat',0,300,5,'mW/m²');
+control('population','active','Active at year 0',0,100,1,'%');
+control('population','absent','No well',0,100,1,'%');
+control('customMix','hot','G share of births',0,100,1,'%');
+for(const k of C.classes){
+  pair(k+'Fields',k);
+  $('lifeInputs').insertAdjacentHTML('beforeend','<div class="between"><label for="'+k+'Life" style="color:'+sites[k]+'">'+types[k]+'</label><input type="number" id="'+k+'Life" min="10000" max="10000000" step="1" data-setting></div>');
+}
+control('height','rise','Peak height',1,80,.5,'×');
+control('heat','green','Greenhouse strength',0,120,5,'%');
+control('heat','wind','Solar heat carried',0,60,1,'%');
+control('heat','vent','Caldera heat carried',0,50,1,'%');
+control('fixed','reach','Transport distance',10,20000,1,'mi',true);
+const settings=[...document.querySelectorAll('[data-setting]')];
+function remember(){
+  historyList.push([structuredClone(cfg),selected,scenario,layer]);
+  if(historyList.length>36)historyList.shift();
+  $('undo').disabled=false;
+}
+let origin=0,sliding=false,probe=null;
+const seasonsText=['Spring','Summer','Autumn','Winter'];
+const dayName=j=>'Day '+(1+15*j);
+function syncSeason(){
+  const on=cfg.seasons,day=cfg.date;
+  $('dateBar').hidden=!on||layer==='history';
+  $('seasonView').hidden=layer!=='season';
+  $('stage').classList.toggle('inYear',on);
+  $('annualInputs').hidden=!on;
+  $('dateDay').textContent=dayName(day);
+  $('date').style.setProperty('--pos',100*day/23+'%');
+  $('date').setAttribute('aria-valuetext',dayName(day));
+  $('dateLabel').textContent=!on?'Equinox · 12 h of daylight':layer==='history'?'Historical mean heating':dayName(day)+' / 360 · '+seasonsText[Math.floor(day/6)];
+  $('iceRoad').disabled=$('mixed').disabled=!cfg.terrain;
+  $('iceNote').textContent=cfg.terrain?'Campaign rule for sustained freezes. Paths change with the date.':'Enable terrain to model water and ice.';
+  $('cycleCSV').hidden=!on||layer==='history';
+  document.querySelectorAll('[data-quarter]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.quarter===day));
+}
+function setDay(j){
+  const d=(j+24)%24;
+  if(cfg.date!==d){remember();cfg.date=d;syncInputs();request(0)}
+}
+let daySlide=false;
+$('date').oninput=e=>{
+  if(!daySlide){remember();daySlide=true}
+  cfg.date=+e.target.value;syncSeason();request(85);
+};
+$('date').onchange=()=>{daySlide=false;request(0)};
+$('aheadDay').onclick=()=>setDay(cfg.date+1);
+$('backDay').onclick=()=>setDay(cfg.date-1);
+document.querySelectorAll('[data-quarter]').forEach(btn=>btn.onclick=()=>setDay(+btn.dataset.quarter));
+function syncDate(){
+  const s=cfg.span,slider=$('scrub');
+  if(Math.abs(origin-cfg.year)>s)origin=cfg.year;
+  origin=clamp(origin,-C.YEAR_MAX+s,C.YEAR_MAX-s);
+  slider.min=origin-s;slider.max=origin+s;slider.value=cfg.year;
+  slider.style.setProperty('--pos',100*(cfg.year-slider.min)/(2*s)+'%');
+  $('firstYear').textContent=dateText(origin-s);$('lastYear').textContent=dateText(origin+s);
+  $('timeline').classList.toggle('off',!cfg.evolve);
+  $('earlier').disabled=cfg.year<=-C.YEAR_MAX;$('later').disabled=cfg.year>=C.YEAR_MAX;
+  $('earlier').title='Back '+yrs(s/100);$('later').title='Forward '+yrs(s/100);
+  $('lives').hidden=!cfg.evolve;
+  $('active').parentElement.parentElement.querySelector('label').textContent=cfg.evolve?'Active at year 0':'Active wells';
+  $('historyBar').hidden=layer!=='history';
+}
+function visit(year,center=false){
+  year=clamp(Math.round(year),-C.YEAR_MAX,C.YEAR_MAX);
+  if(center)origin=year;
+  if(year!==cfg.year){remember();cfg.year=year;syncInputs();request(0)}
+  else syncDate();
+}
+$('scrub').oninput=e=>{
+  if(!sliding){remember();sliding=true}
+  cfg.year=+e.target.value;
+  $('year').value=cfg.year;syncDate();request(115);
+};
+$('scrub').onchange=()=>{sliding=false;request(0)};
+$('earlier').onclick=()=>visit(cfg.year-cfg.span/100);
+$('later').onclick=()=>visit(cfg.year+cfg.span/100);
+$('zero').onclick=()=>visit(0,true);
+$('prior').onclick=()=>{const c=model.cells[selected];visit(c.phaseStart-1,true)};
+$('after').onclick=()=>visit(model.cells[selected].phaseEnd,true);
+function syncInputs(){
+  for(const field of settings){
+    const val=cfg[field.id];
+    if(field.type==='checkbox')field.checked=val;
+    else if(field.value!==String(val))field.value=val;
+    if(field.paint)field.paint();
+  }
+  if(!cfg.seasons&&layer==='season'){layer='temp';raster=null}
+  if(!cfg.terrain&&layer==='terrain'){layer='temp';raster=null}
+  if(!cfg.terrain&&cfg.metric===2)cfg.metric=0;
+  $('metric').value=cfg.metric;$('metric').options[2].disabled=!cfg.terrain;
+  $('terrainBar').hidden=layer!=='terrain';
+  $('geoControls').hidden=$('geoExplain').hidden=!cfg.terrain;
+  $('oceanRange').value=$('oceanLevel').value=cfg.sea;
+  $('oceanRange').style.setProperty('--pos',100*(cfg.sea+6000)/12000+'%');
+  if(!cfg.evolve&&layer==='history'){layer='temp';raster=null}
+  syncDate();syncSeason();
+  $('customMix').hidden=cfg.mix!==1;
+  const odds=cfg.mix===0?C.birthOdds:cfg.mix===1?[1-cfg.hot/100,0,cfg.hot/100,0]:C.classes.map((k,j)=>+(j===cfg.mix-2));
+  $('populationMix').innerHTML=C.classes.map((k,j)=>'<div><b style="color:'+sites[k]+'">'+C.spectral[k]+'</b>'+pct(odds[j])+'</div>').join('');
+  $('mixNote').textContent=!cfg.evolve?'Fixed stars use the selected type distribution.':cfg.mix===0?'Estimated birth odds among these four types. Long-lived stars accumulate over time.':'Applies to seeded stars and subsequent births.';
+  $('fixed').hidden=cfg.linked;$('sample').value=scenario;
+  $('dormant').textContent=(100-cfg.active-cfg.absent)+'% dormant';
+  const pins=Object.keys(cfg.edits).length;
+  $('pinned').hidden=!pins;
+  $('pinned').textContent=pins+' manual '+(pins===1?'override':'overrides')+' kept across seeds.';
+  document.querySelectorAll('[data-count]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.count===cfg.count));
+}
+let changingSea=false;
+$('oceanRange').oninput=e=>{
+  if(!changingSea){remember();changingSea=true}
+  changeValue('sea',+e.target.value,115);
+};
+$('oceanRange').onchange=()=>{changingSea=false;request(0)};
+$('oceanLevel').onchange=e=>{
+  if(e.target.value&&e.target.validity.valid){
+    if(+e.target.value!==cfg.sea){remember();changeValue('sea',+e.target.value)}
+  }else{tell('Sea level must be between −6,000 and 6,000 m.');syncInputs()}
+};
+$('oceanLevel').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+function changeValue(id,val,wait=30){
+  cfg[id]=val;
+  if(id==='span'||id==='year')origin=cfg.year;
+  if(id==='evolve'&&!val)origin=cfg.year=0;
+  if(id==='span'){syncInputs();return}
+  if(id==='terrain'&&val)layer='terrain';
+  if(id==='seasons'&&val)layer='season';
+  if(id==='seasonView'&&model?.cycle&&$('busy').hidden){
+    model.s.seasonView=val;raster=null;syncInputs();overview();legend();paint();return;
+  }
+  if(id==='atlas'&&model?.geo&&$('busy').hidden){
+    model.s.atlas=val;raster=null;syncInputs();overview();legend();paint();return;
+  }
+  if(id==='metric'&&model?.archive&&$('busy').hidden){
+    model.s.metric=val;raster=null;syncInputs();legend();paint();return;
+  }
+  if(id==='active'&&cfg.absent>100-val)cfg.absent=100-val;
+  if(id==='absent'&&cfg.active>100-val)cfg.active=100-val;
+  if(id==='count'){probe=null;selected=Math.min(selected,cfg.count-1);fitNext=true}
+  scenario='custom';syncInputs();request(wait);
+}
+for(const el of settings){
+  if(el.id==='date')continue;
+  el.addEventListener('change',()=>{
+    const id=el.id;
+    let value=el.type==='checkbox'?el.checked:el.type==='text'?el.value.trim():Number(el.value);
+    if(el.value===''||value===''||!el.validity.valid){
+      tell('Use a valid '+(el.type==='text'?'seed.':'value between '+el.min+' and '+el.max+'.'));syncInputs();return
+    }
+    if(cfg[id]!==value){remember();changeValue(id,value)}
+  });
+  if(el.type==='number'||el.type==='text')el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()});
+}
+document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{
+  if(+b.dataset.count!==cfg.count){remember();changeValue('count',+b.dataset.count)}
+});
+function useScenario(key){
+  remember();
+  const presets={
+    solstice:{...thaw},
+    midnight:{...thaw,seed:'7722',spacing:160,lag:180,cutoff:3,date:0,seasonView:1},
+    shore:{terrain:true,sea:-400,span:1000000,lookback:1000000},
+    icefield:{terrain:true,seed:'1757',atlas:1,year:130000,sea:150,span:100000,lookback:1000000},
+    fading:{},
+    four:{seed:'987',spacing:1800,active:30,count:37,res:384,span:100000,lookback:250000,
+      edits:{1:{kind:'red',d:1.5,t:3000,age:.8},3:{kind:'orange',d:7,t:4600,age:.95},
+         5:{kind:'sun',d:10,t:5800,age:.11},22:{kind:'white',d:14,t:6550,age:.32}}},
+    cluster:{seed:'7722',spacing:150,evolve:false,mix:2},
+    six:{seed:'7722',count:7,active:100,absent:0,spacing:100,edits:{0:{kind:'dormant'}},evolve:false,mix:2},
+    mixed:{seed:'2470',count:37,active:36,mix:1,hot:14,spacing:1300,res:384,evolve:false},
+    one:{count:1,active:100,absent:0,mix:2,spacing:220,evolve:false},
+    large:{count:1,active:100,absent:0,mix:4,spacing:5000,evolve:false}
+  };
+  cfg={...structuredClone(C.initial),...presets[key]};
+  origin=0;probe=null;
+  layer=cfg.seasons?'season':cfg.terrain?'terrain':'temp';
+  $('ground').open=cfg.terrain&&!cfg.seasons;$('weather').open=cfg.seasons;
+  scenario=key;selected=key==='solstice'?4:0;fitNext=true;syncInputs();request(0);
+}
+$('sample').onchange=e=>useScenario(e.target.value);
+$('defaults').onclick=()=>useScenario('solstice');
+$('roll').onclick=()=>{remember();changeValue('seed',String(crypto.getRandomValues(new Uint32Array(1))[0]))};
+$('undo').onclick=()=>{
+  if(!historyList.length)return;
+  const old=cfg.count;
+  [cfg,selected,scenario,layer]=historyList.pop();probe=null;origin=cfg.year;fitNext=old!==cfg.count;
+  $('undo').disabled=!historyList.length;syncInputs();request(0);
+};
+function edit(data,age=.5){
+  remember();
+  if(data===null)delete cfg.edits[selected];
+  else cfg.edits[selected]={...data,year:cfg.year,age};
+  scenario='custom';syncInputs();request(0);
+}
+$('kind').onchange=e=>{
+  const kind=e.target.value;
+  edit(C.classes.includes(kind)?{kind,d:cfg[kind+'D'],t:cfg[kind+'T']}:{kind});
+};
+['siteD','siteT','siteAge'].forEach(id=>{
+  $(id).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+  $(id).onchange=()=>{
+    const c=model.cells[selected];
+    if(!c||!$('busy').hidden){inspector();return}
+    const inputs=c.live?[$('siteD'),$('siteT')]:[];
+    if(cfg.evolve)inputs.push($('siteAge'));
+    if(!inputs.every(i=>i.value&&i.validity.valid)){
+      tell('Use 0.1–100 miles, 1,500–10,000 K and an age from 0 to below 100%.');inspector();return
+    }
+    const age=id==='siteAge'?+$('siteAge').value/100:c.end?c.age/(c.end-c.begin-1):.5;
+    const data={kind:c.kind};
+    if(c.live){data.d=+$('siteD').value;data.t=+$('siteT').value}
+    edit(data,age);
+  };
+});
+$('release').onclick=()=>edit(null);
+function inspect(id){
+  if(!model||id>=cfg.count||id>=model.cells.length)return;
+  selected=id;if(probe?.id!==id)probe=null;inspector();paint();
+}
+$('prev').onclick=()=>inspect((selected+cfg.count-1)%cfg.count);
+$('next').onclick=()=>inspect((selected+1)%cfg.count);
+$('locate').onclick=()=>{
+  if(!model||!model.cells[selected])return;
+  const c=model.cells[selected];view.zoom=clamp(Math.min(camera.w,camera.h)*.65/camera.base,1,48);
+  view.dx=(model.ext.x-c.x)*view.zoom*camera.base;view.dy=(model.ext.y-c.y)*view.zoom*camera.base;paint();
+  if(innerWidth<981)$('stage').scrollIntoView({behavior:'smooth'});
+};
+function metrics(arr){return arr.map(([label,v])=>'<div><span>'+label+'</span><b>'+v+'</b></div>').join('')}
+function landAt(x,y){
+  const {geo:g,s,T}=model;
+  const k=C.nearest(model,x,y),wet=g.water[k],state=g.cover[k];
+  const h=g.z[k]-s.sea;
+  const line=meters(h)+(state===8?' bed · Boil-off risk':wet?' bed · '+meters(g.depth[k])+' depth':' elevation');
+  const ice=!model.cycle&&state>=3&&state<=6?Math.min(g.depth[k],651*Math.log(273.15/Math.max(.001,T[k]))/Math.max(g.heat[k],1e-9)):0;
+  const origin=g.origin[k];
+  const message=origin<0?'Background crust':(g.change[k]<0?'Subsidence':'Uplift')+' · Well '+mark(origin)+
+    (g.age[k]>0?' dark for '+yrs(g.age[k]-1):' active');
+  return '<b>'+surfaceNames[state]+'</b> · '+kelvin(T[k])+'<br>'+line+
+    (ice?'<br>'+meters(ice)+' ice · '+meters(g.depth[k]-ice)+' liquid':'')+
+    '<span class="teal">'+message+'</span>';
+}
+function groundInspector(c,point,row){
+  const show=model.geo&&['history','terrain'].includes(layer);
+  $('mapSample').hidden=!show;
+  $('rocks').hidden=!show||layer!=='terrain'||!model.s.evolve||c.kind==='absent';
+  if(!show)return;
+  $('mapSample').innerHTML=landAt(point.x,point.y)+(row.n?'<br>Sea '+pct(row.sea/row.n)+' · Lakes '+pct(row.lake/row.n)+' of hex':'');
+  if(!$('rocks').hidden){
+    const past=C.eruptions(model.s,c);
+    const stamp=y=>'<button type="button" data-epoch="'+y+'" '+(Math.abs(y)>C.YEAR_MAX?'disabled':'')+'>'+dateText(y)+'</button>';
+    $('deposits').innerHTML='<div class="event"><span></span><small>Birth</small><small>Goes dark</small></div>'+past.map(v=>
+      '<div class="event"><span style="color:'+sites[v.kind]+'">'+C.spectral[v.kind]+'</span>'+stamp(v.birth)+stamp(v.death)+'</div>').join('');
+  }
+}
+$('deposits').onclick=e=>{if(e.target.hasAttribute('data-epoch'))visit(+e.target.dataset.epoch,true)};
+function inspector(){
+  if(!model)return;
+  const c=model.cells[selected],row=model.rows[selected];if(!c)return;
+  $('selectedTitle').textContent='Hex '+mark(c.id);
+  $('coords').textContent='q '+c.q+'  ·  r '+c.r+(cfg.edits[c.id]?'  ·  pinned':'  ·  seeded');
+  $('kind').value=c.kind;$('siteFields').hidden=!c.live;
+  $('timeCard').hidden=$('ageEdit').hidden=c.begin===null;
+  if(c.begin!==null){
+    $('siteAge').value=Math.min(99.99999,100*c.position).toFixed(5).replace(/\.?0+$/,'');
+    $('lifeHead').innerHTML='<strong style="color:'+sites[c.kind]+'">'+(c.live?C.spectral[c.kind]+' · ':'')+c.phase+'</strong><span>'+(c.live?fmt(c.gain,3)+'× power':C.spectral[c.upcoming]+' next')+'</span>';
+    $('lifeTrack').style.background=c.live?'linear-gradient(to right,#ec7559 1%,#dda35c 1% 6%,#468883 6% 90%,#d98150 90% 97%,#865d92 97%)':'#41536a';
+    $('lifeTrack').firstChild.style.left=100*c.position+'%';
+    $('lifeText').innerHTML=(c.live?'Born ':'Dark since ')+dateText(c.begin)+' · '+yrs(c.age)+' elapsed<br>'+
+      (c.live?'Goes dark ':'Next birth ')+dateText(c.end)+' · '+yrs(c.end-model.s.year)+' left'+
+      (c.phase==='Formation'?'<br>Rim uplift '+pct(c.uplift)+' · Gas release '+pct(c.ventPulse)+' of peak':'');
+    $('prior').disabled=c.phaseStart<=-C.YEAR_MAX;
+    $('after').disabled=c.phaseEnd>C.YEAR_MAX;
+    $('prior').title='Last year of prior stage · '+dateText(c.phaseStart-1);
+    $('after').title='Next stage begins · '+dateText(c.phaseEnd);
+  }
+  chartYear();
+  const point=probe&&probe.id===selected?probe:c;
+  groundInspector(c,point,row);
+  $('pastProbe').innerHTML=layer==='history'&&model.archive?'<b>'+(point===c?'Near hex center':'At selected sample')+'</b><br>'+traceAt(point.x,point.y)+
+    (row.traces?'<br>'+pct(row.pastOnly/row.traces)+' of hex formerly in range':''):'';
+  const manual=cfg.edits[c.id];
+  if(manual&&cfg.evolve)$('coords').textContent+=' at '+dateText(manual.year??0);
+  $('release').hidden=!cfg.edits[c.id];
+  $('prev').disabled=$('next').disabled=cfg.count<2;
+  if(c.live){
+    if(document.activeElement!==$('siteD'))$('siteD').value=c.d;
+    if(document.activeElement!==$('siteT'))$('siteT').value=c.t;
+  }
+  $('centerValue').innerHTML='<strong>'+(row.inCaldera?'Molten caldera':kelvin(row.center)+' at center')+'</strong>'+
+   (row.n?pct(row.warm/row.n)+' habitable · '+pct(row.mild/row.n)+' mild':'Below sampling resolution');
+  $('detail').innerHTML=c.live?'Caldera radius <b>'+mi(c.a)+'</b><br>Peak height <b>'+mi(c.h)+'</b>':'<span>'+types[c.kind]+' · '+(row.center===0?'No active heat source':biome(row.center)[1])+'</span>';
+  if(c.live&&model.cycle){
+    const group=C.starTerms(c,model.s).group;
+    $('detail').innerHTML+='<br>Cycle '+(group?'B':'A')+' · '+dayText(model.cycle.calendar.light[group+1][model.s.date]);
+  }
+}
+function overview(){
+  const {stats:g,routes:r,s}=model,b=g.samples,area=x=>square(x*g.area/b);
+  $('rangeTitle').textContent=(model.geo?'Land in range':'Habitable range')+' · −100 to 60°C';
+  $('yearStats').hidden=!model.cycle||layer==='history';
+  if(model.cycle){
+    const list=[['24 h daylight',pct(g.polarDay/b)],['24 h local night',pct(g.polarNight/b)]];
+    if(layer==='season')list.push(['Swing ≥60°C',pct(g.unstable/b)],['Growing ≥90 d',pct(g.productive/b)]);
+    if(model.geo&&['season','route'].includes(layer))list.push(['Open water today',pct(g.open/b)],['Seasonal open water',pct(g.seasonalSea/b)]);
+    $('yearStats').innerHTML=metrics(list);
+  }
+  $('coastStats').hidden=!model.geo;
+  if(model.geo){
+    const values=[['Ocean',pct(g.sea/b)],['Inland lakes',pct(g.lake/b)]];
+    if(layer==='terrain'){
+      if(s.atlas===0)values.push(['Highest ground',meters(g.high)],['Deepest basin',meters(g.deep)]);
+      else if(s.atlas===1)values.push(['Ice over liquid',pct(g.under/b)],['Frozen to bed',pct((g.ice-g.under)/b)],['Glacier potential',pct(g.glacier/b)],['Steam zones',pct(g.steam/b)]);
+      else values.push(['Extinct well relief',pct(g.old/b)],['Erosion time',yrs(s.erosion*1000)]);
+    }
+    $('coastStats').innerHTML=metrics(values);
+  }
+  $('livecount').textContent=g.active+' / '+s.count+' active';
+  $('mainValue').textContent=pct(g.warm/b);$('mainArea').textContent=area(g.warm);
+  const categories=[[g.mild,'#a6cd8b'],[g.warm-g.mild,'#34757e'],[g.frost,'#87adcd'],[b-g.warm-g.frost,'#394c5b']];
+  $('strip').innerHTML=categories.map(z=>'<span style="width:'+z[0]/b*100+'%;background:'+z[1]+'"></span>').join('');
+  $('strip').title='Mild · Other habitable · CO₂ frost risk · Other terrain';
+  $('counts').innerHTML=metrics([['Mild · 0 to 30°C',pct(g.mild/b)],['CO₂ frost risk',pct(g.frost/b)],['Liquid air risk',pct(g.collapse/b)],['Sample area',square(g.area)]]);
+  $('links').innerHTML=metrics([['Habitable regions',fmt(g.groups)],['Largest region',area(g.largest)],['Mild regions',fmt(r.pop)],['Migration links',fmt(r.paths.length)],['Mean link length',r.paths.length?mi(r.mean):'—']]);
+  if(model.cycle&&model.geo)$('links').innerHTML+=metrics([['Links over ice',fmt(r.iceLinks)]]);
+  const a=model.archive;
+  $('historyInfo').hidden=layer!=='history'||!a;
+  if(a)$('historyInfo').innerHTML='<b>'+pct(a.pastOnly/a.traces)+' formerly '+(s.range?'in range':'mild')+'</b><br>'+
+    square(a.pastOnly*g.area/a.traces)+' outside the range today.<br>'+(model.geo?square(a.underwater*g.area/a.traces)+' now submerged.<br>':'')+a.steps+' intervals of ≈'+yrs(a.dt)+' · '+a.n+'² grid'+
+    (a.n<96?'<br>Coarse survey. Small belts may be missed.':'');
+  const note=!g.active?(model.geo?'No active suns. Only ground heat remains.':'No active suns. There is no background heater.'):g.overlap?'Calderas overlap. Try wider spacing or smaller suns.':g.warm===0?'No sampled terrain in the broad range. Check the spacing and sun types.':'';
+  const small=r.tiny?r.tiny+' of '+r.pop+' mild regions have fewer than four samples. Treat route counts as provisional.':'';
+  const skipped=model.rows.filter(row=>!row.n).length;
+  const coarse=skipped?fmt(skipped)+' hexes lack coverage samples. Center temperatures are still calculated.':'';
+  $('rightNote').textContent=[note,coarse,small].filter(Boolean).join(' ');$('rightNote').hidden=!note&&!small&&!coarse;
+  $('sampling').textContent=g.res+' × '+g.res+' used · '+mi(g.cell)+' per sample.'+(g.res<s.res?' Capped for local performance.':'')+
+    (stars.some(c=>g.cell>3.4*c.d/1.5*(c.t/3000)**2)?' Narrow belts may be missed.':'');
+  $('mapSub').textContent=s.count+(s.count===1?' hex':' hexes')+' · '+fmt(s.spacing,0)+' mi spacing'+(s.evolve?' · Year '+dateText(s.year):'');
+  if(model.cycle)$('mapSub').textContent+=layer==='history'?' · Mean heating':' · '+dayName(s.date);
+  inspector();
+}
+function request(wait=60){
+  clearTimeout(timer);const id=++task;
+  if(inFlight&&worker){worker.terminate();worker=null;inFlight=false}
+  $('busy').hidden=false;$('busy').textContent=layer==='history'?'Sampling past climates…':'Calculating…';
+  $('cycleCSV').disabled=$('png').disabled=$('csv').disabled=true;
+  $('readout').style.display='none';
+  timer=setTimeout(()=>launch(id),wait);
+}
+function launch(id){
+  const config=structuredClone(cfg),past=layer==='history';
+  const fallback=()=>{
+    if(id!==task)return;
+    if(worker)worker.terminate();worker=null;
+    try{finish(C.simulate(config,past),id)}
+    catch(err){$('busy').textContent='Could not compute. Try a smaller sample.';console.error(err)}
+  };
+  try{
+    if(!worker){
+      const code=AtlasCore.toString()+';const engine=AtlasCore();onmessage=e=>{const result=engine.simulate(e.data.config,e.data.past);postMessage({id:e.data.id,result},[result.T.buffer])}';
+      const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+      try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+    }
+    worker.onmessage=e=>finish(e.data.result,e.data.id);
+    worker.onerror=e=>{e.preventDefault();fallback()};
+    inFlight=true;worker.postMessage({id,config,past});
+  }catch(error){fallback()}
+}
+function finish(result,id){
+  if(id!==task)return;
+  inFlight=false;model=result;
+  stars=C.sources(model.cells,model.s,(Math.max(model.ext.w,model.ext.h)+1)*model.s.spacing*2);
+  siteIndex=new Map(model.cells.map(c=>[C.code(c.q,c.r),c.id]));
+  stars.forEach((c,i)=>model.cells[c.id].tone=i%influenceColors.length);
+  if(fitNext){view={zoom:1,dx:0,dy:0};fitNext=false}
+  pickFirstSample();raster=null;overview();legend();paint();
+  $('busy').hidden=true;$('png').disabled=$('csv').disabled=false;
+}
+
+const relicPalette=['#172839','#695477','#b67266','#eba65f','#ffe3a0','#61c6b7'];
+const timePalette=['#172839','#3d5872','#427f8b','#78b6a3','#d7d998','#ffd089'];
+function traceAt(x,y){
+  const a=model.archive;
+  if(!a)return '';
+  const i=clamp(Math.round((x-a.x0)/a.step),0,a.n-1)+a.n*clamp(Math.round((y-a.y0)/a.step),0,a.n-1);
+  const ago=model.s.lookback-Math.floor((a.last[i]-.5)*a.dt);
+  const latest=a.now[i]?'In range now':a.hits[i]?'Last sampled in range '+yrs(ago)+' ago':'No time in range detected';
+  return (a.drowned[i]?'Now submerged<br>':'')+latest+'<br>≈'+yrs(a.hits[i]*a.dt)+' total in '+yrs(model.s.lookback);
+}
+function historyRaster(){
+  const a=model.archive,canvas=document.createElement('canvas');
+  canvas.width=canvas.height=a.n;
+  const context=canvas.getContext('2d'),pixels=context.createImageData(a.n,a.n);
+  const colors=(model.s.metric===2?['#152332','#a58c61','#50d0e2','#72b47e']:model.s.metric?timePalette:relicPalette).map(rgb);
+  for(let i=0;i<a.hits.length;i++){
+    const portion=a.hits[i]/a.steps,age=1-(a.last[i]-.5)/a.steps;
+    const index=model.s.metric===2?(a.now[i]?3:a.drowned[i]?2:a.hits[i]?1:0):model.s.metric?(!portion?0:portion<.1?1:portion<.3?2:portion<.6?3:portion<.9?4:5):
+      (a.now[i]?5:!a.last[i]?0:age>.6?1:age>.3?2:age>.1?3:4);
+    pixels.data.set(colors[index],4*i);pixels.data[4*i+3]=255;
+  }
+  context.putImageData(pixels,0,0);
+  return canvas;
+}
+const meters=v=>fmt(Math.round(v),0)+' m';
+const surfaceNames=['Dry land','Open sea','Inland lake','Sea ice over liquid','Ice-covered lake','Sea frozen to bed','Lake frozen to bed','Glacier potential','Steam zone','Freezing or thawing'];
+const waterPalette=['#41513e','#185383','#35b8b0','#78bad9','#8ae3d3','#d7e7fa','#d7e7fa','#efebdc','#eb8056','#b2adb9'];
+const geoColors=['#344454','#ec9250','#d5b46a','#84b7a0','#5e7c91','#865979'];
+const reliefKey=[['Deep sea','#113054'],['Shelf','#3c9eae'],['Lake','#5bcabe'],['Lowland','#719557'],['1,500 m','#c7b074'],['3,000 m','#ac7758'],['5,000 m+','#f2eee7']];
+function palette(stops,offset,length){
+  const out=[],colors=stops.map(([height,col])=>[height,rgb(col)]);
+  for(let i=0,j=1;i<length;i++){
+    const h=i-offset;
+    while(j<colors.length-1&&h>colors[j][0])j++;
+    const [a,u]=colors[j-1],[b,v]=colors[j],p=clamp((h-a)/(b-a),0,1);
+    out.push(u.map((q,k)=>Math.round(q+(v[k]-q)*p)));
+  }
+  return out;
+}
+const landColor=palette([[0,'#a4b972'],[400,'#719557'],[900,'#84965a'],[1500,'#c7b074'],[2300,'#bc905f'],[3000,'#ac7758'],[3800,'#856454'],[4750,'#c9b9a4'],[5300,'#f2eee7']],0,5500);
+const bathColor=palette([[0,'#70c5b8'],[400,'#3c9eae'],[1400,'#29678b'],[3200,'#173f67'],[5400,'#113054'],[7200,'#0a1d3c']],0,7300);
+const waterRGB=waterPalette.map(rgb),geoRGB=geoColors.map(rgb);
+const landViews=['Oceans & highlands','Water & ice','Volcanic landforms'];
+function terrainRaster(){
+  const {n,geo:g,s,owner}=model,canvas=document.createElement('canvas');
+  const mult=Math.max(2,Math.floor(980/n)),size=n*mult;
+  canvas.width=canvas.height=size;
+  const context=canvas.getContext('2d'),pixels=context.createImageData(size,size),buf=pixels.data;
+  // Fictitious northwest cartographic light. It does not affect climate.
+  const z=g.z,scale=clamp(.016/model.step,.4,2.2);
+  for(let i=0,p=0;i<size;i++){
+    const yy=clamp((i+.5)/mult-.5,0,n-1.001),y=yy|0,v=yy-y;
+    for(let j=0;j<size;j++,p+=4){
+      const xx=clamp((j+.5)/mult-.5,0,n-1.001),x=xx|0,u=xx-x,k=y*n+x;
+      const a=z[k],b=z[k+1],c=z[k+n],d=z[k+n+1],m=a+(b-a)*u,l=c+(d-c)*u;
+      const h=m+(l-m)*v-s.sea,dx=((b-a)*(1-v)+(d-c)*v),dy=l-m;
+      let t=k+(u>=.5?1:0)+(v>=.5?n:0);
+      if(owner[t]<0){
+        if(owner[k]>=0)t=k;
+        else if(owner[k+1]>=0)t=k+1;
+        else if(owner[k+n]>=0)t=k+n;
+        else if(owner[k+n+1]>=0)t=k+n+1;
+      }
+      const wet=g.water[t],state=g.cover[t];
+      const slope=Math.sqrt(180000/(scale*scale)+dx*dx+dy*dy);
+      let light=1+.43*(dx+dy)/slope;
+      let col;
+      if(s.atlas===2){
+        const age=g.age[t];
+        col=geoRGB[age<0?0:g.change[t]<0?5:age===0?1:age<=250000?2:age<=1000000?3:4];
+        light=.55+.4*Math.min(1,Math.abs(g.change[t])/700)+.46*(light-1);
+        if(age<0)light+=.36;
+      }else if(s.atlas===1){
+        col=waterRGB[state];
+        if(wet)light=1+.15*(light-1);
+      }else{
+        const sea=wet===1||(h<0&&(!wet||owner[t]<0)&&(g.water[k]===1||g.water[k+1]===1||g.water[k+n]===1||g.water[k+n+1]===1));
+        if(sea&&h<0){
+          col=bathColor[Math.min(7299,-h|0)];light=1+.19*(light-1);
+          if(-h<55)light=1.24;
+        }else if(wet===2){
+          col=[82,198,185];light=1-.35*Math.min(1,g.depth[t]/1000);
+        }else{
+          col=landColor[clamp(h|0,0,5499)];
+          const delta=Math.abs(h-500*Math.round(h/500));
+          if(delta<Math.min(60,(Math.abs(dx)+Math.abs(dy))*.5/mult))light*=.84;
+        }
+      }
+      buf[p]=col[0]*light;buf[p+1]=col[1]*light;buf[p+2]=col[2]*light;buf[p+3]=255;
+    }
+  }
+  context.putImageData(pixels,0,0);return canvas;
+}
+const seasonTitles=['Seasonal temperature','Local daylight','Annual high','Annual low','Temperature swing','Growing days','Land travel days','Open-water days','Ice crossing days'];
+const skyColors=['#131833','#393669','#79679c','#dda277','#f4ce7e','#fff3b5'];
+const deltaColors=['#25425f','#468397','#7cbfa8','#dcb46a','#cf6a47','#973742'];
+const dayColors=['#263043','#535b7a','#367b8c','#45ad98','#a9cf80','#ffe1a1'];
+const nonTarget='#0c1a27';
+const tempView=()=>layer==='temp'||layer==='season'&&[0,2,3].includes(model.s.seasonView);
+function annualKey(view){
+  const labels=view===1?['Night','<6 h','6–12 h','12–18 h','18–24 h','24 h']:
+    view===4?['<10°C','10–25°C','25–40°C','40–60°C','60–90°C','≥90°C']:
+    ['None','1–89 d','90–179 d','180–269 d','270–359 d','360 d'];
+  const colors=view===1?skyColors:view===4?deltaColors:dayColors;
+  const list=labels.map((label,i)=>[label,colors[i]]);
+  if(view>=5)list.push([view>=7?'Land':'Water',nonTarget]);
+  return list;
+}
+function annualRaster(){
+  const {cycle:a,geo,n,s}=model,view=s.seasonView;
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=n;
+  const ctx=canvas.getContext('2d'),p=ctx.createImageData(n,n);
+  const colors=annualKey(view).map(pair=>rgb(pair[1]));
+  for(let k=0;k<n*n;k++){
+    let i;
+    if(view===1){
+      const hours=a.calendar.light[a.seen[k]][s.date];
+      i=hours===0?0:hours<6?1:hours<12?2:hours<18?3:hours<23.99999?4:5;
+    }else if(view===4){
+      const delta=a.high[k]-a.low[k];
+      i=delta<10?0:delta<25?1:delta<40?2:delta<60?3:delta<90?4:5;
+    }else if(!!geo?.water[k]!== (view>=7))i=6;
+    else{
+      const d=view===5?a.grow[k]:view===6?a.walk[k]:view===7?a.sail[k]:a.frozen[k];
+      i=!d?0:d<90?1:d<180?2:d<270?3:d<360?4:5;
+    }
+    p.data.set(colors[i],k*4);p.data[k*4+3]=255;
+  }
+  ctx.putImageData(p,0,0);
+  return canvas;
+}
+const seasonHints=['Select a point to see its year · Click the chart to change date',
+  'Longest overlapping local day · All wells share noon',
+  'Warmest snapshot at each location · Dates can differ',
+  'Coldest snapshot at each location · Dates can differ',
+  'Annual high minus annual low · Red marks swings of at least 90°C',
+  'Dry land · 5–35°C with at least 8 hours of local daylight',
+  'Dry land within −100 to 60°C · Total days per year',
+  'Ice-free water above 0°C and below 100°C · Total days per year',
+  'Water below −5°C for two steps · Campaign travel estimate'];
+function weatherIndex(){
+  const c=model.cells[selected];
+  const pt=probe&&probe.id===selected?probe:c;
+  return C.nearest(model,pt.x,pt.y);
+}
+function dayText(hours){
+  return hours===0?'24 h night':hours===24?'24 h day':fmt(hours,1)+' h daylight';
+}
+function seasonRead(k){
+  const {cycle:a,s,geo}=model,j=s.date;
+  return dayText(a.calendar.light[a.seen[k]][j])+'<br>'+kelvin(a.low[k])+' to '+kelvin(a.high[k])+'<br>'+
+    (geo?.water[k]?a.sail[k]+' d open · '+a.frozen[k]+' d ice routes':a.grow[k]+' d growing · '+a.walk[k]+' d travel');
+}
+function chartYear(){
+  const {cycle:a,s,geo}=model,wrap=$('yearPlot');
+  wrap.hidden=!a||layer==='history';
+  if(wrap.hidden)return;
+  const k=weatherIndex(),offset=k*24,light=a.calendar.light[a.seen[k]],wet=geo?.water[k];
+  if(model.owner[k]!==selected){wrap.textContent='No climate sample for this hex at the current resolution.';$('cycleCSV').disabled=true;return}
+  $('cycleCSV').disabled=false;
+  const lo=a.low[k],hi=a.high[k],gap=Math.max(3,hi-lo),now=s.date;
+  const X=j=>5+j*9,Y=t=>10+54*((lo+hi+gap)/2-t)/gap;
+  const x=X(now),temp=a.series[offset+now];
+  const tag=geo?surfaceNames[geo.cover[k]]:'Dry land';
+  const series=[],bars=[];
+  for(let j=0;j<24;j++){
+    series.push(X(j)+','+Y(a.series[offset+j]));
+    bars.push('<rect x="'+(X(j)-3)+'" y="'+(89-light[j]*.8)+'" width="6" height="'+Math.max(1,light[j]*.8)+'" fill="'+(j===now?'#fff1c3':'#c69a58')+'"/>');
+  }
+  const line=lo<273.15&&hi>273.15?'<path d="M0 '+Y(273.15)+' h216" stroke="#8497bc" stroke-dasharray="3 3"/>':'';
+  const caption=wet?'Open '+a.sail[k]+' d · Ice routes '+a.frozen[k]+' d':'Growing '+a.grow[k]+' d · Travel '+a.walk[k]+' d';
+  wrap.innerHTML='<div class="between"><span class="eyebrow">Hex '+mark(selected)+'</span><span>'+tag+'</span></div>'+
+    '<div class="between"><b>'+kelvin(temp)+'</b><span class="amber">'+dayText(light[now])+'</span></div>'+
+    '<svg viewBox="0 0 218 106" role="img" aria-label="Annual temperature in teal and local daylight in gold. Click to choose a date.">'+
+    '<path d="M5 5V91M59 5V91M113 5V91M167 5V91" stroke="#314250"/>'+line+
+    '<polyline fill="none" stroke="#71d8c3" stroke-width="2.2" stroke-linejoin="round" points="'+series.join(' ')+'"/>'+bars.join('')+
+    '<path d="M'+x+' 3 V90" stroke="#ecdfbc" opacity=".72"/><circle cx="'+x+'" cy="'+Y(temp)+'" r="3" fill="#fff3c4"/>'+
+    '<g fill="#acbecc" font-size="10.5"><text x="1" y="103">Spring</text><text x="55" y="103">Summer</text><text x="109" y="103">Autumn</text><text x="163" y="103">Winter</text></g></svg>'+
+    '<div class="between teal"><span>'+kelvin(lo)+' to '+kelvin(hi)+'</span><span>Δ '+fmt(hi-lo,1)+'°</span></div>'+
+    '<div class="plotCaption">'+caption+'</div>';
+}
+$('yearPlot').onclick=e=>{
+  const svg=e.target.closest('svg');if(!svg)return;
+  const box=svg.getBoundingClientRect();
+  setDay(clamp(Math.round(((e.clientX-box.left)/box.width*218-5)/9),0,23));
+};
+function pickFirstSample(){
+  if(!model.cycle||probe||layer!=='season')return;
+  const {cycle:a,geo,n,x0,y0,step,owner}=model;
+  let pick=-1,score=-Infinity;
+  for(let k=0;k<owner.length;k++){
+    if(owner[k]!==selected||a.high[k]>425)continue;
+    const wet=geo?.water[k],diff=a.high[k]-a.low[k];
+    const merit=wet?(a.sail[k]&&a.frozen[k]?80:0)+Math.min(40,diff):
+      a.grow[k]-Math.abs(a.series[24*k+6]-295);
+    if(merit>score){pick=k;score=merit}
+  }
+  if(pick>=0)probe={id:selected,x:x0+pick%n*step,y:y0+Math.floor(pick/n)*step};
+}
+function buildRaster(viewName){
+  if(viewName==='season'){
+    if(model.cycle&&!tempView())return annualRaster();
+    viewName='temp';
+  }
+  if(viewName==='terrain'&&model.geo)return terrainRaster();
+  const {best,n,cycle,s}=model;
+  const T=layer==='season'&&cycle&&s.seasonView===2?cycle.high:layer==='season'&&cycle&&s.seasonView===3?cycle.low:model.T;
+  const img=document.createElement('canvas'),mult=Math.max(2,Math.floor(1024/n)),size=n*mult;
+  img.width=img.height=size;
+  const co=img.getContext('2d'),pixels=co.createImageData(size,size),buf=pixels.data;
+  if(viewName==='source'){
+    const colors=Array.from({length:influenceColors.length},(_,i)=>rgb(influenceColors[i]));
+    img.width=img.height=n;
+    const tile=co.createImageData(n,n);
+    for(let i=0,p=0;i<best.length;i++,p+=4){
+      const k=best[i],c=k<0?[24,37,49]:colors[model.cells[k].tone];
+      tile.data[p]=c[0];tile.data[p+1]=c[1];tile.data[p+2]=c[2];tile.data[p+3]=255;
+    }
+    co.putImageData(tile,0,0);return img;
+  }
+  const lut=lookup(viewName),water=model.geo&&['hab','biome','route'].includes(viewName)?model.geo:null;
+  const blocked=rgb('#172d4a'),steam=rgb('#cb6548'),icePath=rgb('#648dab');
+  // Bilinear coloring only. Quantities and connectivity use the original grid.
+  for(let i=0,p=0;i<size;i++){
+    const yy=clamp((i+.5)/mult-.5,0,n-1.001),y=yy|0,v=yy-y;
+    for(let j=0;j<size;j++,p+=4){
+      const xx=clamp((j+.5)/mult-.5,0,n-1.001),x=xx|0,u=xx-x,k=x+y*n;
+      const a=T[k],b=T[k+1],c=T[k+n],d=T[k+n+1];
+      const m=a+u*(b-a),l=c+u*(d-c);
+      const val=m+v*(l-m);
+      const site=k+(u>=.5?1:0)+(v>=.5?n:0);
+      const canCross=viewName==='route'&&cycle&&s.iceRoad&&C.crossing(cycle.series,site*24,s.date);
+      const col=water&&water.water[site]?(water.cover[site]===8?steam:canCross?icePath:blocked):lut[clamp(Math.round(val*10),0,15000)];
+      let mix=0;
+      if(viewName==='temp'&&val>38&&val<493){
+        const grad=Math.min(15,(Math.abs(l-m)+Math.abs((1-v)*(b-a)+v*(d-c)))/mult);
+        if(grad>.004)mix=.18*Math.max(0,1-Math.abs((val-273.15)/20-Math.round((val-273.15)/20))*20/(grad*1.1));
+      }
+      buf[p]=col[0]*(1-mix)+232*mix;buf[p+1]=col[1]*(1-mix)+237*mix;buf[p+2]=col[2]*(1-mix)+218*mix;buf[p+3]=255;
+    }
+  }
+  co.putImageData(pixels,0,0);return img;
+}
+function transform(w,h,v,full){
+  const e=model.ext,base=Math.min((w-(full?80:w<500?50:76))/e.w,(h-(full?68:116))/e.h);
+  const scale=base*v.zoom;
+  return {w,h,base,scale,x:w/2+v.dx-e.x*scale,y:h/2+(full?0:10)+v.dy-e.y*scale};
+}
+function hex(path,x,y,pitch){
+  const a=pitch/C.RT,b=a/2,h=pitch/2;
+  path.moveTo(x,y-a);path.lineTo(x+h,y-b);path.lineTo(x+h,y+b);path.lineTo(x,y+a);path.lineTo(x-h,y+b);path.lineTo(x-h,y-b);path.closePath();
+}
+function symbol(g,x,y,kind,scale,focus){
+  const small=scale<28,r=clamp(scale*.064,1.3,10);
+  g.save();g.translate(x,y);
+  if(kind==='absent'||kind==='dormant'){
+    const t=r*.72;
+    g.beginPath();
+    if(kind==='absent'){g.moveTo(-t,-t);g.lineTo(t,t);g.moveTo(-t,t);g.lineTo(t,-t)}
+    else g.arc(0,0,t,0,Math.PI*2);
+    g.lineWidth=small?1.5:3.5;g.strokeStyle='#0a1a28bc';g.stroke();
+    g.lineWidth=small?.7:1.5;g.strokeStyle=kind==='dormant'?'#dfedf6':'#a6becc';g.stroke();
+  }else{
+    const tint=sites[kind];
+    if(!small){
+      const glow=g.createRadialGradient(0,0,0,0,0,r*3.6);glow.addColorStop(0,tint+'ca');glow.addColorStop(1,tint+'00');
+      g.beginPath();g.arc(0,0,r*3.6,0,Math.PI*2);g.fillStyle=glow;g.fill();
+      g.strokeStyle='#ffe7afa8';g.lineWidth=1;g.beginPath();g.arc(0,0,r*1.52,0,Math.PI*2);g.stroke();
+      for(let i=0;i<8;i++){
+        g.rotate(Math.PI/4);g.beginPath();g.moveTo(0,r*1.2);g.lineTo(0,r*(i%2?2.25:1.8));g.stroke();
+      }
+    }
+    g.fillStyle='#48291a';g.beginPath();g.arc(0,0,r*1.1,0,Math.PI*2);g.fill();
+    g.fillStyle=tint;g.beginPath();g.arc(0,0,r*.92,0,Math.PI*2);g.fill();
+    g.fillStyle=kind==='white'?'#e9faff':'#fff7cd';g.beginPath();g.arc(0,0,r*(kind==='sun'?.78:.44),0,Math.PI*2);g.fill();
+  }
+  if(focus){g.beginPath();g.arc(0,0,Math.max(8,r*2.7),0,Math.PI*2);g.strokeStyle='#ffe4a5';g.lineWidth=1;g.stroke()}
+  g.restore();
+}
+function renderMap(g,cam,full=false){
+  const {w,h,scale,x:ox,y:oy}=cam,{cells,x0,y0,n,step}=model;
+  g.fillStyle='#0a141e';g.fillRect(0,0,w,h);
+  const haze=g.createRadialGradient(w*.5,h*.45,0,w*.5,h*.45,.67*Math.max(w,h));
+  haze.addColorStop(0,'#172a38');haze.addColorStop(1,'#09121b');g.fillStyle=haze;g.fillRect(0,0,w,h);
+  g.fillStyle='#719db525';
+  for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)g.fillRect(x,y,1.3,1.3);
+  const patch=new Path2D(),inside=[];
+  for(const c of cells){
+    const x=ox+c.x*scale,y=oy+c.y*scale;
+    if(x<-scale||x>w+scale||y<-scale||y>h+scale)continue;
+    hex(patch,x,y,scale);inside.push(c);
+  }
+  g.save();g.clip(patch);
+  if(layer==='well'){
+    const fills={red:'#8f453d',orange:'#b16c2d',sun:'#b0a25e',white:'#548cb0',absent:'#15222d',dormant:'#2e4a5c'};
+    for(const c of inside){
+      g.beginPath();hex(g,ox+c.x*scale,oy+c.y*scale,scale);g.fillStyle=fills[c.kind];g.fill();
+    }
+  }else if(layer==='history'){
+    const a=model.archive;
+    if(a){
+      if(!raster)raster=historyRaster();
+      g.imageSmoothingEnabled=false;
+      g.drawImage(raster,ox+(a.x0-a.step/2)*scale,oy+(a.y0-a.step/2)*scale,a.step*a.n*scale,a.step*a.n*scale);
+    }
+  }else{
+    if(!raster)raster=buildRaster(layer);
+    g.imageSmoothingEnabled=layer!=='source'&&(layer!=='season'||tempView());
+    g.drawImage(raster,ox+(x0-step/2)*scale,oy+(y0-step/2)*scale,step*n*scale,step*n*scale);
+    for(const c of cells)if(c.live&&!(layer==='terrain'&&model.s.atlas===2)&&(layer!=='season'||tempView())){
+      const r=c.a*scale/model.s.spacing;
+      if(r<1.5)continue;
+      const x=ox+c.x*scale,y=oy+c.y*scale;
+      if(x<-r||x>w+r||y<-r||y>h+r)continue;
+      const grad=g.createRadialGradient(x,y,0,x,y,r);
+      grad.addColorStop(0,'#fff1a1');grad.addColorStop(.7,'#ed833c');grad.addColorStop(1,'#8a3926');
+      g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=grad;g.fill();
+    }
+  }
+  if(grid||layer==='well'){
+    g.strokeStyle=scale<30?'#deeff044':'#e3f1ee72';g.lineWidth=scale<22?.6:1;g.stroke(patch);
+  }
+  if(layer==='route'){
+    for(const path of model.routes.paths){
+      const pos=i=>[ox+(x0+(i%n)*step)*scale,oy+(y0+Math.floor(i/n)*step)*scale];
+      g.beginPath();g.moveTo(...pos(path[0]));
+      for(let j=1;j<path.length;j++)g.lineTo(...pos(path[j]));
+      g.lineJoin='round';g.strokeStyle='#173028cc';g.lineWidth=4;g.stroke();
+      g.lineWidth=2;g.strokeStyle='#ffdf91';g.stroke();
+      for(const i of [path[0],path.at(-1)]){g.beginPath();g.arc(...pos(i),2.5,0,Math.PI*2);g.fillStyle='#ffe8ad';g.fill()}
+    }
+  }
+  g.restore();
+  if(!full&&cells[selected]){
+    const c=cells[selected];g.beginPath();hex(g,ox+c.x*scale,oy+c.y*scale,scale);
+    g.lineWidth=3.7;g.strokeStyle='#0c192985';g.stroke();g.strokeStyle='#ffe0a0';g.lineWidth=1.9;g.stroke();
+  }
+  for(const c of inside){
+    const x=ox+c.x*scale,y=oy+c.y*scale;
+    if(markers||layer==='well')symbol(g,x,y,c.kind,scale,!full&&selected===c.id&&scale<44);
+    if((layer==='well'||layer==='source'&&c.live)&&scale>46){
+      const y1=y+clamp(scale*.29,14,28);
+      g.font=(scale>88?'13':'11')+'px Consolas,monospace';g.textAlign='center';g.fillStyle='#07131abf';
+      const id=(layer==='well'&&c.live?C.spectral[c.kind]+' ':'')+mark(c.id),sw=g.measureText(id).width;
+      g.fillRect(x-sw/2-4,y1-11,sw+8,16);g.fillStyle='#f1ebdd';g.fillText(id,x,y1+1);
+    }
+  }
+  if((layer==='history'||layer==='terrain'||model.cycle)&&!full&&probe){
+    const x=ox+probe.x*scale,y=oy+probe.y*scale;
+    g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.lineWidth=3.5;g.strokeStyle='#102132';g.stroke();
+    g.lineWidth=1.7;g.strokeStyle='#ffffff';g.stroke();
+  }
+}
+function scaleBar(cam,screen=94){
+  const units=model.s.spacing/cam.scale,max=units*screen,pow=10**Math.floor(Math.log10(max));
+  const value=(max>=5*pow?5:max>=2*pow?2:1)*pow;
+  return [value/units,mi(value)];
+}
+function paint(){
+  if(raf)return;
+  raf=requestAnimationFrame(()=>{
+    raf=0;if(!model)return;
+    const w=frame.clientWidth,h=frame.clientHeight,ratio=Math.min(2,devicePixelRatio||1);
+    if(!w||!h)return;
+    if(map.width!==Math.round(w*ratio)||map.height!==Math.round(h*ratio)){
+      map.width=Math.round(w*ratio);map.height=Math.round(h*ratio)
+    }
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    camera=transform(w,h,view,false);
+    renderMap(ctx,camera);
+    const [length,label]=scaleBar(camera);
+    $('scale').textContent=label;$('line').style.width=length+'px';
+    $('zoom').textContent=fmt(view.zoom,1)+'× · '+(layer==='history'?model.archive?.n??'…':model.n)+'²';
+  });
+}
+function keys(){
+  if(layer==='terrain'){
+    if(model.s.atlas===0)return reliefKey;
+    const geology=['Crust','Active','≤250k yr','250k–1M','>1M yr','Subsidence'];
+    return model.s.atlas===2?geology.map((v,i)=>[v,geoColors[i]]):
+      [['Sea',1],['Lake',2],['Sea ice',3],['Ice over lake',4],['Frozen to bed',5],['Glacier potential',7],['Steam',8],...(model.cycle?[['Slush',9]]:[])].map(([v,i])=>[v,waterPalette[i]]);
+  }
+  if(layer==='history'){
+    if(model.s.metric===2)return [['No record','#152332'],['Former land','#a58c61'],['Drowned','#50d0e2'],['Still in range','#72b47e']];
+    const s=model.s,short=n=>n>=1e6?fmt(n/1e6,2)+'M':n>=1e3?fmt(n/1e3,1)+'k':fmt(n,0);
+    const [a,b,c]=[.1,.3,.6].map(x=>short(x*s.lookback));
+    const labels=s.metric?['None','<10%','10–30%','30–60%','60–90%','≥90%']:
+      ['No record','>'+c+' yr ago',b+'–'+c+' yr',a+'–'+b+' yr','≤'+a+' yr','In range now'];
+    return labels.map((label,i)=>[label,(s.metric?timePalette:relicPalette)[i]]);
+  }
+  if(layer==='season'&&!tempView())return annualKey(model.s.seasonView);
+  if(tempView())return [[-192,'−192°'],[-140,'−140°'],[-100,'−100°'],[-60,'−60°'],[0,'0°'],[30,'30°'],[60,'60°'],[100,'100°+']].map(([k,label])=>[label,'rgb('+temperatureColor(k+273.15).join(',')+')']);
+  const closed=model.geo?[['Water','#172d4a'],['Steam','#cb6548']]:[];
+  if(layer==='hab')return [['Below −100°C',habPalette[0]],['Broad range',habPalette[1]],['Mild 0–30°C',habPalette[2]],['Above 60°C',habPalette[3]],...closed];
+  if(layer==='ice')return [['Air frozen',icePalette[0]],['Liquid air',icePalette[1]],['CO₂ frost',icePalette[2]],['Water ice',icePalette[3]],['Above 0°C',icePalette[4]]];
+  if(layer==='biome')return [0,4,6,8,10,12,14,15].map(i=>[biomes[i][1],biomes[i][2]]).concat(closed);
+  if(layer==='route')return [['Mild patches','#7fc4a0'],['Passable','#2d5762'],['Too hot','#452e2c'],['Too cold','#17283b'],['Least-cost path','#ffdf91'],...(model.cycle&&model.s.iceRoad&&model.geo?[['Ice route','#648dab']]:[]),...closed];
+  if(layer==='source')return model.cells.filter(c=>c.live).slice(0,8).map(c=>[mark(c.id),sourceTint(c.id)]);
+  return Object.keys(types).map(k=>[types[k]+' ('+model.cells.filter(c=>c.kind===k).length+')',sites[k]]);
+}
+function legend(){
+  $('layerTitle').textContent=layerList.find(l=>l[0]===layer)[2];
+  for(const btn of $('layers').children)btn.setAttribute('aria-pressed',btn.dataset.name===layer);
+  if(!model)return;
+  if(layer==='history'){
+    const s=model.s;
+    $('layerTitle').textContent=s.metric===2?'Drowned '+(s.range?'habitable':'mild')+' lands':(s.metric?'Time in ':'Last in ')+(s.range?'habitable':'mild')+' range';
+  }
+  if(layer==='terrain')$('layerTitle').textContent=landViews[model.s.atlas];
+  if(layer==='season')$('layerTitle').textContent=seasonTitles[model.s.seasonView];
+  if(layer==='source'&&model.cycle)$('layerTitle').textContent='Annual mean influence';
+  const key=keys();
+  if(tempView()){
+    const stops=[-192,-140,-100,-60,-20,0,15,30,60,100];
+    $('legend').innerHTML='<div class="ramp" style="background:linear-gradient(90deg,'+stops.map(t=>'rgb('+temperatureColor(t+273.15).join(',')+')').join(',')+')"></div><div class="ticks">'+stops.map(t=>'<span>'+t+'°</span>').join('')+'</div>';
+  }else{
+    $('legend').innerHTML='<div class="inline">'+key.map(([t,c])=>'<span class="lkey"><i style="background:'+c+'"></i>'+t+'</span>').join('')+(layer==='source'&&model.stats.active>8?'<span>+'+(model.stats.active-8)+' more</span>':'')+'</div>';
+  }
+  $('wellkey').hidden=!markers||['season','well','history','terrain'].includes(layer);
+  const notes={season:!model.geo&&model.s.seasonView>=7?'Enable terrain to include oceans and lakes.':seasonHints[model.s.seasonView],terrain:['Relief in meters above sea level · 500 m contours · Click to inspect','Ice over water is distinguished from ice reaching the bed','Dominant volcanic relief · Years since extinction · Purple marks sunken ground'][model.s.atlas],temp:'Hover for °C and biome · Select a hex to edit · Drag to pan',biome:'Selected bands shown · Field guide lists all temperature thresholds',hab:'Broad range −100 to 60°C, including the mild subset',ice:'Cold-trap potential at initial pressure · No gas removal simulated',source:'Color marks the largest heat contributor · Hover for the well and share',route:model.routes.paths.length?model.routes.paths.length+' links · Travel stays within −100 to 60°C':'No separate mild patches connected through passable terrain',well:'Select any hex to change its well state'};
+  if(model.cycle&&layer==='route')notes.route=model.routes.paths.length+' links today · '+model.routes.iceLinks+' use ice · '+(model.s.iceRoad?'Ice routes enabled':'Dry land only');
+  $('hint').textContent=layer==='history'&&model.s.metric===2?'Cyan marks formerly suitable dry land now underwater · '+yrs(model.s.lookback)+' survey':layer==='history'?'Click to inspect a sample · '+(model.archive?.steps??'…')+' intervals over '+yrs(model.s.lookback)+' · Short events may be missed':notes[layer];
+}
+function setLayer(id){
+  layer=id;raster=null;
+  if(id==='season'&&!cfg.seasons){
+    remember();cfg.seasons=true;$('weather').open=true;syncInputs();tell('Seasonal climate enabled.');request(0);
+  }else if(id==='terrain'&&!cfg.terrain){
+    remember();cfg.terrain=true;syncInputs();tell('Terrain enabled. Land routes now avoid water.');request(0);
+  }else if(id==='history'&&!cfg.evolve){
+    remember();cfg.evolve=true;syncInputs();tell('Evolution enabled for the historical survey.');request(0);
+  }else if((id==='history'&&!model?.archive)||!$('busy').hidden)request(0);
+  syncSeason();
+  $('terrainBar').hidden=id!=='terrain';
+  $('historyBar').hidden=id!=='history';
+  if(model){pickFirstSample();overview();legend()}paint();
+}
+for(const [id,name] of layerList){
+  const btn=document.createElement('button');btn.dataset.name=id;btn.textContent=name;
+  btn.onclick=()=>setLayer(id);$('layers').append(btn);
+}
+$('wellkey').innerHTML=Object.keys(types).map(k=>'<span class="lkey"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">'+(k==='absent'?'<path d="m4 4 6 6M4 10l6-6" stroke="#98b2c3" stroke-width="1.4"/>':'<circle cx="7" cy="7" r="4" stroke="'+sites[k]+'" stroke-width="1.4" fill="'+(k==='dormant'?'none':sites[k])+'"/>')+'</svg>'+types[k]+'</span>').join('');
+$('biomeKey').innerHTML=biomes.map(([k,label,c],i)=>'<div class="between"><span class="lkey"><i style="background:'+c+'"></i>'+label+'</span><span>'+(i===16?'Basin':i===15?'Above 100°C':'to '+(k<150?k+' K':fmt(k-273.15,0)+'°C'))+'</span></div>').join('');
+$('showPaths').onclick=()=>{setLayer('route');if(innerWidth<=980)$('stage').scrollIntoView({behavior:'smooth'})};
+function zoom(factor,x,y){
+  if(!camera)return;
+  const v=clamp(view.zoom*factor,.6,48),ratio=v/view.zoom;
+  const dx=(x??camera.w/2)-camera.w/2,dy=(y??camera.h/2)-camera.h/2-10;
+  view.dx=dx+(view.dx-dx)*ratio;view.dy=dy+(view.dy-dy)*ratio;view.zoom=v;
+  $('readout').style.display='none';paint();
+}
+function fit(){view={zoom:1,dx:0,dy:0};paint()}
+$('home').onclick=fit;$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(1/1.4);
+$('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',grid);paint()};
+$('marks').onclick=()=>{markers=!markers;$('marks').setAttribute('aria-pressed',markers);legend();paint()};
+function locationAt(e){
+  const rect=map.getBoundingClientRect(),u=e.clientX-rect.left,v=e.clientY-rect.top;
+  const x=(u-camera.x)/camera.scale,y=(v-camera.y)/camera.scale;
+  return {u,v,x,y,id:siteIndex.get(C.closest(x,y))};
+}
+let drag=null;
+map.addEventListener('pointerdown',e=>{
+  if(!camera||e.button!==0||drag)return;
+  map.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:view.dx,dy:view.dy,moved:false};
+  $('readout').style.display='none';
+});
+map.addEventListener('pointermove',e=>{
+  if(!camera)return;
+  if(drag){
+    if(drag.id!==e.pointerId)return;
+    const x=e.clientX-drag.x,y=e.clientY-drag.y;
+    if(drag.moved||Math.hypot(x,y)>4){
+      drag.moved=true;map.classList.add('dragging');view.dx=drag.dx+x;view.dy=drag.dy+y;paint();
+    }
+    return;
+  }
+  if(e.pointerType==='touch')return;
+  const {u,v,x,y,id}=locationAt(e),tip=$('readout');
+  if(id===undefined){tip.style.display='none';return}
+  const c=model.cells[id],p=C.point(x,y,stars,model.s);
+  const geo=model.geo,idx=geo?C.nearest(model,x,y):0;
+  if(model.cycle&&layer!=='history'&&p.basin<0)p.k=model.T[C.nearest(model,x,y)];
+  else if(geo&&p.basin<0)p.k=C.cooled(C.thermal(p.power+geo.heat[idx],model.s.green),geo,idx,model.s);
+  const near=Math.hypot(x-c.x,y-c.y)*model.s.spacing;
+  tip.innerHTML='<b>Hex '+mark(id)+' · '+(p.basin>=0?'Caldera':kelvin(p.k))+'</b><br>'+
+    (p.basin>=0?'Molten basin':geo?.water[idx]?surfaceNames[geo.cover[idx]]:p.k===0?'No modeled heat':biome(p.k)[1])+'<br>'+mi(near)+' from hex center'+
+    (p.basin>=0?'<br>Well '+mark(p.basin):p.source>=0?'<br>'+pct(p.share)+' from well '+mark(p.source):'')+
+    (layer==='history'&&model.archive?'<br><br>'+traceAt(x,y):layer==='well'?'<br>'+types[c.kind]+' · '+c.phase:'');
+  if(layer==='terrain'&&geo)tip.innerHTML='<b>Hex '+mark(id)+'</b><br>'+landAt(x,y);
+  if(model.cycle&&layer==='season')tip.innerHTML='<b>Hex '+mark(id)+' · '+kelvin(p.k)+'</b><br>'+seasonRead(C.nearest(model,x,y));
+  tip.style.display='block';
+  tip.style.left=clamp(u+tip.offsetWidth+22>camera.w?u-tip.offsetWidth-15:u+15,2,camera.w-tip.offsetWidth-3)+'px';
+  tip.style.top=clamp(v+18,2,camera.h-tip.offsetHeight-3)+'px';
+});
+map.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.moved){
+    const loc=locationAt(e);
+    if(loc.id!==undefined){probe=(model.cycle||layer==='history'||layer==='terrain')?{id:loc.id,x:loc.x,y:loc.y}:null;inspect(loc.id)}
+  }
+  drag=null;map.classList.remove('dragging');
+});
+map.onlostpointercapture=map.onpointercancel=()=>{drag=null;map.classList.remove('dragging')};
+map.onpointerleave=()=>{$('readout').style.display='none'};
+map.ondblclick=fit;
+map.onwheel=e=>{if(!camera)return;e.preventDefault();const {u,v}=locationAt(e);zoom(Math.exp(-clamp(e.deltaY,-150,150)*.002),u,v)};
+map.onkeydown=e=>{if(e.key==='+'||e.key==='=')zoom(1.4);else if(e.key==='-')zoom(1/1.4);else if(e.key==='0')fit();else return;e.preventDefault()};
+new ResizeObserver(paint).observe(frame);
+
+function download(content,type,name){
+  const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type}));
+  const a=document.createElement('a');a.href=url;a.download='sunwell-'+cfg.seed.replace(/[^a-z0-9_-]+/gi,'_').slice(0,40)+(cfg.evolve?'-year'+cfg.year:'')+(cfg.seasons?'-day'+(1+15*cfg.date):'')+'-'+name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function closeMenu(){$('menu').hidden=true;$('export').setAttribute('aria-expanded','false')}
+$('export').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('export').setAttribute('aria-expanded',!$('menu').hidden)};
+document.addEventListener('click',e=>{if(!e.target.closest('.pop'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+$('help').onclick=()=>$('guide').showModal();
+$('closeHelp').onclick=()=>$('guide').close();
+$('json').onclick=()=>{
+  closeMenu();
+  download(JSON.stringify({format:'sunwell-atlas/4',config:cfg,selected,layer,grid,markers,probe},null,2),'application/json','world.json')
+};
+$('cycleCSV').onclick=()=>{
+  closeMenu();if(!model.cycle)return;
+  const {cycle:a,geo,n,step,x0,y0,s}=model,k=weatherIndex(),o=k*24;
+  if(model.owner[k]!==selected)return;
+  const result=[['hex','x_mi','y_mi','year','day','temperature_C','light_hours','surface','growing','land_access','open_water','ice_window']];
+  for(let j=0;j<24;j++){
+    const t=a.series[o+j],wet=geo?.water[k],h=a.calendar.light[a.seen[k]][j];
+    const seas=wet?(a.slush[k]&(1<<j))?'slush':t<=273.15?'ice':t>=373.15?'steam':'open':'land';
+    result.push([selected+1,(s.spacing*(x0+k%n*step)).toFixed(3),(s.spacing*(y0+Math.floor(k/n)*step)).toFixed(3),
+      s.evolve?s.year:'',1+15*j,(t-273.15).toFixed(2),h.toFixed(3),seas,!wet&&C.suitable(t,h),!wet&&C.broad(t),seas==='open',!!wet&&C.crossing(a.series,o,j)]);
+  }
+  download(result.map(r=>r.join(',')).join('\r\n'),'text/csv','climate-hex-'+(selected+1)+'.csv');
+};
+$('csv').onclick=()=>{
+  closeMenu();
+  const rows=[['hex','q','r','x_miles','y_miles','state','pinned','diameter_mi','temperature_K','caldera_radius_mi','height_mi','center_C','center_in_caldera','samples','broad_pct','mild_pct','co2_frost_pct','air_condensation_pct',
+    'year','spectral_type','stage','relative_power','stage_start','next_stage','cycle_start','cycle_end','age_years','formation_rim_fraction','formation_gas_fraction_of_peak']];
+  const historical=layer==='history'&&model.archive;
+  if(model.cycle)rows[0].push('day','mean_daylight_hours','polar_day_pct','local_night_pct','mean_range_C','mean_land_growing_days','open_water_pct','ice_window_pct','mean_water_sailing_days');
+  if(model.geo)rows[0].push('sea_level_m','peak_above_sea_m','max_basin_depth_m','ocean_pct','lake_pct','ice_over_liquid_pct','frozen_to_bed_pct','glacier_potential_pct','steam_pct','relict_terrain_pct','last_extinct_type','last_extinction_year');
+  if(historical&&model.geo)rows[0].push('drowned_pct');
+  if(historical)rows[0].push('window_years','range_C','history_samples','formerly_in_range_pct','mean_years_in_range');
+  for(const c of model.cells){
+    const r=model.rows[c.id],p=n=>r.n?(n*100/r.n).toFixed(4):'';
+    rows.push([c.id+1,c.q,c.r,(c.x*cfg.spacing).toFixed(3),(c.y*cfg.spacing).toFixed(3),c.kind,!!cfg.edits[c.id],c.d||'',c.t||'',c.live?c.a.toFixed(4):'',c.live?c.h.toFixed(4):'',r.inCaldera||r.center===0?'':(r.center-273.15).toFixed(2),r.inCaldera,r.n,p(r.warm),p(r.mild),p(r.frost),p(r.collapse),
+      cfg.evolve?cfg.year:'',C.spectral[c.kind]||'',c.phase,c.gain,c.phaseStart,c.phaseEnd,c.begin,c.end,c.begin===null?'':c.age,c.phase==='Formation'?c.uplift:'',c.ventPulse]);
+    if(model.cycle)rows.at(-1).push(1+15*cfg.date,r.n?(r.totalSun/r.n).toFixed(2):'',p(r.polarDay),p(r.polarNight),r.n?(r.totalRange/r.n).toFixed(2):'',r.groundCount?(r.totalGrow/r.groundCount).toFixed(1):'',p(r.open),p(r.iceWay),r.wet?(r.totalSail/r.wet).toFixed(1):'');
+    if(model.geo){
+      const prior=C.eruptions(model.s,c).find(e=>!e.live);
+      rows.at(-1).push(cfg.sea,r.n?Math.round(r.high):'',r.n?Math.round(r.deep):'',p(r.sea),p(r.lake),p(r.under),p(r.ice-r.under),p(r.glacier),p(r.steam),p(r.old),prior?C.spectral[prior.kind]:'',prior?.death??'');
+      if(historical)rows.at(-1).push(r.traces?(100*r.drowned/r.traces).toFixed(4):'');
+    }
+    if(historical)rows.at(-1).push(cfg.lookback,cfg.range?'-100 to 60':'0 to 30',r.traces,r.traces?(100*r.pastOnly/r.traces).toFixed(4):'',r.traces?Math.round(r.years/r.traces):'');
+  }
+  download(rows.map(r=>r.join(',')).join('\r\n'),'text/csv','hexes.csv')
+};
+$('png').onclick=()=>{
+  closeMenu();
+  const out=document.createElement('canvas');out.width=2000;out.height=1700;
+  const g=out.getContext('2d');g.scale(2,2);
+  const cam=transform(1000,720,{zoom:1,dx:0,dy:0},true);
+  g.fillStyle='#101c26';g.fillRect(0,0,1000,850);
+  g.save();g.translate(0,66);renderMap(g,cam,true);g.restore();
+  g.fillStyle='#ffdfaa';g.font='25px Georgia';g.fillText('Sunwell Atlas   /   '+$('layerTitle').textContent,25,39);
+  g.font='15px Segoe UI, sans-serif';g.fillStyle='#c4d7e0';g.textAlign='right';
+  g.fillText('Seed '+cfg.seed.slice(0,23)+'   ·   '+cfg.count+' hexes   ·   '+cfg.spacing+' mi   ·   '+(cfg.evolve?'Year '+dateText(cfg.year):'Fixed')+(layer==='history'?'   ·   '+yrs(cfg.lookback):'')+(model.geo?'   ·   Sea '+meters(cfg.sea):'')+(model.cycle&&layer!=='history'?'   ·   '+dayName(cfg.date):''),975,39,490);
+  g.textAlign='left';
+  const [bar,label]=scaleBar(cam,110);
+  g.fillRect(25,765,bar,2);g.fillText(label,25,756);
+  const list=keys(),extra=layer==='source'&&model.stats.active>8?' + more':'';
+  const legendItems=list.map(([name,col])=>[name,col,g.measureText(name).width+29]);
+  const size=legendItems.reduce((t,item)=>t+item[2],0);
+  let x=Math.max(15,(1000-size)/2);
+  g.save();if(size>970)g.scale(970/size,1);
+  for(const [name,col,width] of legendItems){
+    g.fillStyle=col;g.fillRect(x,813,11,11);
+    g.fillStyle='#ccdce6';g.fillText(name,x+16,824);x+=width;
+  }
+  if(extra)g.fillText(extra,x,824);g.restore();
+  out.toBlob(blob=>{if(blob)download(blob,'image/png',(layer==='terrain'?['relief','water','geology'][cfg.atlas]:layer)+'.png')},'image/png');
+};
+$('load').onclick=()=>$('upload').click();
+function readWorld(obj){
+  const legacy=obj?.format==='sunwell-atlas/1';
+  const old=obj?.format==='sunwell-atlas/2';
+  const terrainSave=obj?.format==='sunwell-atlas/3';
+  const s=legacy?{...C.initial,...obj.config,evolve:false,year:0,mix:1}:old?{...C.initial,...obj.config,terrain:false}:terrainSave?{...C.initial,...obj.config,seasons:false}:obj?.config;
+  const fail=()=>{throw new Error('Choose a valid Sunwell Atlas world file.')};
+  if(!obj?.config||!s||(!legacy&&!old&&!terrainSave&&obj.format!=='sunwell-atlas/4')||typeof s.seed!=='string'||!s.seed.trim()||s.seed.length>72)fail();
+  const clean=structuredClone(C.initial);
+  for(const input of settings){
+    const k=input.id,v=s[k];
+    if(input.type==='checkbox'){if(typeof v!=='boolean')fail()}
+    else if(input.tagName==='SELECT'){if(!Array.from(input.options).some(opt=>+opt.value===v))fail()}
+    else if(k!=='seed'){
+      if(!Number.isFinite(v)||v<+input.min||v>+input.max)fail();
+      if(input.step!=='any'){
+        const units=(v-input.min)/input.step;
+        if(Math.abs(units-Math.round(units))>1e-7)fail();
+      }
+    }
+    clean[k]=v;
+  }
+  if(clean.active+clean.absent>100||!s.edits||typeof s.edits!=='object'||Array.isArray(s.edits))fail();
+  for(const [id,edit] of Object.entries(s.edits)){
+    if(!/^(0|[1-9]\d*)$/.test(id)||Number(id)>=C.MAX||!edit||typeof edit.kind!=='string'||!Object.hasOwn(types,edit.kind))fail();
+    const m={kind:edit.kind};
+    if(edit.year!==undefined){
+      if(!Number.isInteger(edit.year)||Math.abs(edit.year)>C.YEAR_MAX)fail();
+      m.year=edit.year;
+    }
+    if(edit.age!==undefined){
+      if(!Number.isFinite(edit.age)||edit.age<0||edit.age>=1)fail();
+      m.age=edit.age;
+    }
+    if(C.classes.includes(m.kind)){
+      if(!Number.isFinite(edit.d)||edit.d<.1||edit.d>100||!Number.isFinite(edit.t)||edit.t<1500||edit.t>10000)fail();
+      m.d=edit.d;m.t=edit.t;
+    }
+    clean.edits[id]=m;
+  }
+  return clean;
+}
+$('upload').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;e.target.value='';
+  try{
+    if(file.size>1500000)throw new Error('World file too large.');
+    const obj=JSON.parse(await file.text()),newCfg=readWorld(obj);
+    remember();cfg=newCfg;probe=null;origin=cfg.year;selected=Number.isInteger(obj.selected)?clamp(obj.selected,0,cfg.count-1):0;
+    layer=layerList.some(a=>a[0]===obj.layer)?obj.layer:'temp';
+    if(obj.probe?.id===selected&&Number.isFinite(obj.probe.x)&&Number.isFinite(obj.probe.y)){
+      const c=C.world(cfg)[selected];
+      if(C.closest(obj.probe.x,obj.probe.y)===C.code(c.q,c.r))probe={id:selected,x:obj.probe.x,y:obj.probe.y};
+    }
+    grid=obj.grid!==false;markers=obj.markers!==false;
+    $('marks').setAttribute('aria-pressed',markers);$('grid').setAttribute('aria-pressed',grid);
+    scenario='custom';fitNext=true;syncInputs();request(0);tell('Saved world opened.');
+  }catch(error){tell(error instanceof SyntaxError?'Could not read this JSON file.':error.message)}
+};
+syncInputs();legend();request(0);
+</script>
+</body>
+</html>

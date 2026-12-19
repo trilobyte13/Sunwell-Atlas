@@ -1,0 +1,160 @@
+<div id="pf-well-motion">
+  <style>
+    #pf-well-motion {
+      --water:var(--viz-series-1);
+      --trace:var(--viz-series-2);
+      --leaf:var(--viz-series-3);
+      --edge:color-mix(in srgb,var(--foreground) 54%,var(--background));
+      --fine:color-mix(in srgb,var(--foreground) 18%,var(--background));
+      --rock:color-mix(in srgb,var(--foreground) 9%,var(--background));
+      --wood:color-mix(in srgb,var(--leaf) 18%,var(--background));
+      --mist:color-mix(in srgb,var(--water) 12%,var(--background));
+      --day:color-mix(in srgb,var(--trace) 15%,var(--background));
+    }
+    #pf-well-motion .drawing {width:100%;display:block;margin:6px 0}
+    #pf-well-motion .drawing text {font-family:inherit;font-variant-numeric:tabular-nums}
+    #pf-well-motion .drawing path {stroke-linecap:round;stroke-linejoin:round}
+    #pf-well-motion .select-scene {padding-right:82px}
+    @media(max-width:620px){#pf-well-motion .select-scene{padding-right:0}}
+    #pf-well-motion .measure {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+  </style>
+  <div class="select-scene"><div class="viz-row" role="group" aria-label="Season and location">
+    <button class="btn" type="button" aria-pressed="false">Polar summer</button>
+    <button class="btn" type="button" aria-pressed="false">Summer</button>
+    <button class="btn" type="button" aria-pressed="true">Equinox</button>
+    <button class="btn" type="button" aria-pressed="false">Winter</button>
+    <button class="btn" type="button" aria-pressed="false">Polar winter</button>
+  </div></div>
+  <svg class="drawing" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="measure">
+    <label for="sunwell-hour">Local hour</label>
+    <output class="tabular-nums" for="sunwell-hour" aria-live="polite"></output>
+  </div>
+  <input class="form-range" id="sunwell-hour" type="range" min="0" max="96" step="1" value="36">
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("pf-well-motion"),svg=root.querySelector("svg"),range=root.querySelector("input"),label=root.querySelector("label"),output=root.querySelector("output"),buttons=[...root.querySelectorAll("button")];
+  const F="var(--foreground)",B="var(--background)",E="var(--edge)",Q="var(--fine)",R="var(--rock)",L="var(--wood)",W="var(--mist)",U="var(--water)",O="var(--trace)",G="var(--leaf)",D="var(--day)";
+  const tau=2*Math.PI,cos=Math.cos,sin=Math.sin;
+  let season=2,w,small,frag;
+  const lengths=[24,16,12,8,0],levels=[1.42,.5,0,-.5,-1.42];
+  const day="color-mix(in srgb,var(--trace) 56%,var(--background))",night="color-mix(in srgb,var(--water) 24%,var(--background))";
+  function add(tag,attrs,t){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+    if(t!==undefined)el.textContent=t;
+    frag.append(el);return el;
+  }
+  function path(d,stroke=E,width=1,fill="none",dash="none"){
+    return add("path",{d,stroke,fill,"stroke-width":width,"stroke-dasharray":dash});
+  }
+  const polygon=(p,f,c=E,l=1)=>path("M"+p.map(a=>a.slice(0,2).join(",")).join("L")+"Z",c,l,f);
+  const line=(a,b,c=E,l=1,d="none")=>path("M"+a.slice(0,2).join(",")+"L"+b.slice(0,2).join(","),c,l,"none",d);
+  const dot=(x,y,r,fill,stroke="none",s=1)=>add("circle",{cx:x,cy:y,r,fill,stroke,"stroke-width":s});
+  function text(x,y,t,anchor="middle",size=small?12:14,color=F){add("text",{x,y,"text-anchor":anchor,"font-size":size,fill:color},t)}
+  function frame(h,desc,info){
+    svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h);
+    svg.setAttribute("aria-label",desc);
+    output.textContent=info;
+    range.setAttribute("aria-valuetext",info);
+  }
+  function mix(a,b,t){return "color-mix(in srgb,"+a+" "+(t*100).toFixed(2)+"%,"+b+")"}
+  function rect(x,y,w,h,color){if(w>0)add("rect",{x,y,width:w,height:h,fill:color})}
+  function ease(x){const r=Math.max(0,Math.min(1,x));return r*r*(3-2*r)}
+  function altitude(t){
+    const v=levels[season]-cos(t*tau/24);
+    if(Math.abs(v)<.000001)return 0;
+    return v>0?1000*ease(v/1.1):-50*ease(-v/.48);
+  }
+  function pine(x,y,k){
+    const tr="translate("+x+" "+y+") scale("+k+")";
+    path("M0 0V-6",E,1).setAttribute("transform",tr);
+    path("M-6 -4L-3 -10H-5L0 -24L5 -10H3L6 -4Z",E,.85,L).setAttribute("transform",tr);
+  }
+  function fort(x,y){
+    const tr="translate("+x+" "+y+")";
+    path("M-22 0v-12h42V0Z M-21 0v-18h8V0M-23 -18l6 -9l6 9Z M8 0v-21h9V0M6 -21l6 -11l7 11Z",E,1,B).setAttribute("transform",tr);
+    path("M-7 0v-29h12V0M-9 -29l8 -12l8 12Z M-4 0v-6a3 3 0 0 1 6 0V0M-2 -23v4m14 3v3",E,1,B).setAttribute("transform",tr);
+  }
+  function draw(){
+    w=Math.floor(root.getBoundingClientRect().width);if(w<230)return;
+    small=w<466;frag=document.createDocumentFragment();
+    const tick=range.valueAsNumber,t=tick/4,alt=altitude(t),dur=lengths[season],rise=12-dur/2,set=12+dur/2;
+    const reading=String(Math.floor(t)).padStart(2,"0")+":"+String((tick%4)*15).padStart(2,"0");
+    const cx=w/2,ground=small?190:208,slot=Math.min(51,w*.124),sy=ground-(alt>0?(ground-56)*alt/1000:alt*.95),high=ground-(ground-56)*Math.max(0,altitude(12))/1000;
+    const glow=ease(alt/700),sky=mix(D,W,glow);
+    frame(ground+153,"Side view of the same Sunwell through the day. "+buttons[season].textContent+" gives "+dur+" hours of direct sunlight. The sun is "+(alt>0?"above the rim.":alt<0?"in the pit.":"at the rim."),reading);
+    text(4,17,dur+" h daylight","start",small?13:14);
+    text(w-4,17,(24-dur)+" h night","end",small?13:14);
+    rect(0,30,w,ground-30,sky);
+    if(alt<0){
+      for(let j=0;j<23;j++){
+        const x=(.025+.95*((31*j)%37)/37)*w,y=40+((j*43)%89);
+        dot(x,y,j%3===0?1.3:.8,E);
+      }
+    }
+    const mountain=[[0,ground-53],[.07,ground-78],[.135,ground-45],[.23,ground-51],[.30,ground-25],[.44,ground],[.58,ground],[.7,ground-17],[.81,ground-57],[.87,ground-39],[.95,ground-83],[1,ground-62]];
+    polygon([[0,ground],...mountain.map(([x,y])=>[x*w,y]),[w,ground]],mix(W,R,.5),Q,.8);
+    polygon([[0,ground-53],[.07*w,ground-78],[.135*w,ground-45],[.074*w,ground-59],[.057*w,ground-53],[.049*w,ground-61]],B,Q,.6);
+    polygon([[.907*w,ground-59],[.95*w,ground-83],[w,ground-62],[.95*w,ground-67],[.93*w,ground-59]],B,Q,.6);
+    const l=cx-slot,r=cx+slot;
+    rect(l,ground,r-l,ground*.32,mix(R,B,.7));
+    if(alt>-1)line([cx,Math.min(sy+16,ground+40)],[cx,ground+54],E,1,"3 4");
+    if(sy>high+15&&altitude(12)>0){
+      line([cx,high],[cx,sy-15],E,1,"3 4");
+      line([cx-5,high],[cx+5,high],E,1);
+    }
+    const rad=small?10:12;
+    const br=alt>=0?0.47+glow*.53:.19,body=mix(O,R,br);
+    for(let j=0;j<18;j++){
+      const a=tau*j/18;
+      const inside=rad+3,outer=inside+3+glow*(j%2===0?7:4);
+      line([cx+inside*cos(a),sy+inside*sin(a)],[cx+outer*cos(a),sy+outer*sin(a)],mix(O,E,br),1.35);
+    }
+    dot(cx,sy,rad,body,O,1.3);
+    dot(cx,sy,rad*.57,mix(D,O,br*.58));
+    const terrain=[[0,ground-18],[.052*w,ground-23],[.12*w,ground-10],[.17*w,ground-10],[.244*w,ground-5],[l,ground],[l+4,ground+64],[r-4,ground+64],[r,ground],[.78*w,ground-6],[.87*w,ground-6],[.955*w,ground-19],[w,ground-14]];
+    polygon([...terrain,[w,ground+78],[0,ground+78]],R,E,1);
+    for(let j=0;j<4;j++){
+      const y=ground+8+j*17;
+      path("M0 "+y+"Q"+w*.13+" "+(y-8)+" "+w*.21+" "+y+"T"+(l-6)+" "+(y+3),Q,.85);
+      path("M"+(r+6)+" "+(y+3)+"Q"+w*.77+" "+(y-9)+" "+w+" "+y,Q,.85);
+    }
+    for(let j=0;j<4;j++)pine(w*(.08+j*.046),ground-16+j*3,.72+j%2*.25);
+    fort(w*.826,ground-6);
+    line([l-10,ground],[l,ground],E,2);line([r,ground],[r+10,ground],E,2);
+    text(l-13,ground+24,"Rim","end",12);
+    text(r+14,ground+47,"Sunwell","start",12);
+    const caption=alt<-1?"Below rim":alt<=1?"At rim":"Above rim";
+    const tx=cx+rad+17;
+    if(sy<ground-98){text(tx,sy+4,caption,"start",small?12:13)}
+    const start=9,width=w-18,yy=ground+106;
+    rect(start,yy,width,12,night);
+    rect(start+rise*width/24,yy,dur*width/24,12,day);
+    const marker=start+width*t/24;
+    line([marker,yy-4],[marker,yy+16],F,1.7);
+    for(const v of [0,6,12,18,24])text(start+width*v/24,yy+33,String(v).padStart(2,"0"),v===0?"start":v===24?"end":"middle",12);
+    const msg=dur===24?"Above the rim all day":dur===0?"Below the rim all day":"Dawn "+String(rise).padStart(2,"0")+":00   ·   Dusk "+set+":00";
+    text(cx,yy-10,msg,"middle",12);
+    svg.replaceChildren(frag);
+  }
+  function save(){
+    if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{season,hour:range.valueAsNumber}}).catch(()=>{});
+  }
+  function choose(i){
+    season=i;buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));draw();
+  }
+  function restore(s){
+    const p=s?.privateContent;
+    range.value=Number.isInteger(p?.hour)&&p.hour>=0&&p.hour<=96?p.hour:36;
+    choose([0,1,2,3,4].includes(p?.season)?p.season:2);
+  }
+  buttons.forEach((b,i)=>b.addEventListener("click",()=>{choose(i);save()}));
+  range.addEventListener("input",draw);
+  range.addEventListener("change",save);
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)restore(g.widgetState)});
+  new ResizeObserver(draw).observe(root);
+})();
+</script>

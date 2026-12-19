@@ -1,0 +1,126 @@
+<div id="twin-wells">
+  <style>
+    #twin-wells .ww-heading {padding-inline-end:86px;margin-bottom:12px}
+    #twin-wells .ww-tools {display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+    #twin-wells .ww-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+    #twin-wells .ww-head {margin:14px 0 4px;font-weight:500}
+    #twin-wells svg {display:block;width:100%;font-size:12px}
+    #twin-wells .ww-stats {display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,auto) minmax(0,1fr);align-items:center;gap:6px;text-align:center;margin-top:8px}
+    #twin-wells .ww-stats span {overflow-wrap:anywhere}
+    #twin-wells .ww-dot {display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--viz-series-1);margin-inline-end:5px}
+    #twin-wells .ww-focus {display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:center;margin-top:14px}
+  </style>
+  <h3 class="ww-heading">Width and area of the climate belts</h3>
+  <div class="ww-tools">
+    <label class="form-label">
+      <select aria-label="Temperature band" class="form-select" id="ww-band">
+        <option value="mild">0 to 30°C · Combined belt</option>
+        <option value="boil">60 to 100°C</option>
+        <option value="extreme">40 to 60°C</option>
+        <option value="hot">30 to 40°C</option>
+        <option value="warm">20 to 30°C</option>
+        <option value="temperate">10 to 20°C</option>
+        <option value="cool">0 to 10°C</option>
+        <option value="frost">−20 to 0°C</option>
+        <option value="ice">−60 to −20°C</option>
+        <option value="polar">−100 to −60°C</option>
+        <option value="deep">−140 to −100°C</option>
+        <option value="co2">CO₂ frost to first liquid air</option>
+        <option value="liquid">First liquid to first solid air</option>
+        <option value="solid">First solid to fully frozen air</option>
+      </select>
+    </label>
+    <div role="group" aria-label="Distance scale" class="viz-row">
+      <button id="ww-fit" class="btn" type="button" aria-pressed="true">Fit each belt</button>
+      <button id="ww-same" class="btn" type="button" aria-pressed="false">Same scale</button>
+    </div>
+  </div>
+  <div class="ww-grid ww-head"><span>1.5 mi · 3,000 K</span><span>10 mi · 5,800 K</span></div>
+  <svg xmlns="http://www.w3.org/2000/svg" id="ww-concentric" role="img" aria-label="Two climate belts seen from above"></svg>
+  <div aria-live="polite" aria-atomic="true" class="tabular-nums">
+    <div id="ww-stats" class="ww-stats"></div>
+    <div class="ww-focus"><span><i class="ww-dot"></i>Selected belt</span><span id="ww-ratio"></span></div>
+  </div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("twin-wells")
+  const get=s=>root.querySelector("#ww-"+s)
+  const svg=get("concentric")
+  const band=get("band")
+  const bands={mild:[303.15,273.15],boil:[373.15,333.15],extreme:[333.15,313.15],hot:[313.15,303.15],warm:[303.15,293.15],temperate:[293.15,283.15],cool:[283.15,273.15],frost:[273.15,253.15],ice:[253.15,213.15],polar:[213.15,173.15],deep:[173.15,133],co2:[133,81.6],liquid:[81.6,61],solid:[61,57]}
+  const fmt=(x,d=0)=>x.toLocaleString("en-US",{maximumFractionDigits:d})
+  const distance=x=>fmt(x,x<10?2:x<100?1:0)+" mi"
+  function radius(d,t,k){
+    const h=25*d
+    const target=.7*(t/k)**4*d*d*h/(4*Math.PI)
+    let low=0,high=10000
+    for(let i=0;i<55;i++){
+      const r=(low+high)*.5
+      if(r*(r*r+h*h)<target)low=r
+      else high=r
+    }
+    return .5*(low+high)
+  }
+  function belt(d,t,name){
+    const [inner,outer]=bands[name].map(k=>radius(d,t,k))
+    return {inner,outer,width:outer-inner,area:Math.PI*(outer**2-inner**2),circuit:Math.PI*(inner+outer),core:d*Math.SQRT1_2*(t/1500)**2}
+  }
+  let state,pair,previousWidth
+  function draw(){
+    const w=svg.getBoundingClientRect().width||320
+    previousWidth=w
+    const r=Math.min(108,.218*w),y=r+5,h=2*r+46
+    svg.setAttribute("height",String(h))
+    svg.setAttribute("viewBox","0 0 "+w+" "+h)
+    const pieces=[]
+    for(let i=0;i<2;i++){
+      const b=pair[i]
+      const max=state.sameScale?pair[1].outer:b.outer
+      const scale=r/max
+      const x=w*(i===0?0.25:0.75)+(i===0?-2:2)
+      const disk=(size,fill)=>pieces.push('<circle cx="'+x+'" cy="'+y+'" r="'+(size*scale)+'" fill="'+fill+'"/>')
+      disk(b.outer,"var(--viz-series-1)")
+      disk(b.inner,"color-mix(in srgb,var(--viz-series-2) 14%,var(--background))")
+      disk(b.core,"var(--viz-series-2)")
+      const pow=10**Math.floor(Math.log10(max))
+      const bar=(max>=5*pow?5:max>=2*pow?2:1)*pow
+      const left=x-scale*bar/2,right=x+scale*bar/2
+      const a=h-24
+      pieces.push('<path d="M'+left+' '+a+'H'+right+' M'+left+' '+(a-3)+'v6 M'+right+' '+(a-3)+'v6" fill="none" stroke="currentColor"/>')
+      pieces.push('<text x="'+x+'" y="'+(h-6)+'" text-anchor="middle" fill="currentColor">'+fmt(bar)+' mi</text>')
+    }
+    svg.innerHTML=pieces.join("")
+    svg.setAttribute("aria-label",band.selectedOptions[0].textContent+". "+(state.sameScale?"Common scale. ":"Separate scales. ")+"Selected belts surround the hot interior of each well.")
+  }
+  function update(){
+    band.value=state.band
+    pair=[belt(1.5,3000,state.band),belt(10,5800,state.band)]
+    get("fit").setAttribute("aria-pressed",String(!state.sameScale))
+    get("same").setAttribute("aria-pressed",String(state.sameScale))
+    const row=(label,show)=>'<span>'+show(pair[0])+'</span><span class="text-small text-muted">'+label+'</span><span>'+show(pair[1])+'</span>'
+    get("stats").innerHTML=row("Belt width",b=>distance(b.width))+row("Belt area",b=>fmt(b.area)+" mi²")+row("Midline circuit",b=>distance(b.circuit))
+    get("ratio").textContent=fmt(pair[1].area/pair[0].area,1)+"× the area around the larger sun"
+    draw()
+  }
+  function restore(saved){
+    const s=saved?.modelContent
+    state={band:Object.hasOwn(bands,s?.band)?s.band:"mild",sameScale:s?.sameScale===true}
+    update()
+  }
+  function change(part){
+    state={...state,...part}
+    update()
+    window.openai?.setWidgetState?.({modelContent:state,privateContent:null}).catch(()=>{})
+  }
+  restore(window.openai?.widgetState)
+  band.addEventListener("change",()=>change({band:band.value}))
+  get("fit").addEventListener("click",()=>change({sameScale:false}))
+  get("same").addEventListener("click",()=>change({sameScale:true}))
+  window.addEventListener("openai:set_globals",event=>{
+    const g=event.detail?.globals
+    if(g&&"widgetState" in g)restore(g.widgetState)
+  })
+  new ResizeObserver(entries=>{if(Math.abs(entries[0].contentRect.width-previousWidth)>.5)draw()}).observe(svg)
+})()
+</script>

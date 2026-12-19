@@ -1,0 +1,157 @@
+<div id="pf-hollow-plain">
+  <style>
+    #pf-hollow-plain {
+      --water:var(--viz-series-1);
+      --trace:var(--viz-series-2);
+      --leaf:var(--viz-series-3);
+      --edge:color-mix(in srgb,var(--foreground) 54%,var(--background));
+      --fine:color-mix(in srgb,var(--foreground) 18%,var(--background));
+      --rock:color-mix(in srgb,var(--foreground) 9%,var(--background));
+      --wood:color-mix(in srgb,var(--leaf) 18%,var(--background));
+      --mist:color-mix(in srgb,var(--water) 12%,var(--background));
+      --day:color-mix(in srgb,var(--trace) 15%,var(--background));
+    }
+    #pf-hollow-plain .drawing {width:100%;display:block;margin:6px 0}
+    #pf-hollow-plain .drawing text {font-family:inherit;font-variant-numeric:tabular-nums}
+    #pf-hollow-plain .drawing path {stroke-linecap:round;stroke-linejoin:round}
+    #pf-hollow-plain .select-scene {padding-right:82px}
+    @media(max-width:620px){#pf-hollow-plain .select-scene{padding-right:0}}
+    #pf-hollow-plain .measure {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+  </style>
+  <svg class="drawing" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="measure">
+    <label for="hollow-years">Years since the western thaw</label>
+    <output class="tabular-nums" for="hollow-years" aria-live="polite"></output>
+  </div>
+  <input class="form-range" id="hollow-years" type="range" min="0" max="1200" step="10" value="260">
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("pf-hollow-plain"),svg=root.querySelector("svg"),range=root.querySelector("input");
+  const F="var(--foreground)",B="var(--background)",E="var(--edge)",Q="var(--fine)",R="var(--rock)",L="var(--wood)",W="var(--mist)",U="var(--water)",O="var(--trace)",G="var(--leaf)",D="var(--day)";
+  const tau=2*Math.PI;
+  let w,small,frag;
+  const output=root.querySelector("output");
+  function add(tag,attrs,t){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+    if(t!==undefined)el.textContent=t;
+    frag.append(el);return el;
+  }
+  function path(d,stroke=E,width=1,fill="none",dash="none"){
+    return add("path",{d,stroke,fill,"stroke-width":width,"stroke-dasharray":dash});
+  }
+  const polygon=(p,f,c=E,l=1)=>path("M"+p.map(a=>a.slice(0,2).join(",")).join("L")+"Z",c,l,f);
+  const line=(a,b,c=E,l=1,d="none")=>path("M"+a.slice(0,2).join(",")+"L"+b.slice(0,2).join(","),c,l,"none",d);
+  const dot=(x,y,r,fill,stroke="none",s=1)=>add("circle",{cx:x,cy:y,r,fill,stroke,"stroke-width":s});
+  function text(x,y,t,anchor="middle",size=small?12:14,color=F){add("text",{x,y,"text-anchor":anchor,"font-size":size,fill:color},t)}
+  function frame(h,desc,info){
+    svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h);
+    svg.setAttribute("aria-label",desc);
+    output.textContent=info;
+    range.setAttribute("aria-valuetext",info);
+  }
+  function tree(x,y){
+    line([x,y],[x,y-11],E,1.2);
+    polygon([[x-5,y-4],[x,y-18],[x+5,y-4]],L);
+  }
+  function tower(x,y){
+    const tr="translate("+x+" "+y+")";
+    path("M-8 0v-21h16V0ZM-10 -21l10 -11l10 11Z",E,1,B).setAttribute("transform",tr);
+    path("M-3 0v-6a3 3 0 0 1 6 0V0M-3 -16v4m6 -4v4",E,1.2,R).setAttribute("transform",tr);
+  }
+  function house(x,y,s){
+    const tr="translate("+x+" "+y+") scale("+s+")";
+    path("M-10 0V-11H10V0ZM-12 -11L0 -19L12 -11Z",E,1,B).setAttribute("transform",tr);
+    path("M-5 0V-7H-2V0M3 -7h3v3H3Z",E,.9,R).setAttribute("transform",tr);
+  }
+  function draw(){
+    w=Math.floor(root.getBoundingClientRect().width);
+    if(w<235)return;
+    const year=range.valueAsNumber;
+    small=w<490;frag=document.createDocumentFragment();
+    const clamp=x=>Math.min(1,Math.max(0,x)),water=clamp((year-30)/150)*clamp((610-year)/210),forest=clamp((year-620)/130);
+    const state=year<50?"Market town":year<170?"Flooding":year<=400?"Drowned city":year<610?"Lake draining":year<740?"Exposed ruins":"Forest ruins";
+    const d=Math.min(154,w*.31),r=d/Math.sqrt(3),cx=w/2,cy=r+12,top=2*cy;
+    frame(top+202,"Three adjoining climate regions on an open plain. A pulse of extra heat moves east. Melting ice in High Fell floods Merewick through an underground river. The town drains before forest closes over it.",year+" · "+state);
+    const centers=[cx-d,cx,cx+d];
+    const hex=(x,y)=>Array.from({length:6},(_,i)=>[x+r*Math.sin(tau*i/6),y+r*Math.cos(tau*i/6)]);
+    for(let row=-1;row<=1;row++){
+      for(let j=-4;j<=4;j++){
+        const x=cx+(j+Math.abs(row)*.5)*d,y=cy+row*r*1.5;
+        if(row===0&&Math.abs(j)<2)continue;
+        polygon(hex(x,y),R,Q,.9);
+      }
+    }
+    for(let j=0;j<3;j++){
+      const x=centers[j],influence=clamp(1-Math.abs(year/600-j)),paint="color-mix(in srgb,var(--trace) "+Math.round(influence*29)+"%,var(--background))";
+      polygon(hex(x,cy),paint,E,1);
+      text(x,cy+3,["High Fell","Merewick","Eastfold"][j],"middle",small?12:14);
+      const h=cy+r*.46;
+      if(j===0){
+        polygon([[x-22,h+4],[x-9,h-12],[x,h-5],[x+8,h-15],[x+23,h+4]],year<380?W:L,E,.9);
+        if(year<380)line([x+3,h-8],[x+12,h-8],U,1);
+      }else if(j===1){
+        if(year<50||year>600)house(x,h+4,.75);
+        if(water>0)for(let t=0;t<3;t++)path("M"+(x-15)+" "+(h-7+4*t)+"q5 -3 10 0t10 0t10 0",U,1.3);
+        if(forest>.4){tree(x-15,h+5);tree(x+15,h+4)}
+      }else{
+        for(let i=-1;i<=1;i++)tree(x+i*12,h+4);
+      }
+    }
+    const p=centers[0]+d*year/600,y=cy-r*.43;
+    line([centers[0],y],[centers[2],y],O,1.3,"4 5");
+    path("M"+(centers[2]-5)+" "+(y-4)+"l6 4l-6 4",O,1.5);
+    dot(p,y,13,B);
+    for(let j=0;j<8;j++)line([p+9*Math.cos(j*tau/8),y+9*Math.sin(j*tau/8)],[p+12*Math.cos(j*tau/8),y+12*Math.sin(j*tau/8)],O,1.25);
+    dot(p,y,6,D,O,1.5);
+    add("rect",{x:0,y:top,width:w,height:201,fill:B});
+    const base=top+113,ground=[[0,base-45],[w*.062,base-58],[w*.135,base-103],[w*.21,base-76],[w*.265,base-46],[w*.325,base-62],[w*.4,base],[w*.60,base],[w*.71,base-73],[w*.795,base-39],[w*.86,base-22],[w,base-42]];
+    polygon([...ground,[w,base+52],[0,base+52]],R,Q);
+    for(let j=1;j<=3;j++){
+      const stratum=ground.map(([x,y])=>[x,base+9*j+(y-base)*(.93-j*.15)]);
+      path("M"+stratum.join("L"),Q,1);
+    }
+    path("M"+ground.join("L"),E,1.2);
+    const s=1-.82*clamp(year/415);
+    const offset=.13*s,drop=offset<.075?offset*360:27+(offset-.075)*30/.055;
+    const ice=[[.135,-103],[.135-.073*s,-103+45*s],[.135-.078*s,-103+38*s],[.135-.03*s,-103+1*s],[.135+.024*s,-103-7*s],[.135+.08*s,-103+15*s],[.135+offset,-103+drop],[.135+Math.min(offset,.075),-103+360*Math.min(offset,.075)]].map(([x,z])=>[w*x,base+z]);
+    polygon(ice,W,U,1.1);
+    const source=w*(.135+offset),height=base-103+drop;
+    const pipe="M"+source+" "+height+" Q"+(w*.14)+" "+(base+23)+" "+(w*.32)+" "+(base+30)+" T"+(w*.61)+" "+(base+19)+" T"+(w*.94)+" "+(base+39);
+    path(pipe,Q,8);path(pipe,W,6);
+    path(pipe,U,year<410?2:1,"none",year<410?"none":"5 5");
+    const spring="M"+(w*.43)+" "+(base+27)+"L"+(w*.45)+" "+base;
+    path(spring,W,6);path(spring,U,1.6);
+    path("M"+(w*.31-4)+" "+(base+25)+"l6 5l-7 3",U,1.4);
+    if(year>400)path("M"+(w*.70-4)+" "+(base+9)+"l6 4l-6 4",U,1.4);
+    const dw=Math.min(w*.066,36);
+    tower(cx,base);
+    house(cx-dw,base,small?.75:1);
+    house(cx+dw,base,small?.76:1.18);
+    if(water>0){
+      const lx=w*(.4-.075*water*.86),rx=w*(.60+.11*water*.73),wy=base-53*water;
+      polygon([[lx,wy],[rx,wy],[w*.60,base],[w*.4,base]],W,"none").setAttribute("fill-opacity",".47");
+      line([lx,wy],[rx,wy],U,1.7);
+      for(let z=7;z<53*water-3;z+=9)line([cx-.09*w,wy+z],[cx+.09*w,wy+z],U,.7,"3 6");
+    }
+    if(forest>0)for(let j=-5;j<=5;j++)if(j!==0&&Math.abs(j)<=1+forest*4)tree(cx+.019*w*j,base+Math.cos(j)*3);
+    for(let j=0;j<5;j++)tree(w*(.865+.026*j),base-23-j*3.5);
+    text(cx,top+27,state,"middle",small?12:14);
+    line([cx,top+36],[cx,top+53],E,1,"2 3");
+    text(cx,base+75,"Underground flow through limestone","middle",12);
+    svg.replaceChildren(frag);
+  }
+  function restore(s){
+    const y=s?.privateContent?.year;
+    range.value=Number.isInteger(y)&&y>=0&&y<=1200&&y%10===0?y:260;draw();
+  }
+  range.addEventListener("input",draw);
+  range.addEventListener("change",()=>{
+    if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{year:range.valueAsNumber}}).catch(()=>{});
+  });
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)restore(g.widgetState)});
+  new ResizeObserver(draw).observe(root);
+})();
+</script>

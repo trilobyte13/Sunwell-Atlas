@@ -1,0 +1,211 @@
+<div id="sunwell-belt-atlas">
+  <style>
+    #sunwell-belt-atlas{container-type:inline-size;--paper:var(--background);--ink:var(--foreground);--fine:color-mix(in srgb,var(--ink) 35%,var(--paper));--tint:color-mix(in srgb,var(--viz-series-1) 9%,var(--paper))}
+    #sunwell-belt-atlas .ba-title{margin:0 86px 12px 0}
+    #sunwell-belt-atlas .ba-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;text-align:center}
+    #sunwell-belt-atlas .ba-head{font-weight:500;margin-top:14px}
+    #sunwell-belt-atlas .ba-head span{font-weight:400;display:block}
+    #sunwell-belt-atlas svg{width:100%;display:block}
+    #sunwell-belt-atlas .ba-value{font-weight:500;font-size:1.24em}
+    #sunwell-belt-atlas .ba-note{margin:8px 0 14px;text-align:center}
+    #sunwell-belt-atlas .ba-swatch{display:inline-block;width:.72em;height:.72em;border-radius:50%;flex-shrink:0}
+    #sunwell-belt-atlas .ba-chip{display:flex;gap:7px;align-items:center}
+    #sunwell-belt-atlas .ba-chip small{display:block}
+    #sunwell-belt-atlas .ba-flag{font-size:.85em;font-weight:500}
+    #sunwell-belt-atlas .ba-highlight{background:var(--tint)}
+    #sunwell-belt-atlas .ba-header{text-align:center}
+    #sunwell-belt-atlas .ba-lower{margin-top:16px}
+    #sunwell-belt-atlas .ba-mobile{display:none}
+    #sunwell-belt-atlas .ba-rad{white-space:nowrap}
+    #sunwell-belt-atlas .ba-unit{display:block}
+    @container(max-width:800px){
+      #sunwell-belt-atlas .ba-mobile{display:table}
+      #sunwell-belt-atlas .ba-desktop{display:none}
+    }
+    @container(max-width:440px){
+      #sunwell-belt-atlas .ba-value{font-size:1.03em}
+      #sunwell-belt-atlas .ba-chip{gap:4px}
+      #sunwell-belt-atlas .ba-numbers{font-size:var(--font-size-base)}
+      #sunwell-belt-atlas .ba-rad{white-space:normal}
+    }
+  </style>
+  <h3 class="ba-title">Sunwell belts at the equinox</h3>
+  <div class="viz-controls">
+    <label class="form-label">Highlighted belt
+      <select id="ba-belt" class="form-select"></select>
+    </label>
+    <label class="form-label">Layer thickness in feet
+      <input class="form-control" id="ba-depth" type="number" min="0" step="any" value="100">
+    </label>
+  </div>
+  <div class="ba-two ba-head">
+    <div>Red dwarf<span class="text-small text-muted">1.5 mi · 3,000 K</span></div>
+    <div>Sunlike star<span class="text-small text-muted">10 mi · 5,800 K</span></div>
+  </div>
+  <svg id="ba-figure" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Selected annular layers above the two sunwells"></svg>
+  <div class="ba-two tabular-nums" id="ba-values" aria-live="polite"></div>
+  <div class="ba-note text-small text-muted">Separate radial scales · Vertical thickness exaggerated</div>
+  <div class="ba-lower">
+    <h3>All belts from the center outward</h3>
+    <div id="ba-caption" class="text-small text-muted"></div>
+    <table class="table table-sm ba-desktop tabular-nums" aria-label="Radii, areas and layer volumes by climate belt and sun">
+      <thead>
+        <tr><th rowspan="2">Belt</th><th scope="colgroup" colspan="3" class="ba-header">Red dwarf</th><th scope="colgroup" colspan="3" class="ba-header">Sunlike star</th></tr>
+        <tr><th class="text-end">Radius (mi)</th><th class="text-end">Area (mi²)</th><th class="text-end">Vol. (mi³)</th><th class="text-end">Radius (mi)</th><th class="text-end">Area (mi²)</th><th class="text-end">Vol. (mi³)</th></tr>
+      </thead>
+      <tbody id="ba-rows"></tbody>
+    </table>
+    <table class="table table-sm ba-mobile tabular-nums" aria-label="Radii, areas and layer volumes by climate belt and sun">
+      <thead><tr><th>Belt</th><th class="text-end">Red dwarf</th><th class="text-end">Sunlike star</th></tr></thead>
+      <tbody id="ba-compact"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById("sunwell-belt-atlas")
+ const get=key=>root.querySelector("#ba-"+key)
+ const svg=get("figure"),depth=get("depth"),belt=get("belt")
+ const edges=[
+   [0,4.2426406871,15.1492323168,21.3562401101,25.2801599746,27.4843610488,29.8702667344,31.9309936054,33.6386248261,37.7302824852,49.4787442352,70.2230624037,118.2015366385,316.5956811312,336.1219826929,517.1454175469,571.1612295510],
+   [0,105.7203205294,576.3707604830,686.7091621804,751.5060998956,786.7847768936,824.2138527754,855.9661133057,881.8989988242,942.7146625953,1107.6234082199,1366.9533490269,1853.8288960507,3366.8076659691,3509.9570105438,4914.7309894401,5372.2819383702]
+ ]
+ const v=i=>"var(--viz-series-"+i+")"
+ const bg="var(--paper)",ink="var(--ink)"
+ const mix=(c,p,d=bg)=>"color-mix(in srgb,"+c+" "+p+"%,"+d+")"
+ const zones=[
+   ["Molten caldera","Central basin",mix(v(2),68,ink)],
+   ["Volcanic wasteland","Above 100°C",v(2)],
+   ["Scalding desert","60 to 100°C",mix(v(2),75)],
+   ["Extreme desert","40 to 60°C",mix(v(2),45)],
+   ["Hot subtropical","30 to 40°C",mix(v(2),57,v(3))],
+   ["Tropical","20 to 30°C",mix(v(3),65)],
+   ["Temperate","10 to 20°C",v(3)],
+   ["Cool temperate","0 to 10°C",mix(v(3),55,v(1))],
+   ["Subpolar","−20 to 0°C",mix(v(1),52)],
+   ["Glacial","−60 to −20°C",mix(v(1),75)],
+   ["Extreme polar","−100 to −60°C",v(1)],
+   ["Deep freeze","−140 to −100°C",mix(v(1),75,ink)],
+   ["CO₂ frost","133 to 81.6 K",mix(v(1),56,v(4))],
+   ["Air liquefying","81.6 to 79 K",mix(v(4),40)],
+   ["Liquid air","79 to 61 K",mix(v(4),70)],
+   ["Air freezing","61 to 57 K",v(4)],
+   ["Frozen exterior","Below 57 K",mix(ink,25)]
+ ]
+ const fmt=(x,n)=>x.toLocaleString("en-US",{maximumFractionDigits:n})
+ const rfmt=x=>fmt(x,x<100?2:1)
+ const quant=x=>x>0&&x<.005?x.toExponential(2):fmt(x,x<10?2:x<100?1:0)
+ const radii=z=>rfmt(z.inner)+"–<wbr>"+rfmt(z.outer)
+ const option=(text,id)=>{const o=document.createElement("option");o.textContent=text;o.value=String(id);belt.append(o)}
+ option("Combined · 0 to 30°C",-1)
+ zones.slice(0,16).forEach((z,i)=>option(z[0]+" · "+z[1],i))
+ let state,previousWidth
+ function ring(s,id){
+   const inner=s[id===-1?5:id],outer=s[id===-1?8:id+1]
+   const area=Math.PI*(outer-inner)*(outer+inner)
+   return {inner,outer,area,volume:area*state.depthFeet/5280}
+ }
+ function draw(){
+   const w=svg.getBoundingClientRect().width||root.clientWidth||640
+   previousWidth=w
+   const r=Math.min(.222*w,183),squash=.39,ry=r*squash
+   const thick=state.depthFeet===0?0:Math.min(21,r*.16,Math.max(1.5,8*Math.sqrt(state.depthFeet/100)))
+   const lift=thick+Math.min(r*.23,34),y=ry+9+lift,h=y+ry+39
+   svg.setAttribute("viewBox","0 0 "+w+" "+h)
+   svg.setAttribute("height",h)
+   const pieces=[]
+   const selected=state.zone,first=selected<0?5:selected,last=selected<0?7:selected
+   const arc=(rad,cy,sweep)=>"M "+(-rad)+" "+cy+" A "+rad+" "+(rad*squash)+" 0 0 "+sweep+" "+rad+" "+cy
+   const circle=(rad,cy)=>arc(rad,cy,1)+" A "+rad+" "+(rad*squash)+" 0 0 1 "+(-rad)+" "+cy+"Z"
+   const face=(rad,cy,height,sweep,c)=>{
+     if(rad<.001||height<=0)return
+     pieces.push('<path d="'+arc(rad,cy,sweep)+' v '+height+' A '+rad+' '+(rad*squash)+' 0 0 '+(1-sweep)+' '+(-rad)+' '+cy+'Z" fill="'+c+'"/>')
+   }
+   const line=(x1,y1,x2,y2,dash="")=>pieces.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--fine)" stroke-width="1" stroke-dasharray="'+dash+'"/>')
+   edges.forEach((a,k)=>{
+     const x=k===0?w*.25-2.5:w*.75+2.5
+     const b=ring(a,selected),scale=r/b.outer,inside=b.inner*scale
+     const cy=y-lift
+     pieces.push('<g transform="translate('+x+' 0)">')
+     face(r,y,3,0,mix(ink,22))
+     pieces.push('<ellipse rx="'+r+'" ry="'+ry+'" cy="'+y+'" fill="'+mix(ink,9)+'"/>')
+     for(let i=first-1;i>=0;i--){
+       const rr=a[i+1]*scale
+       pieces.push('<ellipse rx="'+rr+'" ry="'+rr*squash+'" cy="'+y+'" fill="'+mix(zones[i][2],i===0?95:59)+'"/>')
+     }
+     for(const sign of [-1,1])line(sign*r,cy+thick,sign*r,y,"3 3")
+     if(inside>0)face(inside,cy,thick,1,mix(zones[first][2],53,ink))
+     face(r,cy,thick,0,mix(zones[last][2],72,ink))
+     for(let i=last;i>=first;i--){
+       const outer=a[i+1]*scale,inner=a[i]*scale
+       const d=circle(outer,cy)+(inner>0?" "+circle(inner,cy):"")
+       pieces.push('<path d="'+d+'" fill-rule="evenodd" fill="'+zones[i][2]+'"/>')
+     }
+     const pow=10**Math.floor(Math.log10(b.outer))
+     const length=(b.outer>=5*pow?5:b.outer>=2*pow?2:1)*pow
+     const half=length*scale/2,bar=h-22
+     line(-half,bar,half,bar)
+     line(-half,bar-3,-half,bar+3)
+     line(half,bar-3,half,bar+3)
+     pieces.push('<text x="0" y="'+(h-5)+'" fill="currentColor" text-anchor="middle" font-size="12">'+fmt(length,1)+' mi</text></g>')
+   })
+   svg.innerHTML=pieces.join("")
+   svg.setAttribute("aria-label",belt.selectedOptions[0].textContent+". Each selected layer is raised above its footprint. Interior belts are shown out to its outer radius. Horizontal scales differ.")
+ }
+ function update(){
+   const selected=state.zone
+   const values=edges.map(e=>ring(e,selected))
+   get("values").innerHTML=values.map(b=>'<div><div class="ba-value">'+quant(b.volume)+' mi³</div><div class="ba-rad">'+radii(b)+' mi</div><div class="text-small text-muted">'+quant(b.area)+' mi² footprint</div></div>').join("")
+   get("caption").textContent="Inner and outer radius · "+fmt(state.depthFeet,6)+" ft layer · Approximate values"
+   let full="",compact=""
+   for(let j=0;j<zones.length;j++){
+     const [name,temp,c]=zones[j]
+     const active=selected===j||(selected===-1&&j>=5&&j<8)
+     const label='<th scope="row"><span class="ba-chip"><i class="ba-swatch" style="background:'+c+'"></i><span>'+name+'<small class="text-muted text-small">'+temp+(active?' · selected':'')+'</small></span></span></th>'
+     let line='<tr'+(active?' class="ba-highlight"':'')+'>'+label
+     full+=line
+     compact+=line
+     for(const a of edges){
+       if(j===16){
+         full+='<td class="text-end">'+rfmt(a[16])+'+</td><td class="text-end" colspan="2">No outer edge</td>'
+         compact+='<td class="text-end">'+rfmt(a[16])+'+ mi<span class="ba-unit text-small">No outer edge</span></td>'
+         continue
+       }
+       const b=ring(a,j)
+       full+='<td class="text-end ba-rad">'+radii(b)+'</td><td class="text-end">'+quant(b.area)+'</td><td class="text-end">'+quant(b.volume)+'</td>'
+       compact+='<td class="text-end"><span class="ba-rad text-small">'+radii(b)+' mi</span><span class="ba-unit text-small text-muted">'+quant(b.area)+' mi²</span><span class="ba-unit">'+quant(b.volume)+' mi³</span></td>'
+     }
+     full+='</tr>'
+     compact+='</tr>'
+   }
+   get("rows").innerHTML=full
+   get("compact").innerHTML=compact
+   draw()
+ }
+ function good(x){return Number.isFinite(x)&&x>=0&&x<1e296}
+ function restore(saved){
+   const s=saved?.modelContent
+   state={depthFeet:good(s?.depthFeet)?s.depthFeet:100,zone:Number.isInteger(s?.zone)&&s.zone>=-1&&s.zone<16?s.zone:-1}
+   belt.value=String(state.zone)
+   if(depth.valueAsNumber!==state.depthFeet)depth.value=String(state.depthFeet)
+   update()
+ }
+ const save=()=>window.openai?.setWidgetState?.({modelContent:{...state},privateContent:null}).catch(()=>{})
+ restore(window.openai?.widgetState)
+ belt.addEventListener("change",()=>{state.zone=+belt.value;update();save()})
+ depth.addEventListener("input",()=>{
+   if(!good(depth.valueAsNumber))return
+   state.depthFeet=depth.valueAsNumber
+   update()
+ })
+ depth.addEventListener("change",()=>{
+   if(!good(depth.valueAsNumber))depth.value=String(state.depthFeet)
+   save()
+ })
+ window.addEventListener("openai:set_globals",e=>{
+   const g=e.detail?.globals
+   if(g&&"widgetState" in g)restore(g.widgetState)
+ })
+ new ResizeObserver(es=>{if(Math.abs(es[0].contentRect.width-previousWidth)>.5)draw()}).observe(svg)
+})()
+</script>

@@ -1,0 +1,130 @@
+<div id="pf-sunwell-energy">
+  <style>
+    #pf-sunwell-energy {
+      --water:var(--viz-series-1);
+      --trace:var(--viz-series-2);
+      --leaf:var(--viz-series-3);
+      --edge:color-mix(in srgb,var(--foreground) 54%,var(--background));
+      --fine:color-mix(in srgb,var(--foreground) 18%,var(--background));
+      --rock:color-mix(in srgb,var(--foreground) 9%,var(--background));
+      --wood:color-mix(in srgb,var(--leaf) 18%,var(--background));
+      --mist:color-mix(in srgb,var(--water) 12%,var(--background));
+      --day:color-mix(in srgb,var(--trace) 15%,var(--background));
+    }
+    #pf-sunwell-energy .drawing {width:100%;display:block;margin:6px 0}
+    #pf-sunwell-energy .drawing text {font-family:inherit;font-variant-numeric:tabular-nums}
+    #pf-sunwell-energy .drawing path {stroke-linecap:round;stroke-linejoin:round}
+    #pf-sunwell-energy .select-scene {padding-right:82px}
+    @media(max-width:620px){#pf-sunwell-energy .select-scene{padding-right:0}}
+    #pf-sunwell-energy .measure {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+  </style>
+  <h3>Sunlight on level ground</h3>
+  <div class="select-scene" style="margin-top:6px"><div class="text-small" style="margin-bottom:4px">Distance from pit centre</div><div class="viz-row" role="group" aria-label="Distance from the Sunwell centre">
+    <button class="btn" type="button" aria-pressed="true">300 km</button>
+    <button class="btn" type="button" aria-pressed="false">400 km</button>
+    <button class="btn" type="button" aria-pressed="false">600 km</button>
+
+  </div></div>
+  <svg class="drawing" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="measure">
+    <label for="well-clock">Local time</label>
+    <output class="tabular-nums" for="well-clock" aria-live="polite"></output>
+  </div>
+  <input class="form-range" id="well-clock" type="range" min="360" max="1080" step="1" value="436">
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("pf-sunwell-energy"),svg=root.querySelector("svg"),range=root.querySelector("input"),label=root.querySelector("label"),output=root.querySelector("output"),buttons=[...root.querySelectorAll("button")];
+  const F="var(--foreground)",B="var(--background)",E="var(--edge)",Q="var(--fine)",R="var(--rock)",L="var(--wood)",W="var(--mist)",U="var(--water)",O="var(--trace)",G="var(--leaf)",D="var(--day)";
+  const tau=2*Math.PI,cos=Math.cos,sin=Math.sin;
+  let site=0,w,small,frag;
+  const sites=[300,400,600];
+  const format=x=>Math.round(x).toLocaleString("en-US");
+  const clock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  function add(tag,attrs,t){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+    if(t!==undefined)el.textContent=t;
+    frag.append(el);return el;
+  }
+  function path(d,stroke=E,width=1,fill="none",dash="none"){
+    return add("path",{d,stroke,fill,"stroke-width":width,"stroke-dasharray":dash});
+  }
+  const polygon=(p,f,c=E,l=1)=>path("M"+p.map(a=>a.slice(0,2).join(",")).join("L")+"Z",c,l,f);
+  const line=(a,b,c=E,l=1,d="none")=>path("M"+a.slice(0,2).join(",")+"L"+b.slice(0,2).join(","),c,l,"none",d);
+  const dot=(x,y,r,fill,stroke="none",s=1)=>add("circle",{cx:x,cy:y,r,fill,stroke,"stroke-width":s});
+  function text(x,y,t,anchor="middle",size=small?12:14,color=F){add("text",{x,y,"text-anchor":anchor,"font-size":size,fill:color},t)}
+  function frame(h,desc,info){
+    svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h);
+    svg.setAttribute("aria-label",desc);
+    output.textContent=info;
+    range.setAttribute("aria-valuetext",info);
+  }
+  function draw(){
+    w=Math.floor(root.getBoundingClientRect().width);if(w<235)return;
+    small=w<545;frag=document.createDocumentFragment();
+    const d=sites[site],r=d/1000,t=range.valueAsNumber,h=1-Math.abs(720-t)/360;
+    const flux=u=>250*u/Math.pow(r*r+u*u,1.5);
+    const peak=r/Math.SQRT2,avg=125*(1/r-1/Math.sqrt(1+r*r)),now=flux(h),tp=Math.round(360*peak);
+    const times=clock(360+tp)+" and "+clock(1080-tp);
+    const left=small?w:Math.min(w*.454,326),cx=left*.5-22,ground=207,scale=177,y=ground-scale*h,tx=cx+scale*r;
+    const readout=clock(t)+" · "+format(h*1000)+" km high";
+    frame(small?435:266,"An upright section through a sunwell. At "+d+" km, peak direct radiation occurs at "+times+". Long-phase daily mean "+format(avg)+" watts per square metre. Bright-phase daily mean "+format(avg*3)+" watts per square metre.",readout);
+    const arrowY=ground-scale*peak;
+    line([cx,ground],[cx,23],Q,1,"4 4");
+    line([cx-12,30],[cx+6,30],E,1);
+    text(cx-20,34,"1,000 km","end",12);
+    line([cx,arrowY],[tx,ground],E,1,"3 4");
+    line([cx-13,arrowY],[cx-5,arrowY],O,1.6);
+    text(cx-20,arrowY-3,"Peak","end",12);
+    text(cx-20,arrowY+12,format(peak*1000)+" km","end",12);
+    const groundEnd=Math.min(left-1,cx+scale*.7+10);
+    polygon([[cx-47,ground],[cx-9,ground],[cx-7,ground+14],[cx+7,ground+14],[cx+9,ground],[groundEnd,ground],[groundEnd,ground+20],[cx-47,ground+20]],R,Q,1);
+    line([cx+9,ground],[groundEnd,ground],E,1);
+    line([cx-47,ground],[cx-9,ground],E,1);
+    const a=Math.atan2(ground-y,tx-cx);
+    if(h>0.001){
+      polygon([[cx,y],[tx-11,ground],[tx+11,ground]],D,"none");
+      line([cx,y],[tx,ground],O,1.65);
+      if(h>.12)path("M"+(tx-23)+" "+ground+" A23 23 0 0 1 "+(tx-23*cos(a))+" "+(ground-23*sin(a)),E,1);
+    }
+    line([tx-11,ground],[tx+11,ground],U,3);
+    line([cx,ground+29],[tx,ground+29],E,.8);
+    for(const at of [cx,tx])line([at,ground+25],[at,ground+33],E,1);
+    text((cx+tx)/2,ground+48,d+" km","middle",12);
+    for(let j=0;j<12;j++)line([cx+10*cos(j*tau/12),y+10*sin(j*tau/12)],[cx+14*cos(j*tau/12),y+14*sin(j*tau/12)],O,1.4);
+    dot(cx,y,7,D,O,1.6);
+    const lx=small?4:left+8,rx=w-6,top=small?283:34,span=rx-lx;
+    const cr=lx+span*.67;
+    text(lx,top,"W/m²","start",12);
+    text(cr,top,"Red · 1×","end",12);
+    text(rx,top,"Bright · 3×","end",12);
+    line([lx,top+10],[rx,top+10],Q,1);
+    const rows=[["At "+clock(t),now],["At noon",flux(1)],["Peak",flux(peak)],["24 h mean",avg]];
+    rows.forEach(([name,val],i)=>{
+      const yy=top+(small?30:38)+i*(small?26:34);
+      if(i===0)add("rect",{x:lx-3,y:yy-16,width:span+7,height:22,fill:W,rx:3});
+      text(lx,yy,name,"start",13);text(cr,yy,format(val),"end",14);text(rx,yy,format(val*3),"end",14);
+    });
+    text(lx,top+(small?140:184),"Daily peaks at "+times,"start",12);
+    svg.replaceChildren(frag);
+  }
+  function save(){
+    if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{site,time:range.valueAsNumber}}).catch(()=>{});
+  }
+  function choose(i){
+    site=i;buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));draw();
+  }
+  function restore(s){
+    const p=s?.privateContent;
+    range.value=Number.isInteger(p?.time)&&p.time>=360&&p.time<=1080?p.time:436;
+    choose([0,1,2].includes(p?.site)?p.site:0);
+  }
+  buttons.forEach((b,i)=>b.addEventListener("click",()=>{choose(i);save()}));
+  range.addEventListener("input",draw);
+  range.addEventListener("change",save);
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)restore(g.widgetState)});
+  new ResizeObserver(draw).observe(root);
+})();
+</script>
