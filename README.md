@@ -4,6 +4,12 @@ An offline worldbuilding atlas for a flat, hexagonal world whose small, isotropi
 
 Open [index.html](index.html) in a modern desktop browser. No installation, server, account or network connection is required. The **Field guide** explains the maps. Open the [14 earlier design studies](studies/index.html) for the original concepts and experiments. Those studies retain their own historical assumptions and units.
 
+## Origins study
+
+Open [Origins](origins.html) for a separate two-well experiment covering 350,000 years. Start on the frozen sea, advance to **Twin suns**, select **Upper wind** and vary **Eastern power**. The dashed boundary shifts toward the weaker plume. Use **West cools** to see the loss of thermal support after shutdown. The study has its own controls and leaves v8 worlds and saves untouched.
+
+Read the [model assumptions and development guide](docs/origins.md) or the earlier [v8 audit and roadmap](docs/v8/Sunwell-Atlas-roadmap.md). The main atlas still uses the v8 climate model.
+
 ## First experiments
 
 1. Start in **The living plain**. Compare **Illumination → Climate mean** with **Selected day**. Click a point and use the plot to move through the shared calendar.

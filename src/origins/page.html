@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origins · Sunwell Atlas</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html" aria-label="Back to Sunwell Atlas">
+    <svg width="35" height="39" viewBox="0 0 38 42" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M19 1 37 11V31L19 41 1 31V11Z M6 23Q19 37 32 23 M5 28Q19 42 33 28"/>
+      <circle cx="19" cy="17" r="6" fill="currentColor"/><path d="M19 6v2m-9 1 2 2m16-2-2 2M6 17h4m18 0h4"/>
+    </svg>Sunwell Atlas</a>
+  <span class="title">Origins</span>
+  <nav><a href="index.html">Full atlas</a><button id="guide">Model notes</button></nav>
+</header>
+<main>
+  <section class="timeline" aria-label="Geological time">
+    <div class="era"><small>Years from origin</small><output id="year" for="age">0</output></div>
+    <div class="track">
+      <div class="stops">
+        <button data-age="0">Frozen sea</button><button data-age="35">First thaw</button>
+        <button data-age="160">Twin suns</button><button data-age="295">West cools</button>
+      </div>
+      <div class="scrub"><button aria-label="Back 5,000 years" id="back">−</button>
+        <input type="range" id="age" aria-label="Thousands of years" min="0" max="350" step="5" value="0">
+        <button aria-label="Advance 5,000 years" id="next">+</button>
+      </div>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="chart" aria-label="Survey map">
+      <div class="modes" id="modes" role="group" aria-label="Map layer"></div>
+      <div class="sheet">
+        <canvas id="map" tabindex="0" width="1344" height="840" aria-label="Two-well survey. Click or use arrow keys to inspect the surface."></canvas>
+        <div class="badge" id="busy" role="status">Calculating…</div>
+      </div>
+      <div class="key" id="key"></div>
+      <p id="caption"></p>
+    </section>
+    <aside>
+      <section class="summary">
+        <small>Survey · 336 × 210 miles</small>
+        <h1 id="stage">The frozen sea</h1>
+        <p id="story"></p>
+        <div class="metrics" id="stats"></div>
+      </section>
+      <section>
+        <div class="row"><h2>Surface sample</h2><small id="coords"></small></div>
+        <dl id="sample"></dl>
+      </section>
+      <section class="tuning">
+        <div class="row"><h2>Two wells</h2><button id="reset">Reset</button></div>
+        <label for="separation">Well spacing <output id="distance"></output></label>
+        <input type="range" id="separation" min="60" max="180" step="5" value="110">
+        <label for="ratio">Eastern power <output id="power"></output></label>
+        <input type="range" id="ratio" min="0.25" max="2" step="0.05" value="1">
+        <label for="seed">Crust seed <input type="number" id="seed" min="0" max="99999" step="1" value="48"></label>
+      </section>
+    </aside>
+  </div>
+  <footer>
+    <span>Origins · Experimental two-well model</span>
+    <span id="compute"></span>
+    <label><input id="gpu" type="checkbox" checked> Use GPU when available</label>
+  </footer>
+</main>
+<dialog id="notes">
+  <form method="dialog"><button>Close</button></form>
+  <h2>Reading this experiment</h2>
+  <p>Start at Frozen sea. Visit First thaw, then Twin suns. Compare the lower and upper winds, raise eastern power, and watch where the dashed line moves. West cools shows what remains after the western well goes dark.</p>
+  <h3>A buried ocean</h3>
+  <p>At year zero, 0.5 W/m² of engineered basal heat sustains liquid under about 2.1 km of water ice. Frozen CO₂ lies on top. Each column releases a share of its dry ice as it warms. The released gas sets a common pressure and changes the boiling point. This is a CO₂ atmosphere without breathable oxygen.</p>
+  <h3>Rock and relief</h3>
+  <p>The western plume starts at 5,000 years and the eastern one at 65,000. Both can start underwater. Heat lifts the crust while volcanic rock accumulates on the flanks. Bending can stretch the surface. A high extension index shows where cracking might be possible. No plate boundary is prescribed. After cooling, loss of thermal support lowers the seafloor.</p>
+  <h3>Winds and precipitation</h3>
+  <p>Surface air moves inward and upper plumes spread outward. The dashed line marks equal plume influence. It can cross a wet zone or a dry divide. The arrows show modeled air speed and direction. Rain and snow use one 24-hour weather experiment beginning with dry air at each date. The plotted amount includes both as liquid equivalent.</p>
+  <p>Rock evolves in 5,000-year steps. Water depth uses a fixed inventory across a common sea level. Ice and CO₂ partition are equilibrium estimates. The weather calculation moves water from wet surfaces into two air layers and clouds. Its deposits do not yet feed back into the longer geological run. This study excludes seasons, ocean circulation and vegetation. The full atlas retains those existing maps and saves.</p>
+</dialog>
+<script>/* SCRIPT */</script>
+</body>
+</html>

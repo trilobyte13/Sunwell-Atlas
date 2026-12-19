@@ -1,0 +1,14 @@
+{
+  "name": "sunwell-atlas",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-origins.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:atlas": "node verify.cjs",
+    "check": "node scripts/build-origins.mjs --check"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.62.1"
+  }
+}

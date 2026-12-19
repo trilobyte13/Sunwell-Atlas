@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origins · Sunwell Atlas</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#08131c;--panel:#101f2b;--rule:#28404f;--text:#e4edf0;--soft:#9bb3c1;--gold:#f5ca82;--aqua:#81dacc;font:14px/1.48 system-ui,sans-serif;background:var(--bg);color:var(--text)}
+body{margin:0}
+header,nav,.brand,.timeline,.scrub,.stops,.modes,.row,.key,footer,label{display:flex;align-items:center}
+header{gap:20px;background:#101d28;border-bottom:1px solid var(--rule);padding:14px 3.2%}
+a{text-decoration:none;color:var(--aqua)}
+.brand,.title,h1,h2,#year{font:normal 24px Georgia,serif}
+.brand{gap:12px;color:var(--text)}
+svg,.title,#year,output{color:var(--gold)}
+.title{border-left:1px solid #465665;padding-left:20px;font-size:21px}
+nav{margin-left:auto;gap:18px}
+nav a,button{font:500 13px system-ui}
+button,input{accent-color:var(--gold);cursor:pointer}
+button,input[type=number]{border-radius:6px;border:1px solid #385262;color:var(--text);background:#162b3a;padding:7px 12px}
+button:hover,button[aria-pressed=true]{border-color:#a98450;color:var(--gold);background:#413526}
+button:disabled{opacity:.36;cursor:auto}
+main{width:94%;max-width:1430px;margin:20px auto}
+.timeline,.chart,aside{border:1px solid var(--rule);border-radius:11px;background:var(--panel);overflow:hidden}
+.timeline{gap:26px;padding:13px 22px;margin-bottom:16px}
+.era{min-width:165px}
+small{color:var(--soft);font-size:11px;letter-spacing:1.05px;text-transform:uppercase}
+#year{font-size:29px;display:block;font-variant-numeric:tabular-nums}
+.track{flex:1}
+.stops{justify-content:space-between;gap:6px}
+.stops button,.modes button,#reset{background:none;border-color:transparent;color:#c1d1d9}
+.stops button[aria-pressed=true],.stops button:hover,.modes button:hover,#reset{color:var(--gold)}
+.stops button[aria-pressed=true]{background:#3d3126}
+.scrub{gap:12px;margin-top:4px}
+.scrub button{font-size:17px;padding:1px 8px}
+input[type=range]{width:100%;margin:4px 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:16px;align-items:start}
+.modes,.key{gap:5px;flex-wrap:wrap;padding:10px 14px}
+.modes button{padding:7px 11px}
+.modes button[aria-pressed=true]{color:var(--aqua);border-color:#3c7379;background:#153840}
+.sheet{position:relative;background:#081722}
+#map{display:block;width:100%;height:auto;cursor:crosshair}
+#map:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.badge{position:absolute;top:15px;left:15px;background:#09141de6;border-radius:6px;padding:6px 12px;color:var(--gold);font-size:13px;max-width:90%}
+.key{gap:8px 15px;justify-content:center;padding:14px;font-size:12px}
+.key i{width:12px;height:10px;display:inline-block;margin-right:5px;border-radius:2px}
+p{margin:6px 0;color:#b3c8d3;font-size:13px}
+#caption{text-align:center;margin:0 16px 14px}
+aside section{padding:15px 17px;border-bottom:1px solid var(--rule)}
+aside section:last-child{border:0}
+h1{margin:5px 0 6px;font-size:25px}
+h2{margin:0;font-size:19px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.metrics span{color:var(--soft);font-size:12px}
+.metrics b{display:block;color:var(--aqua);font:21px Georgia,serif}
+.row,label{justify-content:space-between;gap:5px}
+.row small{font-size:10px}
+dl{display:grid;grid-template-columns:1fr auto;margin:10px 0 0;font-size:13px;row-gap:4px}
+dt{color:var(--soft)}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+label{font-size:13px;margin-top:9px}
+#reset{padding:2px}
+input[type=number]{width:90px;font-size:13px;padding:4px 7px}
+footer{color:var(--soft);justify-content:space-between;gap:9px;flex-wrap:wrap;font-size:12px;padding:14px 2px}
+footer label{margin:0}
+dialog{width:min(550px,95%);background:#112431;border:1px solid #426274;border-radius:12px;color:var(--text);padding:24px}
+dialog h3{color:var(--aqua);font-size:15px;margin:16px 0 4px}
+dialog h2{padding:4px 0 10px}
+dialog form{float:right}
+dialog::backdrop{background:#030b12bc}
+@media(max-width:1030px){
+ .workspace{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(3,1fr)}
+ aside section{border:0}.timeline{gap:10px}.era{min-width:138px}
+}
+@media(max-width:760px){
+ aside{grid-template-columns:1fr}aside section{border-bottom:1px solid var(--rule)}
+ .timeline{display:block;padding:12px}.era{display:flex;justify-content:space-between;align-items:center}
+ .stops button{font-size:12px;padding:6px}.modes{padding:7px}.modes button{flex:1 1 28%;padding:6px;font-size:12px}
+ header{gap:10px;flex-wrap:wrap}.brand{font-size:19px;gap:6px}.title{font-size:17px;padding-left:9px}
+ nav{gap:7px}nav a{display:none}.key{padding:9px}.key,#caption{font-size:11px}#year{font-size:23px}
+ main{margin:10px auto}.track{margin-top:7px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html" aria-label="Back to Sunwell Atlas">
+    <svg width="35" height="39" viewBox="0 0 38 42" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M19 1 37 11V31L19 41 1 31V11Z M6 23Q19 37 32 23 M5 28Q19 42 33 28"/>
+      <circle cx="19" cy="17" r="6" fill="currentColor"/><path d="M19 6v2m-9 1 2 2m16-2-2 2M6 17h4m18 0h4"/>
+    </svg>Sunwell Atlas</a>
+  <span class="title">Origins</span>
+  <nav><a href="index.html">Full atlas</a><button id="guide">Model notes</button></nav>
+</header>
+<main>
+  <section class="timeline" aria-label="Geological time">
+    <div class="era"><small>Years from origin</small><output id="year" for="age">0</output></div>
+    <div class="track">
+      <div class="stops">
+        <button data-age="0">Frozen sea</button><button data-age="35">First thaw</button>
+        <button data-age="160">Twin suns</button><button data-age="295">West cools</button>
+      </div>
+      <div class="scrub"><button aria-label="Back 5,000 years" id="back">−</button>
+        <input type="range" id="age" aria-label="Thousands of years" min="0" max="350" step="5" value="0">
+        <button aria-label="Advance 5,000 years" id="next">+</button>
+      </div>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="chart" aria-label="Survey map">
+      <div class="modes" id="modes" role="group" aria-label="Map layer"></div>
+      <div class="sheet">
+        <canvas id="map" tabindex="0" width="1344" height="840" aria-label="Two-well survey. Click or use arrow keys to inspect the surface."></canvas>
+        <div class="badge" id="busy" role="status">Calculating…</div>
+      </div>
+      <div class="key" id="key"></div>
+      <p id="caption"></p>
+    </section>
+    <aside>
+      <section class="summary">
+        <small>Survey · 336 × 210 miles</small>
+        <h1 id="stage">The frozen sea</h1>
+        <p id="story"></p>
+        <div class="metrics" id="stats"></div>
+      </section>
+      <section>
+        <div class="row"><h2>Surface sample</h2><small id="coords"></small></div>
+        <dl id="sample"></dl>
+      </section>
+      <section class="tuning">
+        <div class="row"><h2>Two wells</h2><button id="reset">Reset</button></div>
+        <label for="separation">Well spacing <output id="distance"></output></label>
+        <input type="range" id="separation" min="60" max="180" step="5" value="110">
+        <label for="ratio">Eastern power <output id="power"></output></label>
+        <input type="range" id="ratio" min="0.25" max="2" step="0.05" value="1">
+        <label for="seed">Crust seed <input type="number" id="seed" min="0" max="99999" step="1" value="48"></label>
+      </section>
+    </aside>
+  </div>
+  <footer>
+    <span>Origins · Experimental two-well model</span>
+    <span id="compute"></span>
+    <label><input id="gpu" type="checkbox" checked> Use GPU when available</label>
+  </footer>
+</main>
+<dialog id="notes">
+  <form method="dialog"><button>Close</button></form>
+  <h2>Reading this experiment</h2>
+  <p>Start at Frozen sea. Visit First thaw, then Twin suns. Compare the lower and upper winds, raise eastern power, and watch where the dashed line moves. West cools shows what remains after the western well goes dark.</p>
+  <h3>A buried ocean</h3>
+  <p>At year zero, 0.5 W/m² of engineered basal heat sustains liquid under about 2.1 km of water ice. Frozen CO₂ lies on top. Each column releases a share of its dry ice as it warms. The released gas sets a common pressure and changes the boiling point. This is a CO₂ atmosphere without breathable oxygen.</p>
+  <h3>Rock and relief</h3>
+  <p>The western plume starts at 5,000 years and the eastern one at 65,000. Both can start underwater. Heat lifts the crust while volcanic rock accumulates on the flanks. Bending can stretch the surface. A high extension index shows where cracking might be possible. No plate boundary is prescribed. After cooling, loss of thermal support lowers the seafloor.</p>
+  <h3>Winds and precipitation</h3>
+  <p>Surface air moves inward and upper plumes spread outward. The dashed line marks equal plume influence. It can cross a wet zone or a dry divide. The arrows show modeled air speed and direction. Rain and snow use one 24-hour weather experiment beginning with dry air at each date. The plotted amount includes both as liquid equivalent.</p>
+  <p>Rock evolves in 5,000-year steps. Water depth uses a fixed inventory across a common sea level. Ice and CO₂ partition are equilibrium estimates. The weather calculation moves water from wet surfaces into two air layers and clouds. Its deposits do not yet feed back into the longer geological run. This study excludes seasons, ocean circulation and vegetation. The full atlas retains those existing maps and saves.</p>
+</dialog>
+<script>(() => {
+  // src/origins/geology.mjs
+  var defaults = Object.freeze({
+    age: 160,
+    separation: 110,
+    ratio: 1,
+    seed: 48,
+    width: 112,
+    height: 70
+  });
+  var span = 336;
+  var clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  function coordinates(config2, k) {
+    const { width, height } = config2;
+    const dx = span / width;
+    return [
+      (k % width + 0.5 - width / 2) * dx,
+      (Math.floor(k / width) + 0.5 - height / 2) * dx
+    ];
+  }
+
+  // src/origins/map.mjs
+  var sea = "#0c4866";
+  var ice = "#a2d1e2";
+  var land = "#ae9667";
+  var steam = "#ee9858";
+  var maps = {
+    surface: [
+      "Surface",
+      [[ice, "Ice"], [sea, "Open sea"], [steam, "Boiling"], [land, "Land"]],
+      "Relief beneath the ice shows the seafloor. Select a point to inspect its water column."
+    ],
+    rock: [
+      "Crust",
+      [["#173553", "Stable"], ["#a3714b", "Thermal uplift"], ["#f3cd81", "Extension risk"], ["#9279bd", "Cooling"]],
+      "Gold marks where estimated bending exceeds the local strength threshold. Purple shows lost thermal support."
+    ],
+    frost: [
+      "CO\u2082 frost",
+      [["#122635", "Gas released"], ["#526d9a", "Partial frost"], ["#efe5fd", "Full frost"]],
+      "The initial carbon stock is 9,000 kg/m\xB2. Sublimation adds gas to the shared atmosphere."
+    ],
+    low: ["Surface wind", [], "Lower air flows toward warm wells. Steep slopes slow its progress."],
+    high: ["Upper wind", [], "Upper air spreads away from the plumes. The dashed line marks equal influence."],
+    rain: [
+      "Rain & snow",
+      [["#102236", "Dry"], ["#2d6786", "0.01 mm"], ["#44c7bc", "0.1 mm"], ["#ffe094", "1+ mm"]],
+      "Precipitation in a 24-hour experiment starting with dry air. Both rain and snow use liquid equivalent."
+    ]
+  };
+  for (const mode2 of ["low", "high"]) maps[mode2][1] = [
+    ["#102435", "Calm"],
+    ["#205a70", "5 mph"],
+    ["#36988d", "12 mph"],
+    ["#efd782", "25+ mph"]
+  ];
+  function palette(stops) {
+    const colors = stops.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+    return Array.from({ length: 256 }, (_, i) => {
+      const x = i / 255 * (colors.length - 1), j = Math.min(colors.length - 2, Math.floor(x));
+      return colors[j].map((v, k) => v + (x - j) * (colors[j + 1][k] - v));
+    });
+  }
+  var ramps = {
+    sea: palette(["#09304a", sea, "#19839a"]),
+    ice: palette(["#426580", "#78a8c2", ice, "#d9f2f6"]),
+    land: palette(["#7e8665", land, "#d9bf85", "#fbedd3"]),
+    rock: palette(["#173553", "#22606e", "#a3714b", "#c58d4e"]),
+    sinking: palette(["#173553", "#9279bd"]),
+    frost: palette(["#122635", "#526d9a", "#efe5fd"]),
+    rain: palette(maps.rain[1].map((c) => c[0])),
+    wind: palette(maps.low[1].map((c) => c[0]))
+  };
+  var pick = (ramp, x) => ramp[Math.round(clamp(x) * 255)];
+  function raster(canvas2, m, mode2) {
+    const ctx = canvas2.getContext("2d"), w = canvas2.width, h = canvas2.height;
+    const { ground: g, sky: a, s, velocity, state } = m;
+    const img = ctx.createImageData(w, h);
+    const off = mode2 === "high" ? 2 : 0;
+    const value = Float32Array.from(g.z, (_, k) => {
+      switch (mode2) {
+        case "rock":
+          return g.sinking[k] > 50 ? -g.sinking[k] / 1800 : g.heat[k];
+        case "frost":
+          return a.frost[k] / 9e3;
+        case "low":
+        case "high":
+          return Math.hypot(velocity[4 * k + off], velocity[4 * k + off + 1]) / 25;
+        case "rain":
+          return Math.log10(1 + 1e3 * state[4 * k + 3]) / 3;
+        default:
+          return a.ice[k];
+      }
+    });
+    const gradient = Float32Array.from(g.z, (_, k) => (g.z[k % s.width === s.width - 1 ? k : k + 1] - g.z[k % s.width ? k - 1 : k] + g.z[k + s.width < g.z.length ? k + s.width : k] - g.z[k >= s.width ? k - s.width : k]) * 0.5);
+    for (let y = 0; y < h; y++) {
+      const sy = clamp((y + 0.5) * s.height / h - 0.5, 0, s.height - 1.0001);
+      const sy0 = Math.floor(sy), fy = sy - sy0;
+      for (let x = 0; x < w; x++) {
+        const sx = clamp((x + 0.5) * s.width / w - 0.5, 0, s.width - 1.0001), fx = sx - Math.floor(sx);
+        const k = sy0 * s.width + Math.floor(sx), j = k + s.width;
+        const mix = (f2) => (1 - fy) * (f2[k] * (1 - fx) + f2[k + 1] * fx) + fy * (f2[j] * (1 - fx) + f2[j + 1] * fx);
+        const z = mix(g.z), v = mix(value);
+        const slope = mix(gradient);
+        let rgb;
+        if (mode2 === "surface") {
+          if (z >= 0) rgb = pick(ramps.land, z / 4200);
+          else if (v > 0.5) rgb = pick(ramps.ice, 0.57 + (z + 3900) / 2800);
+          else if (mix(a.boiling) >= 0.5) rgb = [238, 152, 88];
+          else rgb = pick(ramps.sea, (z + 6e3) / 6e3);
+        } else if (mode2 === "rock") {
+          rgb = mix(g.extension) >= 1 ? [243, 205, 129] : v < 0 ? pick(ramps.sinking, -v) : pick(ramps.rock, v);
+        } else if (mode2 === "frost") rgb = pick(ramps.frost, v);
+        else if (mode2 === "rain") rgb = pick(ramps.rain, v);
+        else rgb = pick(ramps.wind, v);
+        const relief = mode2 === "surface" || mode2 === "rock";
+        const contour = relief && Math.abs(z / 400 - Math.round(z / 400)) < 0.023;
+        const shade = 1 + (relief ? 0.27 : 0.1) * Math.tanh(slope / 275) - (contour ? 0.12 : 0);
+        const i = 4 * (w * y + x);
+        const coast = Math.abs(z) < Math.max(20, Math.abs(slope) * 0.075);
+        for (let c = 0; c < 3; c++) img.data[i + c] = coast ? [242, 223, 169][c] : rgb[c] * shade;
+        img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function arrow(ctx, x, y, u, v) {
+    const speed = Math.hypot(u, v);
+    if (speed < 0.3) return;
+    const a = u / speed, b = v / speed, r = 6 + 14 * clamp(speed / 25);
+    ctx.moveTo(x - a * r, y - b * r);
+    ctx.lineTo(x + a * r, y + b * r);
+    ctx.lineTo(x + a * (r - 7) - b * 5, y + b * (r - 7) + a * 5);
+    ctx.moveTo(x + a * r, y + b * r);
+    ctx.lineTo(x + a * (r - 7) + b * 5, y + b * (r - 7) - a * 5);
+  }
+  function overlay(canvas2, base2, m, mode2, selected2) {
+    const ctx = canvas2.getContext("2d"), w = canvas2.width, h = canvas2.height;
+    const { s, sky: a, velocity, dominance } = m;
+    const dx = w / s.width, dy = h / s.height;
+    ctx.drawImage(base2, 0, 0);
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#d9f2fa24";
+    ctx.beginPath();
+    for (let x2 = w / 2; x2 < w; x2 += w / 8) {
+      for (const xx of [x2, w - x2]) {
+        ctx.moveTo(xx, 0);
+        ctx.lineTo(xx, h);
+      }
+    }
+    for (let y2 = h / 2; y2 < h; y2 += w / 8) {
+      for (const yy of [y2, h - y2]) {
+        ctx.moveTo(0, yy);
+        ctx.lineTo(w, yy);
+      }
+    }
+    ctx.stroke();
+    if (mode2 === "low" || mode2 === "high") {
+      const offset = mode2 === "high" ? 2 : 0;
+      ctx.beginPath();
+      for (let y2 = 2; y2 < s.height; y2 += 4) for (let x2 = 2; x2 < s.width; x2 += 4) {
+        const i = (s.width * y2 + x2) * 4 + offset;
+        arrow(ctx, (x2 + 0.5) * dx, (y2 + 0.5) * dy, velocity[i], velocity[i + 1]);
+      }
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#07142299";
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#effaffdf";
+      ctx.stroke();
+      if (a.wells.every((well) => well.power > 0)) {
+        ctx.setLineDash([9, 6]);
+        ctx.beginPath();
+        for (let y2 = 0; y2 < s.height; y2++) {
+          for (let x2 = 1; x2 < s.width; x2++) {
+            const k = y2 * s.width + x2;
+            if (dominance[k - 1] < 0 && dominance[k] >= 0) {
+              const fraction = -dominance[k - 1] / (dominance[k] - dominance[k - 1]);
+              ctx.lineTo((x2 - 0.5 + fraction) * dx, (y2 + 0.5) * dy);
+              break;
+            }
+          }
+        }
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#ffce7f";
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    ctx.font = "600 21px system-ui";
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    for (const well of a.wells) {
+      const x2 = (0.5 + well.x / span) * w, y2 = h / 2;
+      ctx.beginPath();
+      ctx.arc(x2, y2, 16, 0, 2 * Math.PI);
+      ctx.fillStyle = "#0d1c2a";
+      ctx.strokeStyle = well.power ? "#ffdb95" : "#c8dce9";
+      ctx.lineWidth = 3;
+      ctx.fill();
+      ctx.stroke();
+      if (well.power) {
+        ctx.beginPath();
+        ctx.arc(x2, y2, 8, 0, 2 * Math.PI);
+        ctx.fillStyle = "#ffc468";
+        ctx.fill();
+      }
+      const label = well.name + (well.power ? "" : " \xB7 dark");
+      ctx.strokeStyle = "#071823";
+      ctx.lineWidth = 7;
+      ctx.strokeText(label, x2, y2 - 30);
+      ctx.fillStyle = well.power ? "#ffe0a3" : "#f4fbff";
+      ctx.fillText(label, x2, y2 - 30);
+    }
+    const x = (selected2 % s.width + 0.5) * dx, y = (Math.floor(selected2 / s.width) + 0.5) * dy;
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, 2 * Math.PI);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#102232";
+    ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "white";
+    ctx.stroke();
+    ctx.fillStyle = "#081622c9";
+    ctx.fillRect(20, h - 72, 192, 54);
+    ctx.fillStyle = "#e5f1f5";
+    ctx.font = "18px system-ui";
+    ctx.fillText("40 mi", 115, h - 46);
+    ctx.fillRect(36, h - 37, 40 * w / span, 3);
+    ctx.restore();
+  }
+
+  // src/origins/app.mjs
+  var el = (id) => document.getElementById(id);
+  var canvas = el("map");
+  var base = document.createElement("canvas");
+  base.width = canvas.width;
+  base.height = canvas.height;
+  var workerURL = URL.createObjectURL(new Blob(['(() => {\n  // src/origins/geology.mjs\n  var defaults = Object.freeze({\n    age: 160,\n    separation: 110,\n    ratio: 1,\n    seed: 48,\n    width: 112,\n    height: 70\n  });\n  var span = 336;\n  var stepKyr = 5;\n  var clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));\n  var sq = (x) => x * x;\n  function sites({ age, separation, ratio }) {\n    function well(side, birth, death, power) {\n      const strength = clamp((age - birth) / 15) * clamp((death - age) / 20);\n      return {\n        name: side < 0 ? "West" : "East",\n        x: side * separation / 2,\n        y: 0,\n        birth,\n        death,\n        power: strength * power\n      };\n    }\n    return [well(-1, 5, 255, 1), well(1, 65, 425, ratio)];\n  }\n  function noise(seed, x, y) {\n    function lattice(i, j) {\n      let h = seed ^ Math.imul(i, 522133279) ^ Math.imul(j, 1451696867);\n      h = Math.imul(h ^ h >>> 16, 2146121005);\n      h = Math.imul(h ^ h >>> 15, 2221713035);\n      return ((h ^ h >>> 16) >>> 0) / 2147483648 - 1;\n    }\n    const smooth = (t) => t * t * (3 - 2 * t);\n    let weight = 0.5, sum = 0;\n    for (let scale = 52; scale > 3; scale *= 0.5) {\n      const a = x / scale, b = y / scale, i = Math.floor(a), j = Math.floor(b);\n      const u = smooth(a - i), v = smooth(b - j);\n      sum += weight * ((1 - v) * ((1 - u) * lattice(i, j) + u * lattice(i + 1, j)) + v * ((1 - u) * lattice(i, j + 1) + u * lattice(i + 1, j + 1)));\n      [x, y] = [0.8 * x - 0.6 * y + 83, 0.6 * x + 0.8 * y - 43];\n      weight *= 0.61;\n    }\n    return sum;\n  }\n  function coordinates(config, k) {\n    const { width, height } = config;\n    const dx = span / width;\n    return [\n      (k % width + 0.5 - width / 2) * dx,\n      (Math.floor(k / width) + 0.5 - height / 2) * dx\n    ];\n  }\n  function shape(config, site) {\n    const count = config.width * config.height;\n    const plume = new Float32Array(count), shield = plume.slice();\n    for (let k = 0; k < count; k++) {\n      const [x, y] = coordinates(config, k);\n      const r = Math.hypot(x - site.x, y);\n      const rough = noise(config.seed + 11, x, y);\n      plume[k] = Math.exp(-sq(r / 53));\n      const flank = Math.exp(-sq((r - 24) / 17));\n      const hole = 1 - Math.exp(-sq(r / 14));\n      shield[k] = (1 + rough * 0.52) * 1.55 * flank * hole;\n    }\n    return { plume, shield };\n  }\n  function tension(support, k, width) {\n    if (k < width || k >= support.length - width || !(k % width) || k % width === width - 1) return 0;\n    const dx = span * 1609.344 / width;\n    const xx = support[k - 1] - 2 * support[k] + support[k + 1];\n    const yy = support[k - width] - 2 * support[k] + support[k + width];\n    const xy = (support[k - width - 1] + support[k + width + 1] - support[k - width + 1] - support[k + width - 1]) / 4;\n    const smallest = (xx + yy - Math.hypot(xx - yy, 2 * xy)) / (2 * dx * dx);\n    return Math.max(0, -3e3 * smallest);\n  }\n  function waterLevel(z, volume) {\n    let lo = Infinity, hi = -Infinity;\n    for (const v of z) {\n      lo = Math.min(lo, v);\n      hi = Math.max(hi, v);\n    }\n    hi += volume / z.length;\n    for (let step = 0; step < 36; step++) {\n      const mid = (lo + hi) / 2;\n      let total = 0;\n      for (const v of z) total += Math.max(0, mid - v);\n      if (total < volume) lo = mid;\n      else hi = mid;\n    }\n    return (lo + hi) / 2;\n  }\n  function weather(z, width, changes) {\n    changes.fill(0);\n    function edge(i, j) {\n      const q = (z[i] - z[j]) * 0.018;\n      changes[i] -= q;\n      changes[j] += q;\n    }\n    for (let k = 0; k < z.length; k++) {\n      if (k % width) edge(k - 1, k);\n      if (k >= width) edge(k - width, k);\n    }\n  }\n  function evolve(config) {\n    const { width, height, seed, age } = config;\n    const n = width * height;\n    const field = () => new Float64Array(n);\n    const basement = field(), crust = field(), heat = field(), extension = field();\n    const support = field(), peak = field(), strength = field();\n    const z = field(), changes = field(), sediment = field(), sinking = field();\n    const bands = sites(config).map((site) => shape(config, site));\n    let volume = 0;\n    for (let k = 0; k < n; k++) {\n      const [x, y] = coordinates(config, k);\n      basement[k] = z[k] = -3900 + 1100 * noise(seed, x, y);\n      volume -= z[k];\n      strength[k] = 1e-3 * (1 + noise(seed + 23, x, y) * 0.72);\n    }\n    for (let time = stepKyr; time <= age; time += stepKyr) {\n      const wells = sites({ ...config, age: time });\n      for (let k = 0; k < n; k++) {\n        let mantle = 0, rock = 0;\n        for (let j = 0; j < wells.length; j++) {\n          const f = Math.sqrt(wells[j].power);\n          mantle += f * bands[j].plume[k];\n          rock += f * bands[j].shield[k];\n        }\n        heat[k] += (1 - Math.exp(-stepKyr / 45)) * (mantle - heat[k]);\n        support[k] = 1850 * heat[k];\n        peak[k] = Math.max(peak[k], support[k]);\n        sinking[k] = peak[k] - support[k];\n        crust[k] += stepKyr * 23 * rock / (1 + crust[k] / 7e3);\n      }\n      for (let k = 0; k < n; k++) {\n        extension[k] = tension(support, k, width) / strength[k];\n        z[k] = basement[k] + crust[k] + sediment[k] + support[k];\n      }\n      weather(z, width, changes);\n      for (let k = 0; k < n; k++) {\n        sediment[k] += changes[k];\n        z[k] += changes[k];\n      }\n    }\n    const level = waterLevel(z, volume);\n    const depth = field();\n    for (let k = 0; k < n; k++) {\n      z[k] -= level;\n      depth[k] = Math.max(0, -z[k]);\n    }\n    return { z, depth, heat, sediment, sinking, extension, level, volume };\n  }\n\n  // src/origins/atmosphere.mjs\n  var sigma = 5670374419e-17;\n  var freezing = 273.15;\n  var gravity = 9.81;\n  var carbonLoad = 9e3;\n  var pressureStock = gravity * carbonLoad;\n  var latent = 245e4;\n  var basal = 0.5;\n  function iceThickness(surfaceK, flux, depth) {\n    const conductive = 651 * Math.log(freezing / Math.max(1, surfaceK)) / flux;\n    return clamp(conductive, 0, depth / 0.917);\n  }\n  function carbonFraction(kelvin) {\n    if (kelvin < 90) return 0;\n    if (kelvin >= 195.89) return 1;\n    const t = Math.max(kelvin, 154.26);\n    const p = 1e5 * 10 ** (6.81228 - 1301.679 / (t - 3.494));\n    return clamp(p * Math.exp(3031 * (1 / t - 1 / kelvin)) / pressureStock);\n  }\n  function boilingPoint(pressure) {\n    if (pressure <= 611.66) return freezing;\n    return 1 / (1 / 373.15 - Math.log(pressure / 101325) / 4890);\n  }\n  function waterBalance(flux, emissivity, pressure, depth) {\n    const rad = emissivity * sigma;\n    const dry = (flux / rad) ** 0.25;\n    const boil = boilingPoint(pressure);\n    if (!depth || dry <= freezing) return { t: dry, evaporation: 0, boiling: false };\n    const residual = (t) => flux - rad * t ** 4;\n    const demand = (t) => Math.max(0, 55 * Math.exp(0.036 * (t - 293)) * (1 - Math.exp((freezing - t) / 4)));\n    let lo = freezing, hi = Math.min(boil, dry);\n    const boiling = residual(hi) >= demand(hi) && pressure > 611.66;\n    if (!boiling && pressure > 611.66) {\n      for (let i = 0; i < 18; i++) {\n        const mid = (lo + hi) * 0.5;\n        if (residual(mid) > demand(mid)) lo = mid;\n        else hi = mid;\n      }\n    }\n    const evaporation = clamp(residual(hi) * 86400 / latent, 0, depth * 1e3);\n    return { t: ((flux - evaporation * latent / 86400) / rad) ** 0.25, evaporation, boiling };\n  }\n  function surface(config, ground) {\n    const wells = sites(config), count = ground.z.length;\n    const field = () => new Float32Array(count);\n    const incident = field(), geothermal = field(), frost = field(), ice = field();\n    const temperature = field(), evaporation = field(), boiling = new Uint8Array(count);\n    const h = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;\n    const luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;\n    let released = 0;\n    for (let k = 0; k < count; k++) {\n      const [x, y] = coordinates(config, k);\n      for (const site of wells) {\n        const r = Math.max(h / 16, Math.hypot(x - site.x, y));\n        incident[k] += site.power * luminosity * h / (4 * Math.PI ** 2 * r * (r * r + h * h));\n      }\n      geothermal[k] = basal + 1.5 * ground.heat[k];\n      const reference = ((geothermal[k] + 0.63 * incident[k]) / sigma) ** 0.25;\n      frost[k] = carbonLoad * (1 - carbonFraction(reference));\n      released += carbonLoad - frost[k];\n    }\n    const pressure = released * gravity / count;\n    const emissivity = 1 - 0.3 * pressure / pressureStock;\n    for (let k = 0; k < count; k++) {\n      const depth = ground.depth[k], height = Math.max(0, ground.z[k]);\n      const flux = geothermal[k] + (depth ? 0.71 : 0.68) * incident[k];\n      const balance = waterBalance(flux, emissivity, pressure, depth);\n      temperature[k] = balance.t - 65e-4 * Math.min(height, 8500) * (pressure / pressureStock);\n      boiling[k] = Number(balance.boiling);\n      evaporation[k] = balance.evaporation;\n      ice[k] = iceThickness(temperature[k], geothermal[k], depth);\n    }\n    return {\n      wells,\n      incident,\n      temperature,\n      evaporation,\n      pressure,\n      frost,\n      ice,\n      boiling,\n      gasFraction: pressure / pressureStock,\n      boilingK: boilingPoint(pressure)\n    };\n  }\n  function circulation(config, ground, sky) {\n    const { width, height } = config, count = width * height, miles = span / width;\n    const velocity = new Float32Array(4 * count);\n    const faces = new Float32Array(4 * count);\n    const params = new Float32Array(4 * count);\n    const dominance = new Float32Array(count);\n    const heightAt = (k) => Math.max(0, ground.z[k]);\n    for (let k = 0; k < count; k++) {\n      const [x, y] = coordinates(config, k);\n      const i = 4 * k;\n      let u = 0, v = 0, sum = 0;\n      for (const well of sky.wells) {\n        const r = Math.hypot(x - well.x, y);\n        const momentum = well.power / (1 + (r / 40) ** 2);\n        const scale = 37 * Math.sqrt(sky.gasFraction) * momentum / Math.hypot(9, r);\n        u += scale * (x - well.x);\n        v += scale * y;\n        sum += momentum;\n        dominance[k] += Math.sign(well.x) * momentum;\n      }\n      if (sum > 0) dominance[k] /= sum;\n      velocity[i] = -0.48 * u;\n      velocity[i + 1] = -0.48 * v;\n      velocity[i + 2] = u;\n      velocity[i + 3] = v;\n    }\n    let maxFlow = 0;\n    for (let k = 0; k < count; k++) {\n      const i = k * 4;\n      for (let c = 0; c < 4; c++) {\n        const vertical = c % 2;\n        if (vertical ? k >= count - width : k % width === width - 1) continue;\n        const j = k + (vertical ? width : 1);\n        const jump = Math.abs(heightAt(k) - heightAt(j));\n        const drag = Math.exp(-jump / (c < 2 ? 1400 : 8500));\n        faces[i + c] = 0.5 * (velocity[i + c] + velocity[4 * j + c]) * drag;\n        maxFlow = Math.max(maxFlow, Math.abs(faces[i + c]));\n      }\n    }\n    const steps = Math.max(24, Math.ceil(24 * maxFlow * 4 / (0.8 * miles)));\n    const dt = 24 / steps;\n    for (let k = 0; k < count; k++) {\n      const i = 4 * k, east = faces[i], south = faces[i + 1];\n      const west = k % width ? faces[i - 4] : 0;\n      const north = k >= width ? faces[i - 4 * width + 1] : 0;\n      const convergence = Math.max(0, west - east + north - south) / miles;\n      const rise = (j, speed) => speed > 0 ? speed * Math.max(0, heightAt(j) - heightAt(k)) : 0;\n      const lift = (rise(k + 1, east) + rise(k - 1, -west) + rise(k + width, south) + rise(k - width, -north)) / (miles * 1800);\n      const t = sky.temperature[k];\n      const capacity = (kelvin) => Math.min(110, 16 * Math.exp(0.061 * (kelvin - 288)));\n      params[i] = sky.evaporation[k] / steps;\n      params[i + 1] = capacity(t);\n      params[i + 2] = capacity(Math.min(245, t - 45) - 3e-3 * heightAt(k));\n      params[i + 3] = 1 - Math.exp(-dt * (0.02 + convergence + lift + Math.min(2, sky.evaporation[k] / 35)));\n      for (let c = 0; c < 4; c++) {\n        const previous = c % 2 ? k >= width ? faces[i - 4 * width + c] : 0 : k % width ? faces[i - 4 + c] : 0;\n        velocity[i + c] = 0.5 * (faces[i + c] + previous);\n      }\n    }\n    for (let j = 0; j < faces.length; j++) faces[j] *= dt / miles;\n    return { width, height, velocity, dominance, faces, params, steps, fallout: 1 - Math.exp(-dt / 2) };\n  }\n\n  // src/origins/transport.mjs\n  function transportCPU({ width, height, faces, params, steps, fallout }) {\n    const row = width * 4;\n    let current = new Float32Array(width * height * 4), next = current.slice();\n    function advect(i, channel) {\n      const f = i + (channel === 0 ? 0 : 2);\n      const at = i + channel;\n      const self2 = current[at];\n      const e = faces[f], s = faces[f + 1];\n      const w = i % row ? faces[f - 4] : 0;\n      const n = i >= row ? faces[f - row + 1] : 0;\n      return self2 - e * (e < 0 ? current[at + 4] : self2) - s * (s < 0 ? current[at + row] : self2) + w * (w > 0 ? current[at - 4] : self2) + n * (n > 0 ? current[at - row] : self2);\n    }\n    for (let step = 0; step < steps; step++) {\n      for (let i = 0; i < current.length; i += 4) {\n        const low = advect(i, 0) + params[i];\n        const lifted = low * params[i + 3];\n        const upper = advect(i, 1) + lifted;\n        const lowExcess = Math.max(0, low - lifted - params[i + 1]);\n        const upperExcess = Math.max(0, upper - params[i + 2]);\n        const cloud = advect(i, 2) + upperExcess + lowExcess;\n        const rain = fallout * cloud;\n        next[i] = low - lifted - lowExcess;\n        next[i + 1] = upper - upperExcess;\n        next[i + 2] = cloud - rain;\n        next[i + 3] = current[i + 3] + rain;\n      }\n      [current, next] = [next, current];\n    }\n    return current;\n  }\n  function budget(state, evaporation) {\n    let source = 0, airborne = 0, precipitation = 0;\n    for (let k = 0; k < evaporation.length; k++) {\n      source += evaporation[k];\n      airborne += state[4 * k] + state[4 * k + 1] + state[4 * k + 2];\n      precipitation += state[4 * k + 3];\n    }\n    return {\n      source,\n      airborne,\n      precipitation,\n      relativeError: Math.abs(airborne + precipitation - source) / Math.max(1, source)\n    };\n  }\n\n  // src/origins/model.mjs\n  function validate(config) {\n    const s = { ...defaults, ...config };\n    for (const [key, lo, hi, step] of [\n      ["age", 0, 350, 5],\n      ["separation", 60, 180, 5],\n      ["ratio", 0.25, 2, 0.05],\n      ["seed", 0, 99999, 1],\n      ["width", 32, 256, 1],\n      ["height", 20, 160, 1]\n    ]) {\n      const x = s[key];\n      if (!Number.isFinite(x) || x < lo || x > hi || Math.abs(Math.round(x / step) - x / step) > 1e-6)\n        throw new RangeError("Invalid " + key);\n    }\n    return s;\n  }\n  function prepare(config) {\n    const s = validate(config);\n    const ground = evolve(s);\n    const sky = surface(s, ground);\n    const flow = circulation(s, ground, sky);\n    return { s, ground, sky, flow };\n  }\n  function checkState(state, evaporation) {\n    if (state.length !== evaporation.length * 4 || state.some((n) => !Number.isFinite(n) || n < -1e-5)) throw Error("Invalid moisture field");\n    const water = budget(state, evaporation);\n    if (water.relativeError > 2e-4) throw Error("Moisture budget outside tolerance");\n    return water;\n  }\n  async function simulate(config, accelerator) {\n    const { s, ground, sky, flow } = prepare(config);\n    let state, water, backend = "CPU", fallback = "";\n    if (accelerator && sky.gasFraction > 0) {\n      try {\n        const result = await accelerator(flow);\n        water = checkState(result.state, sky.evaporation);\n        state = result.state;\n        backend = "WebGPU \\xB7 " + result.name;\n      } catch (error) {\n        fallback = String(error.message);\n      }\n    }\n    if (!state) {\n      state = transportCPU(flow);\n      water = checkState(state, sky.evaporation);\n    }\n    const { velocity, dominance, steps } = flow;\n    return { s, ground, sky, velocity, dominance, steps, state, water, backend, fallback };\n  }\n\n  // src/origins/transport.wgsl\n  var transport_default = "// One invocation per column. Match the order of operations in transportCPU.\\nstruct Config { width: u32, height: u32, fallout: f32, pad: f32 }\\n@group(0) @binding(0) var<uniform> cfg: Config;\\n@group(0) @binding(1) var<storage,read> faces: array<vec4f>;\\n@group(0) @binding(2) var<storage,read> params: array<vec4f>;\\n@group(0) @binding(3) var<storage,read> prior: array<vec4f>;\\n@group(0) @binding(4) var<storage,read_write> result: array<vec4f>;\\n\\nfn flux(speed: vec3f, a: vec3f, b: vec3f) -> vec3f {\\n  return speed * select(a, b, speed < vec3f(0.0));\\n}\\n\\n@compute @workgroup_size(8,8)\\nfn advance(@builtin(global_invocation_id) pos: vec3u) {\\n  if (pos.x >= cfg.width || pos.y >= cfg.height) { return; }\\n  let k = pos.y * cfg.width + pos.x;\\n  let column = prior[k].xyz;\\n  let p = params[k];\\n  var m = column;\\n  if (pos.x+1u < cfg.width) { m -= flux(faces[k].xzz, column, prior[k+1u].xyz); }\\n  if (pos.y+1u < cfg.height) { m -= flux(faces[k].yww, column, prior[k+cfg.width].xyz); }\\n  if (pos.x > 0u) { m += flux(faces[k-1u].xzz, prior[k-1u].xyz, column); }\\n  if (pos.y > 0u) { m += flux(faces[k-cfg.width].yww, prior[k-cfg.width].xyz, column); }\\n  let low = m.x + p.x;\\n  let lifted = low * p.w;\\n  let high = m.y + lifted;\\n  let lowExcess = max(0.0, low-lifted-p.y);\\n  let highExcess = max(0.0, high-p.z);\\n  let cloud = m.z + highExcess + lowExcess;\\n  let rain = cfg.fallout * cloud;\\n  result[k] = vec4f(low-lifted-lowExcess, high-highExcess, cloud-rain, prior[k].w+rain);\\n}\\n";\n\n  // src/origins/gpu.mjs\n  var cached;\n  async function init() {\n    const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" });\n    if (!adapter || adapter.info?.isFallbackAdapter) throw Error("No hardware adapter");\n    const device = await adapter.requestDevice();\n    device.lost.then(() => {\n      cached = null;\n    });\n    const module = device.createShaderModule({ code: transport_default });\n    const info = await module.getCompilationInfo();\n    const errors = info.messages.filter((msg) => msg.type === "error");\n    if (errors.length) {\n      device.destroy();\n      throw Error(errors.map((e) => "WGSL line " + e.lineNum + " \\xB7 " + e.message).join("\\n"));\n    }\n    const pipeline = await device.createComputePipelineAsync({\n      layout: "auto",\n      compute: { module, entryPoint: "advance" }\n    });\n    return { device, pipeline, name: adapter.info?.vendor || "hardware" };\n  }\n  async function transportGPU({ width, height, faces, params, steps, fallout }) {\n    const { device, pipeline, name } = await (cached ??= init());\n    const resources = [];\n    function buffer(size, usage, values) {\n      const b = device.createBuffer({ size, usage });\n      resources.push(b);\n      if (values) device.queue.writeBuffer(b, 0, values);\n      return b;\n    }\n    const { STORAGE, UNIFORM, COPY_SRC, COPY_DST, MAP_READ } = GPUBufferUsage;\n    const bytes = faces.byteLength;\n    try {\n      const header = new Uint32Array([width, height, 0, 0]);\n      new Float32Array(header.buffer)[2] = fallout;\n      const fixed = [\n        buffer(16, UNIFORM | COPY_DST, header),\n        buffer(bytes, STORAGE | COPY_DST, faces),\n        buffer(bytes, STORAGE | COPY_DST, params)\n      ];\n      const fields = [buffer(bytes, STORAGE | COPY_SRC), buffer(bytes, STORAGE | COPY_SRC)];\n      const readback = buffer(bytes, COPY_DST | MAP_READ);\n      const groups = fields.map((field, i) => device.createBindGroup({\n        layout: pipeline.getBindGroupLayout(0),\n        entries: [...fixed, field, fields[1 - i]].map((b, binding) => ({ binding, resource: { buffer: b } }))\n      }));\n      const encoder = device.createCommandEncoder();\n      const pass = encoder.beginComputePass();\n      pass.setPipeline(pipeline);\n      for (let i = 0; i < steps; i++) {\n        pass.setBindGroup(0, groups[i % 2]);\n        pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8));\n      }\n      pass.end();\n      encoder.copyBufferToBuffer(fields[steps % 2], 0, readback, 0, bytes);\n      device.queue.submit([encoder.finish()]);\n      await readback.mapAsync(GPUMapMode.READ);\n      const state = new Float32Array(readback.getMappedRange()).slice();\n      readback.unmap();\n      return { state, name };\n    } finally {\n      for (const resource of resources) resource.destroy();\n    }\n  }\n\n  // src/origins/worker.mjs\n  self.onmessage = async ({ data: { id, config, gpu } }) => {\n    try {\n      const start = performance.now();\n      const model = await simulate(config, gpu ? transportGPU : null);\n      const buffers = [model, model.sky, model.ground].flatMap((obj) => Object.values(obj).filter(ArrayBuffer.isView).map((field) => field.buffer));\n      self.postMessage({ id, model, ms: performance.now() - start }, buffers);\n    } catch (error) {\n      self.postMessage({ id, error: error.message });\n    }\n  };\n})();\n'], { type: "text/javascript" }));
+  var fmt = (n, digits = 0) => n.toLocaleString("en-US", { maximumFractionDigits: digits });
+  var pct = (n) => fmt(n * 100, 1) + "%";
+  var f = (t) => fmt(1.8 * t - 459.67, 1) + "\xB0F";
+  var model;
+  var selected;
+  var worker;
+  var busy = false;
+  var serial = 0;
+  var timer;
+  var mode = "surface";
+  function config() {
+    return {
+      ...defaults,
+      age: +el("age").value,
+      ratio: +el("ratio").value,
+      separation: +el("separation").value,
+      seed: +el("seed").value
+    };
+  }
+  function showSettings() {
+    const s = config();
+    el("year").value = fmt(s.age * 1e3);
+    el("distance").value = s.separation + " mi";
+    el("power").value = s.ratio.toFixed(2) + "\xD7";
+    el("back").disabled = !s.age;
+    el("next").disabled = s.age === 350;
+    document.querySelectorAll("[data-age]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.age === s.age)));
+  }
+  function setAge(age) {
+    el("age").value = age;
+    request(0);
+  }
+  function request(delay = 150) {
+    clearTimeout(timer);
+    const id = ++serial;
+    showSettings();
+    el("busy").hidden = false;
+    el("busy").textContent = "Calculating\u2026";
+    timer = setTimeout(() => {
+      if (busy) {
+        worker.terminate();
+        worker = null;
+      }
+      if (!worker) {
+        worker = new Worker(workerURL);
+        worker.onmessage = ({ data }) => {
+          busy = false;
+          if (data.id !== serial) return;
+          if (data.error) {
+            showError(data.error);
+            return;
+          }
+          model = data.model;
+          el("busy").hidden = true;
+          const backend = model.sky.gasFraction ? model.backend : "No atmosphere";
+          el("compute").textContent = backend + " \xB7 " + fmt(data.ms) + " ms" + (model.fallback ? " \xB7 CPU fallback" : "");
+          el("compute").title = model.fallback || "Weather backend and full calculation time";
+          showResults();
+        };
+        worker.onerror = (e) => showError(e.message || "Unable to start model worker");
+      }
+      busy = true;
+      worker.postMessage({ id, config: config(), gpu: el("gpu").checked });
+    }, delay);
+  }
+  function showError(message) {
+    el("busy").hidden = false;
+    el("busy").textContent = message;
+    if (worker) worker.terminate();
+    worker = null;
+    busy = false;
+  }
+  function showResults() {
+    const { s, ground: g, sky: a } = model;
+    const count = g.z.length;
+    let land2 = 0, open = 0, under = 0;
+    for (let k = 0; k < count; k++) {
+      if (g.z[k] >= 0) land2++;
+      else if (a.ice[k] > 0 && a.ice[k] * 0.917 < g.depth[k] - 0.01) under++;
+      else if (!a.ice[k] && !a.boiling[k]) open++;
+    }
+    const [stage, story] = s.age <= 5 ? ["The frozen sea", "A buried ocean lies beneath the ice. Both wells are dark. Choose First thaw to wake the western plume."] : s.age <= 65 ? ["The first opening", "The west well heats the ocean from below the surface and releases carbon dioxide from the ice."] : s.age < 255 ? ["Two rising plumes", "Compare surface wind with upper wind. Change eastern power to move the boundary between the plumes."] : ["A cooling shore", "The western well has gone dark. Its crust loses thermal support while volcanic rock remains."];
+    el("stage").textContent = stage;
+    el("story").textContent = story;
+    el("stats").innerHTML = [
+      ["Air pressure", fmt(a.pressure / 1e3, 1) + " kPa"],
+      ["CO\u2082 in gas", pct(a.gasFraction)],
+      ["Exposed land", pct(land2 / count)],
+      ["Open water", pct(open / count)],
+      ["Ice over liquid", pct(under / count)],
+      ["Boiling point", a.pressure > 611.66 ? f(a.boilingK) : "\u2014"]
+    ].map(([label, value]) => "<span><b>" + value + "</b>" + label + "</span>").join("");
+    selected ??= Math.floor(s.height / 2) * s.width + Math.floor(s.width / 2);
+    draw();
+  }
+  function draw() {
+    for (const b of el("modes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    const [, colors, hint] = maps[mode];
+    el("key").innerHTML = colors.map(([color, label]) => '<span><i style="background:' + color + '"></i>' + label + "</span>").join("");
+    el("caption").textContent = model && !model.sky.gasFraction && ["high", "low", "rain"].includes(mode) ? "All CO\u2082 is frozen. Advance to First thaw to see air and moisture move." : hint;
+    if (!model) return;
+    raster(base, model, mode);
+    inspect(selected);
+  }
+  function inspect(k) {
+    if (!model) return;
+    selected = k;
+    const { s, sky: a, ground: g, velocity: v, state } = model;
+    overlay(canvas, base, model, mode, k);
+    const [x, y] = coordinates(s, k);
+    el("coords").textContent = fmt(Math.abs(x)) + (x < 0 ? " W" : " E") + " \xB7 " + fmt(Math.abs(y)) + (y < 0 ? " N" : " S") + " mi";
+    const speed = (i) => fmt(Math.hypot(v[i], v[i + 1]), 1) + " mph";
+    const liquid = Math.max(0, g.depth[k] - 0.917 * a.ice[k]);
+    const rows = [
+      ["Temperature", f(a.temperature[k])],
+      ["Bed elevation", fmt(g.z[k]) + " m"],
+      ["Water ice", fmt(a.ice[k]) + " m"],
+      ["Liquid equivalent", fmt(liquid) + " m"]
+    ];
+    if (mode === "rock") rows.push(
+      ["Mantle support", fmt(1850 * g.heat[k]) + " m"],
+      ["Support lost", fmt(g.sinking[k]) + " m"],
+      ["Extension index", fmt(g.extension[k], 2)]
+    );
+    else if (mode === "frost") rows.push(["CO\u2082 frost", fmt(a.frost[k]) + " kg/m\xB2"]);
+    else if (mode === "low" || mode === "high") rows.push(
+      ["Lower air", speed(4 * k)],
+      ["Upper air", speed(4 * k + 2)],
+      ["Airborne water", fmt(state[4 * k] + state[4 * k + 1] + state[4 * k + 2], 3) + " mm"]
+    );
+    else rows.push(["Evaporation", fmt(a.evaporation[k], 2) + " mm"], ["Rain + snow", fmt(state[4 * k + 3], 3) + " mm"]);
+    el("sample").innerHTML = rows.map(([name, value]) => "<dt>" + name + "</dt><dd>" + value + "</dd>").join("");
+  }
+  for (const [key, [name]] of Object.entries(maps)) {
+    const button = document.createElement("button");
+    button.dataset.mode = key;
+    button.textContent = name;
+    button.onclick = () => {
+      mode = key;
+      draw();
+    };
+    el("modes").append(button);
+  }
+  for (const id of ["age", "ratio", "separation"]) el(id).oninput = () => request();
+  el("seed").onchange = () => {
+    if (el("seed").value === "" || !el("seed").validity.valid) el("seed").value = model?.s.seed ?? defaults.seed;
+    request(0);
+  };
+  el("gpu").onchange = () => request(0);
+  el("reset").onclick = () => {
+    for (const id of ["seed", "separation", "ratio"]) el(id).value = defaults[id];
+    selected = void 0;
+    mode = "surface";
+    setAge(0);
+  };
+  el("guide").onclick = () => el("notes").showModal();
+  el("back").onclick = () => setAge(config().age - 5);
+  el("next").onclick = () => setAge(config().age + 5);
+  document.querySelectorAll("[data-age]").forEach((b) => b.onclick = () => setAge(+b.dataset.age));
+  canvas.onclick = (e) => {
+    if (!model) return;
+    const r = canvas.getBoundingClientRect(), { width, height } = model.s;
+    const x = clamp(Math.floor(width * (e.clientX - r.left) / r.width), 0, width - 1);
+    const y = clamp(Math.floor(height * (e.clientY - r.top) / r.height), 0, height - 1);
+    inspect(y * width + x);
+  };
+  canvas.onkeydown = (e) => {
+    if (!model) return;
+    const { width, height } = model.s;
+    const offset = { ArrowUp: -width, ArrowDown: width, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!offset) return;
+    e.preventDefault();
+    if (offset === 1 && selected % width === width - 1 || offset === -1 && selected % width === 0) return;
+    inspect(clamp(selected + offset, 0, width * height - 1));
+  };
+  draw();
+  request(0);
+})();
+</script>
+</body>
+</html>
