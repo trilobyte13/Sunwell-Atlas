@@ -334,3 +334,88 @@ console.log("Verified seasonal energy balance, land/ocean lag, daylight, thaw, i
   assert(first(6).every((v,i)=>v<first(3)[i]));
   console.log('Verified sea origin, formation rate, uplift, subsidence, erosion and independence from sea level.');
 }
+
+// Symmetric coasts and a north-south ridge. Keeping the temperature fixed
+// isolates orographic rainout from the temperature lapse rate.
+{
+  const ridge=(C,change={},ridge=2300,t=291.15)=>{
+ const n=35,N=n*n,T=new Float32Array(N).fill(t),owner=new Int16Array(N).fill(-1),z=new Float32Array(N).fill(200),s={...C.initial,spacing:200,...change};
+ for(let j=2;j<n-2;j++)for(let i=2;i<n-2;i++){
+  const k=j*n+i;owner[k]=0;z[k]=i<9||i>=n-9?-100:i===17?ridge:200;
+ }
+ const g={z,...C.flood(z,owner,n,0,100,true)};
+ const w=C.waterCycle(s,g,null,T,owner,n,.08);
+ return {w,g,T,n,owner,s};
+};
+  function checkWater(w){
+    const b=w.budget,q=w.flow,r=w.sediment;
+    const balance=(x,y)=>near(x,y,1e-8*Math.max(1,Math.abs(x),Math.abs(y)));
+    balance(b.inflow+b.evap,b.precip+b.outflow);
+    balance(b.landPrecip,b.landEvap+b.runoff+b.storage);
+    balance(q.generated,q.coast+q.closed+q.exported);
+    balance(r.removed,r.deposited+r.exported);
+    for(const key of ['precip','evap','soil','snow','runoff','snowfall','series','discharge']){
+      assert(w[key].every(x=>Number.isFinite(x)&&x>=0),key);
+    }
+    assert(w.stress.every(x=>x>=0&&x<=1));
+    assert(w.bed.every(Number.isFinite));
+  }
+  const {w:east,n}=ridge(C),west=ridge(C,{windTo:2}).w;
+  const peak=17*n+17;
+  assert(east.precip[peak]>east.precip[peak-2]);
+  assert(east.precip[peak-2]>2*east.precip[peak+2]);
+  near(east.precip[peak-2],west.precip[peak+2],.01);
+  near(east.precip[peak+2],west.precip[peak-2],.01);
+  checkWater(east);checkWater(west);
+  assert(east.bed.some(v=>v>0)&&east.bed.some(v=>v<0));
+  for(const windTo of [0,1,2,3]){
+    const {w}=ridge(C,{windTo,edgeHumidity:45,soilLimit:65});
+    checkWater(w);
+    assert(w.soil.every(v=>v<=65.001));
+    assert(w.budget.inflow>0);
+  }
+  const frozen=ridge(C,{},2300,268).w;
+  assert.equal(frozen.budget.evap,0);
+  assert.equal(frozen.budget.precip,0);
+  const wintry=ridge(C,{edgeHumidity:40},2300,268).w;
+  checkWater(wintry);
+  assert(wintry.snow.some(v=>v>0));
+  assert.equal(wintry.flow.generated,0);
+  const calm=ridge(C,{windSpeed:0}).w;
+  checkWater(calm);
+  assert.equal(calm.budget.outflow,0);
+  assert.equal(calm.budget.landPrecip,0);
+  const s=moving({terrain:true,seasons:true,sea:-450,spacing:360,seed:'48',tracks:true,
+    localClocks:true,rate:1.6,cutoff:20,res:96});
+  const one=C.simulate(s),two=C.simulate({...s,date:18}),w=one.eco.water;
+  checkWater(w);
+  assert.deepEqual(one.eco.zone,two.eco.zone);
+  assert.equal(w,two.eco.water);
+  assert(w.series.some((v,i)=>i<one.n**2&&v!==w.series[i+18*one.n**2]));
+  assert(w.snowfall.some(x=>x>0));
+  assert(w.snowfall.every((x,k)=>x<=w.precip[k]+.001));
+  assert(w.flow.coast>0&&w.flow.closed>0);
+  const changed=C.simulate({...s,windTo:2});
+  assert.equal(changed.cycle,one.cycle);
+  assert.notDeepEqual(changed.eco.zone,one.eco.zone);
+  assert.notDeepEqual(changed.eco.water.precip,w.precip);
+  const shaped=C.simulate({...s,riverYears:25000});
+  assert.notDeepEqual(shaped.geo.z,one.geo.z);
+  assert(shaped.geo.riverChange.every(v=>Math.abs(v)<=50.001));
+  assert(shaped.geo.riverChange.some(v=>v>0)&&shaped.geo.riverChange.some(v=>v<0));
+  assert(shaped.geo.riverDuration>0&&shaped.geo.riverDuration<=25000);
+  for(let k=0;k<w.bed.length;k++)near(shaped.geo.z[k]-one.geo.z[k],w.bed[k]*shaped.geo.riverDuration/1000,.002);
+  checkWater(shaped.eco.water);
+  const shifted=C.simulate({...s,riverYears:25000,windTo:2});
+  assert.notDeepEqual(shaped.geo.z,shifted.geo.z);
+  assert.deepEqual(C.simulate(s).geo.z,one.geo.z);
+  const shared=C.simulate({...s,localClocks:false,fill:100});
+  checkWater(shared.eco.water);
+  assert.equal(shared.eco.water.flow.closed,0);
+  assert.deepEqual(shared.eco.zone,C.simulate({...shared.s,date:0}).eco.zone);
+  const steady=C.simulate({...s,seasons:false});
+  checkWater(steady.eco.water);
+  assert.equal(steady.eco.water.series.length,steady.n**2);
+  assert.equal(C.simulate({...s,terrain:false}).eco.water,null);
+  console.log('Verified rain shadows, atmospheric and soil budgets, snow, discharge, sediment, river shaping and clock independence.');
+}
