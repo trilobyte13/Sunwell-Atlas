@@ -360,6 +360,88 @@ console.log("Verified seasonal energy balance, land/ocean lag, daylight, thaw, i
     assert(w.stress.every(x=>x>=0&&x<=1));
     assert(w.bed.every(Number.isFinite));
   }
+  // Thermal circulation has no prescribed direction. A uniform sea must
+  // remain calm and a reversing temperature gradient must reverse its winds.
+  {
+    const {g,owner,n,T,s}=ridge(C,{windTo:4,windSpeed:24,seasons:true},200);
+    const count=n*n,center=17*n+17;
+    const series=new Float32Array(count*24).fill(292);
+    const run=(changes={})=>C.waterCycle({...s,...changes},g,{series},T,owner,n,.08);
+    const still=run();
+    checkWater(still);
+    assert(still.windX.every(v=>v===0)&&still.windY.every(v=>v===0));
+    assert.equal(still.reversal.reversing,0);
+    for(let k=0;k<count;k++)for(let j=0;j<24;j++){
+      const angle=j<12?1:-1;
+      series[k*24+j]=g.water[k]?292:292+angle*15*(1-Math.abs(k%n-17)/10);
+    }
+    const two=run();
+    checkWater(two);
+    const l=center-1,r=center+1;
+    assert(C.windAt(two,s,l,0)[0]>0&&C.windAt(two,s,r,0)[0]<0);
+    assert(C.windAt(two,s,l,12)[0]<0&&C.windAt(two,s,r,12)[0]>0);
+    near(C.windAt(two,s,l,0)[0],-C.windAt(two,s,r,0)[0]);
+    near(C.windAt(two,s,l)[0],0,.001);
+    assert(two.meanSpeed[l]>2);
+    assert.equal(two.reversal.regime[l],3);
+    assert.equal(two.reversal.regime[center-5],2);
+    assert(two.series[l]>3*two.series[count*13+l]);
+    assert(two.series[center]>two.series[l]);
+    const noWind=run({windSpeed:0});
+    checkWater(noWind);
+    assert.equal(noWind.budget.landPrecip,0);
+    assert.equal(noWind.reversal.monsoons,0);
+    for(let k=0;k<count;k++)series.fill(277+(k%n),k*24,k*24+24);
+    const open=run({edgeHumidity:25});
+    checkWater(open);
+    assert(open.budget.inflow>0&&open.budget.outflow>0);
+    assert(open.windY.every(v=>v===0));
+    assert.equal(open.reversal.reversing,0);
+    for(let k=0;k<count;k++)series.fill(277+Math.floor(k/n),k*24,k*24+24);
+    const rotated=run({edgeHumidity:25});
+    checkWater(rotated);
+    assert(rotated.windX.every(v=>v===0));
+    assert(C.windAt(rotated,s,center,0)[1]>0);
+    near(C.windAt(open,s,center,0)[0],C.windAt(rotated,s,center,0)[1]);
+    // Snow alone cannot count as a wet monsoon. A brief gust cannot
+    // qualify as a persistent wind reversal.
+    const windX=new Int8Array(24).fill(18),windY=new Int8Array(24),rain=new Float32Array(24);
+    const testSeries=new Float32Array(24).fill(260);
+    const regime=()=>C.reversalMap({windX,windY,series:rain},{series:testSeries},1,[0]).regime[0];
+    rain.fill(30,0,3);windX[4]=-18;
+    assert.equal(regime(),1);
+    windX.fill(-18,3,6);
+    assert.equal(regime(),2);
+    testSeries.fill(293);
+    assert.equal(regime(),3);
+    rain.fill(20);
+    assert.equal(regime(),2);
+    console.log('Verified converging winds, mirrored and rotated flow, calm air, open edges and sustained wet-season reversals.');
+  }
+  {
+    const cfg=moving({terrain:true,seasons:true,localClocks:true,tracks:true,windTo:4,windSpeed:24,
+      seed:'8',mix:3,spacing:1250,sea:0,count:7,active:85,absent:0,swing:100,rate:1.6,res:128});
+    const model=C.simulate(cfg),w=model.eco.water;
+    checkWater(w);
+    assert(w.reversal.monsoons>0&&w.reversal.monsoons<w.reversal.reversing);
+    assert(w.meanSpeed.every(v=>v>=0&&v<=cfg.windSpeed+.001));
+    const alternate=C.simulate({...cfg,date:19,waterView:9});
+    assert.equal(w,alternate.eco.water);
+    assert.deepEqual(model.eco.zone,alternate.eco.zone);
+    assert(w.windX.some((x,k)=>k<model.n**2&&x!==w.windX[k+19*model.n**2]));
+    const fixed=C.simulate({...cfg,windTo:0});
+    assert.equal(fixed.cycle,model.cycle);
+    assert.equal(fixed.eco.water.reversal,null);
+    assert.notDeepEqual(w.precip,fixed.eco.water.precip);
+    const carved=C.simulate({...cfg,riverYears:1000});
+    assert(carved.geo.riverChange.some(v=>v!==0));
+    checkWater(carved.eco.water);
+    const unchanging=C.simulate({...cfg,seasons:false});
+    assert.equal(unchanging.eco.water.reversal,null);
+    checkWater(unchanging.eco.water);
+    assert(C.windAt(unchanging.eco.water,unchanging.s,0,23).every(Number.isFinite));
+    console.log('Verified asynchronous sun-driven weather, stable climate zones, thermal erosion and prescribed mode compatibility.');
+  }
   const {w:east,n}=ridge(C),west=ridge(C,{windTo:2}).w;
   const peak=17*n+17;
   assert(east.precip[peak]>east.precip[peak-2]);
