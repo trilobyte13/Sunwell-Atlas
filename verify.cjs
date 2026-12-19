@@ -500,4 +500,118 @@ console.log("Verified seasonal energy balance, land/ocean lag, daylight, thaw, i
   assert.equal(steady.eco.water.series.length,steady.n**2);
   assert.equal(C.simulate({...s,terrain:false}).eco.water,null);
   console.log('Verified rain shadows, atmospheric and soil budgets, snow, discharge, sediment, river shaping and clock independence.');
+
+  // Circulation tests use an isolated strait with a single warm patch.
+  function checkExchange(w){
+    checkWater(w);
+    const ex=w.exchange,b=ex.budget,water=w.budget;
+    near(b.air,0,1e-5);
+    near(b.sea,0,1e-5);
+    near(b.air+b.sea+b.latent,b.radiation+b.storage,1e-4);
+    near(ex.gained-ex.lost,water.inflow-water.outflow,1e-4);
+    for(const name of ['air','sea','delta','netWater'])assert(ex[name].every(Number.isFinite));
+    for(let k=0;k<w.precip.length;k++){
+      near(ex.netWater[k],w.precip[k]-w.evap[k],.02+.000002*w.precip[k]);
+    }
+  }
+  {
+    const n=13,size=n*n,owner=new Int16Array(size).fill(-1);
+    const g={water:new Uint8Array(size).fill(1),depth:new Float32Array(size).fill(25)};
+    const channel=Array.from({length:9},(_,x)=>6*n+2+x);
+    for(const k of channel)owner[k]=0;
+    const run=(windTo=0,changes={},temp=18)=>{
+      const s=moving({airHeat:true,oceanHeat:true,windTo,windSpeed:16,...changes});
+      const order=windTo?[...channel].reverse():channel;
+      const ex=C.exchangeGrid(s,g,owner,n,16,order,1);
+      for(const k of order)ex.prepare(k,k===channel[2]?35:k===channel[3]?temp:18,false);
+      ex.step(null,15);
+      for(const k of order)ex.apply(k,15,true,0,true);
+      return ex;
+    };
+    const right=run(),left=run(2);
+    for(const ex of [right,left]){
+      near(ex.output.budget.sea,0);
+      near(ex.output.budget.air,0);
+      for(const flow of [ex.sensible,ex.ocean]){
+        assert(flow[channel[2]]<0);
+        assert(flow[channel[4]]>0);
+      }
+    }
+    assert(right.ocean[channel[4]]>left.ocean[channel[4]]);
+    assert(right.sensible[channel[4]]>left.sensible[channel[4]]);
+    assert(right.output.currentX[channel[4]]===32&&left.output.currentX[channel[4]]===-32);
+    for(const boundary of ['land','lake','shallow','ice','boiling']){
+      g.water[channel[3]]=boundary==='land'?0:boundary==='lake'?2:1;
+      g.depth[channel[3]]=boundary==='shallow'?.5:25;
+      const ex=run(0,{},boundary==='ice'?-5:boundary==='boiling'?110:18);
+      for(const k of channel.slice(3))near(ex.ocean[k],0);
+      assert.equal(ex.output.currentX[channel[3]],0);
+      if(boundary==='land')assert(ex.sensible[channel[4]]>0);
+    }
+    assert(run(0,{drift:0}).ocean.every(x=>x===0));
+    assert(run(0,{windSpeed:0}).sensible.every(x=>x===0));
+    assert(run(0,{windSpeed:0}).ocean.every(x=>x===0));
+  }
+  {
+    const dry=ridge(C,{airHeat:true,windSpeed:18,edgeHumidity:0});
+    const humid=ridge(C,{airHeat:true,windSpeed:18,edgeHumidity:100});
+    const k=17*dry.n+2;
+    for(const {w} of [dry,humid]){
+      checkExchange(w);
+      near(w.exchange.budget.latent+w.exchange.budget.aloft,2.45*(w.budget.inflow-w.budget.outflow),1e-4);
+    }
+    assert(dry.w.evap[k]>humid.w.evap[k]);
+    assert(Math.max(...humid.T)<310);
+    assert(dry.w.exchange.netWater[k]<0&&dry.w.exchange.delta[k]<0);
+    assert(dry.w.exchange.netWater.some((x,k)=>x>0&&!dry.g.water[k]));
+    assert(dry.w.budget.outflow>0);
+    const frozen=ridge(C,{oceanHeat:true},2300,268);
+    assert(frozen.w.exchange.sea.every(x=>!x));
+    assert(frozen.w.exchange.currentX.every(x=>!x));
+    assert(frozen.w.exchange.delta.every(x=>!x));
+  }
+  {
+    const settings=moving({terrain:true,sea:-450,seasons:true,iceRoad:true,seed:'48',
+      spacing:360,tracks:true,localClocks:true,rate:1.6,cutoff:20,res:64,windTo:4,airHeat:true,oceanHeat:true});
+    const m=C.simulate(settings),w=m.eco.water,ex=w.exchange;
+    checkExchange(w);
+    near(ex.budget.latent+ex.budget.aloft,2.45*(w.budget.inflow-w.budget.outflow),1e-4);
+    assert(ex.delta.some(x=>x>1)&&ex.delta.some(x=>x< -1));
+    assert(ex.sea.some(x=>x>1)&&ex.sea.some(x=>x< -1));
+    assert(m.T.every(t=>Number.isFinite(t)&&t>=0));
+    for(let k=0;k<m.n*m.n;k++){
+      if(m.owner[k]<0)continue;
+      near(m.T[k],m.cycle.series[24*k+settings.date]);
+      if(m.geo.water[k]!==1)near(ex.sea[k],0);
+      let open=0;
+      for(let j=0;j<24;j++){
+        const t=m.cycle.series[k*24+j],i=j*m.n*m.n+k;
+        const liquid=t>273.15&&t<373.15&&!(m.cycle.slush[k]&(1<<j));
+        if(m.geo.water[k]&&liquid)open+=15;
+        if(ex.currentX[i]||ex.currentY[i])assert(liquid&&m.geo.water[k]===1);
+      }
+      assert.equal(m.cycle.sail[k],open);
+    }
+    const today=C.simulate({...settings,date:13,waterView:10});
+    assert.equal(today.eco,m.eco);
+    assert.equal(today.cycle,m.cycle);
+    const still=C.simulate({...settings,windSpeed:0});
+    assert(still.eco.water.exchange.delta.every(x=>x===0));
+    assert(still.eco.water.exchange.currentY.every(x=>!x));
+    const changed=C.simulate({...settings,windSpeed:8});
+    assert.notDeepEqual(changed.cycle.series,m.cycle.series);
+    const before=C.simulate({...settings,airHeat:false,oceanHeat:false});
+    for(let i=0;i<m.n*m.n;i++)if(m.owner[i]>=0)near(m.eco.mean[i]-before.eco.mean[i],ex.delta[i],.0002);
+    assert.deepEqual(still.cycle.series,before.cycle.series);
+    assert(before.cycle.slush.some(x=>x!==0));
+    assert.deepEqual(still.cycle.slush,before.cycle.slush);
+    for(const change of [{airHeat:false},{oceanHeat:false},{seasons:false},{localClocks:false,riverYears:1000}]){
+      const r=C.simulate({...settings,...change});
+      checkExchange(r.eco.water);
+      assert(r.T.every(t=>Number.isFinite(t)&&t>=0));
+      if(change.airHeat===false)assert(r.eco.water.exchange.air.every(x=>!x));
+      if(change.oceanHeat===false)assert(r.eco.water.exchange.sea.every(x=>!x));
+    }
+    console.log('Verified heat and vapor budgets, moisture removal, current reversals, ocean barriers and climate feedback.');
+  }
 }

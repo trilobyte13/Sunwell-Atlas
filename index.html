@@ -350,6 +350,7 @@ dialog::backdrop{background:#03080dc9}
  #sunlightBar select{max-width:127px}
  #typeTable{font-size:13px}
 }
+#waterSettings>small,#waterSettings>.smalltext{display:block;margin:8px 0}
 #waterBar{display:flex;justify-content:center;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:7px;background:#10212e;font-size:12px;color:#c4d6df}
 #waterBar select{width:auto;font-size:12px;padding:5px 7px}
 #waterBar label{white-space:nowrap}
@@ -400,7 +401,7 @@ dialog::backdrop{background:#03080dc9}
    <div class="between"><h2>World</h2><button id="defaults" class="small ghost">Reset</button></div>
    <label class="smalltext" for="sample">Starting scenario</label>
    <select id="sample">
-    <option value="plain">The living plain</option><option value="turning">The turning winds</option><option value="winds">The rain shadow</option><option value="birth">First islands · Ocean start</option>
+    <option value="plain">The living plain</option><option value="currents">The warm strait</option><option value="turning">The turning winds</option><option value="winds">The rain shadow</option><option value="birth">First islands · Ocean start</option>
     <option value="solstice">The Long Thaw</option><option value="midnight">Two summers</option>
     <option value="shore">The Drowned Crown</option><option value="icefield">The buried seas</option>
     <option value="fading">A fading K star</option><option value="four">Four stellar classes</option>
@@ -489,8 +490,11 @@ dialog::backdrop{background:#03080dc9}
   </details>
   <details id="waterSettings"><summary><i data-icon="wind"></i>Wind &amp; water</summary>
    <small id="windRule"></small>
+   <label class="flex"><input type="checkbox" id="airHeat" data-setting> Winds exchange heat</label>
+   <label class="flex"><input type="checkbox" id="oceanHeat" data-setting> Ocean currents carry heat</label>
    <div id="waterControls"></div>
-   <small>Incoming humidity supplies vapor from beyond the map. Zero isolates local water sources. Soil capacity is the root zone’s storage in millimeters.</small>
+   <small>Drift is a percentage of wind speed. Only open seas carry currents. Winds always move moisture. With air heat on, dry winds increase evaporation and cool the surface.</small>
+   <small>Incoming humidity supplies vapor from beyond the map. Zero isolates local water sources. Soil capacity limits storage in the root zone.</small>
    <label class="smalltext" for="riverYears">River shaping experiment</label>
    <select id="riverYears" data-setting>
     <option value="0">Original terrain</option>
@@ -541,6 +545,9 @@ dialog::backdrop{background:#03080dc9}
   <div id="waterBar" hidden>
    <select id="waterView" data-setting aria-label="Water map">
     <option value="8">Surface wind</option><option value="9">Wind reversals</option>
+    <option value="10">Ocean currents</option><option value="12">Ocean heat</option>
+    <option value="11">Air heat</option><option value="14">Temperature change</option>
+    <option value="13">Moisture balance</option>
     <option value="0">Annual precipitation</option><option value="1">15-day precipitation</option>
     <option value="2">Evaporation &amp; plants</option><option value="3">Soil moisture</option>
     <option value="4">Snowpack</option><option value="5">Surface runoff</option>
@@ -554,6 +561,7 @@ dialog::backdrop{background:#03080dc9}
     </select>
    </label>
    <label class="flex"><input id="showWind" type="checkbox" data-setting> Arrows</label>
+   <button id="flowSettings" aria-controls="waterSettings" title="Go to Wind &amp; water">Adjust flow</button>
   </div>
   <div id="terrainBar">
    <select id="atlas" data-setting aria-label="Terrain view"><option value="0">Shaded relief</option><option value="1">Water &amp; ice</option><option value="2">Geology</option></select>
@@ -693,14 +701,19 @@ dialog::backdrop{background:#03080dc9}
   <p>Illumination compares incident energy with Earth’s global mean above the atmosphere, <a href="https://earth.gsfc.nasa.gov/climate/projects/solar-irradiance/science" target="_blank" rel="noopener">1,361 ÷ 4 = 340.25 W/m²</a>. It includes all visible wavelengths and infrared and excludes heat from the ground. Choose Selected day to compare equal 24-hour windows. For daylight duration choose Seasons → Local daylight.</p>
   <p>Under Selected hex, open Edit local periods to set a rise and fall of 8–256 hours and a seasonal cycle of 1–2,922 Earth days. A 256-hour rotation requires at least 11 Earth days per year. Each well keeps its periods through rebirth. The reference year has 360 Earth days. Advance it on the timeline to follow a long winter.</p>
   <p>Biomes use temperatures, extremes, light and the fraction of growing-season water demand that the soil can supply. Variable clocks use 2,925 days at fixed terrain and stellar age, long enough for the slowest well to complete a cycle. Without terrain the model assumes moderate moisture.</p>
+  <h3>Follow a warm current</h3>
+  <p>Choose The warm strait. The arrows on Ocean currents track surface drift on the selected date. Switch to Ocean heat to see which waters gain heat in orange and which lose it in blue. Reverse the wind to see how the same coast responds. Lakes, ice and land block the current.</p>
+  <p>Choose Adjust flow to change wind speed or set ocean drift as a percentage of wind speed. Winds exchange heat and Ocean currents carry heat can be switched independently. Both are on in The living plain and The warm strait. Earlier saves and the other examples start with both off.</p>
+  <p>Air heat includes cooling from evaporation and a share of the heat released in clouds. Moisture balance subtracts evaporation from precipitation. Brown areas supply vapor to the air. Teal areas receive water. Winds still carry moisture when heat exchange is off.</p>
+  <p>Temperature change compares the local mean in °F with the same ground under stellar and geothermal heating alone, including radial redistribution. Heat maps show average energy gained or lost in W/m². Changing the weather can also change frozen crossings, river flow and biomes.</p>
   <h3>Follow the turning winds</h3>
   <p>Choose The turning winds and keep the sample in hex #01. Under Water, compare Surface wind with 15-day precipitation. Use Wet and Dry to jump to the middle of the two strongest contrasting periods at that point. The buttons report liquid rain across 45 days. The bars show rain plus snow for each 15-day interval.</p>
-  <p>Sun-driven winds flow from cooler ground toward warmer regions. Oceans heat and cool more slowly than dry land. As wells rise and fade on different schedules, neighboring wind systems can meet, reverse or move across the map. Where air converges it rises and releases moisture. The model assumes a dry return flow aloft. It does not resolve clouds, atmospheric rotation, weather fronts or wind-driven changes in temperature.</p>
-  <p>Arrows point downwind and get longer with speed. Surface wind, Wind reversals and 15-day precipitation show arrows for the selected date. Other Water maps show the mean vector across the climate window. Opposing winds can cancel in the mean. The speed control limits sun-driven winds. The four compass settings restore the prescribed wind model.</p>
+  <p>Sun-driven winds flow from cooler ground toward warmer regions. Oceans heat and cool more slowly than dry land. As wells rise and fade on different schedules, neighboring wind systems can meet, reverse or move across the map. Where air converges it rises and releases moisture. The model assumes a dry return flow aloft. Clouds, atmospheric rotation and weather fronts remain unresolved.</p>
+  <p>Arrows point downwind and get longer with speed. Surface wind, Wind reversals and 15-day precipitation show arrows for the selected date. Ocean currents and Ocean heat show current arrows for the selected date. The remaining Water maps show the mean wind across the climate window. Opposing winds can cancel in the mean. The speed control limits sun-driven winds. The four compass settings restore the prescribed wind model.</p>
   <p>Wind reversals compares eight 45-day periods in the displayed reference year. A reversal needs two mean winds at least 2 mph and at least 120° apart. A gold monsoon candidate also needs at least three inches of liquid rain during the wetter period and three times as much rain as during the drier one. These are campaign thresholds. A single reference year can miss reversals in very long local seasons.</p>
   <h3>Find a rain shadow</h3>
   <p>Choose The rain shadow and leave the point in hex #01 selected. The wind blows west from water in the east. Change the Wind setting from West to East and compare the annual precipitation and the biome at the same point. Try 15-day precipitation and click a bar to compare dates. Pale blue marks freezing intervals. The darker teal bars mark warmer ones.</p>
-  <p>Water shows rain plus snow as an equivalent depth of liquid. A year means 360 Earth days. Most maps average the climate window. The 15-day map and the precipitation plot follow the shared calendar. With seasonal climate disabled the model uses the same equilibrium temperature for each interval.</p>
+  <p>Water shows rain plus snow as an equivalent depth of liquid. A year means 360 Earth days. Most maps average the climate window. The 15-day map and the precipitation plot follow the shared calendar. With seasonal climate disabled the model uses steady equinox heating.</p>
   <p>Set the speed, incoming humidity and soil capacity under Wind &amp; water. With a compass setting, air moves along the prescribed axis and bends toward warmer ground. Open water and moist land return vapor to the air. Cooling and rising terrain release it as precipitation. With zero incoming humidity all moisture starts inside the map. The wind model moves vapor independently of the radial heat transport setting.</p>
   <p>Snowmelt and rain supply soil water. Overflow and runoff drain toward a lake, the sea or an edge. Full lakes can spill. Partly filled lakes trap flow. The river map shows discharge in cubic meters per second. Smaller channels may be thinner than one map sample. These estimates assume fixed water levels in lakes and seas.</p>
   <p>Erosion &amp; deposits estimates the net change in riverbed height. Choose River shaping experiment to apply one step to the original landscape, with a 50 m limit on the largest change. The model recalculates shorelines, heat, precipitation and drainage. The timeline stays put. Changing settings starts the experiment over. Original terrain removes it. History surveys the unmodified landscape.</p>
@@ -763,7 +776,7 @@ dialog::backdrop{background:#03080dc9}
   <p>On a flat plain the fraction of total stellar power absorbed inside radius r over a day is 0.175 × (2 / π) × atan(r / H). A portion of nighttime power and of daylight absorbed inside the rim enters the outward flow. Beyond the rim, the flow picks up a fraction of each ring’s sunlight and releases energy exponentially with distance.</p>
   <p>Heat from all active wells and any ground heat are added before one greenhouse correction. The default outgoing radiation is σT⁴ times an emissivity decreasing linearly from 1 at 180 K to 0.615 at 288 K, clamped outside that range. The greenhouse control scales this reduction. The model has no artificial temperature floor.</p>
   <h3>Limits of this first pass</h3>
-  <p>The model omits ocean currents, mountain shadows, resolved weather and carbon cycling. Winds from different suns do not deflect one another. Overlapping calderas are flagged. A large Sunlike star can overheat a tightly spaced red dwarf region. Try the mixed scenario for a wider sample.</p>
+  <p>The current model follows local wind, with a weaker exchange along a return path below the surface. It omits deep ocean circulation, tides, mountain shadows and carbon cycling. History uses mean heating without these circulation adjustments. Overlapping calderas are flagged. A large Sunlike star can overheat a tightly spaced red dwarf region. Try the mixed scenario for a wider sample.</p>
   <p>Coverage is sampled inside the hexes and scaled to their exact combined area. Narrow belts can be missed. Small fragments can inflate region and route counts. Zoom changes the view only. Increase sampling or reduce the count to inspect fine structure. The app caps each climate pass near 24 million source samples. Seasonal dates reuse a single cached year. With terrain enabled the history survey also limits all dates together to 700,000 terrain samples.</p>
  </div>
 </dialog>
@@ -785,7 +798,7 @@ function AtlasCore() {
   const birthOdds=bins.map(x=>x/bins.reduce((a,b)=>a+b,0));
   const initial={count:19,spacing:450,seed:'1757',active:45,absent:10,hot:0,res:256,
     fluxMode:0,tracks:false,solarD:10,rate:1000000/650000,localClocks:false,genesis:false,oceanFloor:1300,
-    windTo:0,windSpeed:12,edgeHumidity:0,soilLimit:150,waterView:0,showWind:true,riverYears:0,
+    airHeat:false,oceanHeat:false,drift:2,windTo:0,windSpeed:12,edgeHumidity:0,soilLimit:150,waterView:0,showWind:true,riverYears:0,
     seasons:false,date:6,seasonView:0,swing:150,lag:60,cutoff:1,inertia:100,mixed:25,iceRoad:false,
     terrain:false,sea:0,fill:78,relief:100,province:1.2,erosion:1400,geothermal:90,atlas:0,
     evolve:true,year:0,span:10000,lookback:10000,range:0,metric:0,mix:0,
@@ -1683,29 +1696,35 @@ function AtlasCore() {
       slush:new Uint32Array(n),grow:u(),sail:u(),frozen:u(),walk:u(),calendar:st.calendar,
       hours:normal?new Float32Array(n*NDATE):null,normal};
   }
+  function summarizeYear(cycle,geo,k){
+    const {series,low,high,slush,grow,sail,frozen,walk,normal}=cycle;
+    const o=k*NDATE,wet=geo?.water[k];
+    grow[k]=sail[k]=frozen[k]=walk[k]=0;
+    let min=Infinity,max=-Infinity;
+    for(let j=0;j<NDATE;j++){
+      const t=series[o+j];
+      min=Math.min(min,t);max=Math.max(max,t);
+      if(wet){
+        if(t>273.15&&t<373.15&&!(slush[k]&(1<<j)))sail[k]+=INTERVAL;
+        if(crossing(series,o,j,normal?.previous))frozen[k]+=INTERVAL;
+      }else{
+        if(suitable(t,daylight(cycle,k,j)))grow[k]+=INTERVAL;
+        if(broad(t))walk[k]+=INTERVAL;
+      }
+    }
+    low[k]=min;high[k]=max;
+  }
   function annual(s,sum,pass,geo,caldera,st=storage(s),cycle=yearBuffers(sum.length,st,pass),end=sum.length){
-    const {series,low,high,slush,grow,sail,frozen,walk,hours,normal}=cycle;
+    const {series,slush,hours,normal}=cycle;
     for(let k=pass.offset;k<end;k++){
-      const o=k*NDATE,wet=geo?.water[k];
+      const o=k*NDATE;
       if(hours)for(let j=0;j<NDATE;j++)hours[o+j]=localHours(pass.masks,k-pass.offset,j);
       if(caldera[k]){
         series.fill(1500,o,o+NDATE);
         if(normal)normal.mean[k]=normal.low[k]=normal.high[k]=normal.previous[k]=1500;
         if(normal?.earlier)for(let i=0;i<EARLIER;i++)normal.earlier[i*sum.length+k]=255;
       }else slush[k]=climate(s,st,sum[k]+(geo?geo.heat[k]:0),pass.delta[0][k],pass.delta[1][k],geo,k,series,o,pass);
-      let min=Infinity,max=-Infinity;
-      for(let j=0;j<NDATE;j++){
-        const t=series[o+j];
-        min=Math.min(min,t);max=Math.max(max,t);
-        if(wet){
-          if(t>273.15&&t<373.15&&!(slush[k]&(1<<j)))sail[k]+=INTERVAL;
-          if(crossing(series,o,j,normal?.previous))frozen[k]+=INTERVAL;
-        }else{
-          if(suitable(t,daylight(cycle,k,j)))grow[k]+=INTERVAL;
-          if(broad(t))walk[k]+=INTERVAL;
-        }
-      }
-      low[k]=min;high[k]=max;
+      summarizeYear(cycle,geo,k);
     }
     return cycle;
   }
@@ -1839,7 +1858,7 @@ function AtlasCore() {
         for(let j=3*q;j<3*q+3;j++){
           const i=j*size+k,t=cycle.series[k*NDATE+j];
           u+=w.windX[i];v+=w.windY[i];
-          rain+=w.series[i]*Math.max(0,Math.min(1,(t-272.15)/3));
+          rain+=w.series[i]*(w.liquid?w.liquid[i]/255:Math.max(0,Math.min(1,(t-272.15)/3)));
         }
         x[q]=u/9;y[q]=v/9;r[q]=rain;
         speed[q]=Math.sqrt(x[q]*x[q]+y[q]*y[q]);
@@ -1860,6 +1879,154 @@ function AtlasCore() {
     }
     return {regime,wet,dry,reversing,monsoons};
   }
+  // A surface stream exchanges sensible heat with the cells it crosses.
+  // The same mass returns along each link aloft (or below the mixed layer).
+  // Each cell's gain is the difference between inbound and outbound energy.
+  function exchangeGrid(s,g,owner,n,dx,order,periods){
+    const size=n*n,f=()=>new Float32Array(size),d=()=>new Float64Array(size);
+    const east=f(),south=f(),inflow=d(),outflow=d(),load=d(),back=d();
+    const energy=d(),base=d(),sensible=d(),ocean=d(),vapor=d(),layer=f(),cold=f(),warm=f(),fusion=f();
+    const rawTemp=f(),referenceH=d(),driftX=f(),driftY=f(),openSea=f();
+    const output={air:f(),sea:f(),netWater:f(),delta:f(),lost:0,gained:0,
+      currentX:new Int8Array(size*periods),currentY:new Int8Array(size*periods),
+      budget:{air:0,sea:0,latent:0,aloft:0,storage:0,radiation:0}};
+    const mass=s.inertia/100;
+    for(let a=0;a<order.length;a++){
+      const k=order[a],depth=g.water[k]?g.depth[k]:0;
+      const m=Math.min(depth,s.mixed);
+      layer[k]=m>=100?100:m>=50?50:m>=25?25:m>=10?10:m>=5?5:m>=1?1:0;
+      cold[k]=(depth?10.5:5.25)*mass;
+      warm[k]=(5.25+4.2*layer[k])*mass;
+      fusion[k]=306*Math.min(.5,depth)*mass;
+    }
+    function linkSpeed(k,m,rate,sea,dt){
+      if(!rate||owner[m]<0||base[k]>=100||base[m]>=100)return 0;
+      if(!sea)return .06*rate/(1+Math.abs(rate)/24);
+      if(!openSea[k]||!openSea[m])return 0;
+      // Wind-driven drift only connects liquid marine neighbors. Volume
+      // throughput is bounded to avoid flushing a whole cell in one step.
+      const depth=Math.min(layer[k],layer[m]);
+      const speed=rate*s.drift/100*Math.min(1,depth/5);
+      const stepFraction=.16*(1-Math.exp(-Math.abs(speed)*24*dt/dx));
+      return Math.sign(rate)*stepFraction*Math.max(1,4.2*depth*mass/(dt*.0864));
+    }
+    function transport(air,sea,days){
+      const net=sea?ocean:sensible;
+      const mix=1-Math.exp(-dx/(sea?38:90)),ret=1-Math.exp(-dx/(sea?110:240));
+      // Each signed face is shared by both neighbors. Thermal winds follow
+      // the pressure ordering. Prescribed winds use the prevailing axis.
+      const u=s.windTo===0?s.windSpeed:s.windTo===2?-s.windSpeed:0;
+      const v=s.windTo===1?s.windSpeed:s.windTo===3?-s.windSpeed:0;
+      for(let a=0;a<order.length;a++){
+        const k=order[a];
+        load[k]=0;
+        const x=air?air.east[k]:u,y=air?air.south[k]:v;
+        east[k]=linkSpeed(k,k+1,x,sea,days);
+        south[k]=linkSpeed(k,k+n,y,sea,days);
+        if(sea){
+          driftX[k]=east[k]?x*s.drift/100*Math.min(1,layer[k]/5,layer[k+1]/5):0;
+          driftY[k]=south[k]?y*s.drift/100*Math.min(1,layer[k]/5,layer[k+n]/5):0;
+        }
+      }
+      // At divergence draw the missing mass at local temperature. At
+      // convergence send the surplus into the return stream at this cell.
+      for(let a=0;a<order.length;a++){
+        const k=order[a],l=east[k-1],r=east[k],t=south[k-n],b=south[k];
+        const input=inflow[k]=Math.max(0,l)+Math.max(0,-r)+Math.max(0,t)+Math.max(0,-b);
+        const out=outflow[k]=Math.max(0,-l)+Math.max(0,r)+Math.max(0,-t)+Math.max(0,b);
+        const flow=Math.max(input,out);
+        if(!flow){net[k]=back[k]=0;continue}
+        const heat=load[k]+Math.max(0,out-input)*rawTemp[k];
+        const q=(heat-flow*rawTemp[k])*mix;
+        net[k]=q;
+        const parcel=(heat-q)/flow;
+        if(l<0)load[k-1]-=parcel*l;
+        if(r>0)load[k+1]+=parcel*r;
+        if(t<0)load[k-n]-=parcel*t;
+        if(b>0)load[k+n]+=parcel*b;
+        back[k]=Math.max(0,input-out)*parcel;
+      }
+      // Return each link's mass in reverse order, closing the energy budget.
+      for(let a=order.length-1;a>=0;a--){
+        const k=order[a],input=inflow[k],out=outflow[k],flow=Math.max(input,out);
+        if(!flow)continue;
+        let heat=back[k];
+        if(east[k-1]<0)heat-=east[k-1]*back[k-1];
+        if(east[k]>0)heat+=east[k]*back[k+1];
+        if(south[k-n]<0)heat-=south[k-n]*back[k-n];
+        if(south[k]>0)heat+=south[k]*back[k+n];
+        const q=(heat-flow*rawTemp[k])*ret;
+        back[k]=(heat-q)/flow;
+        net[k]+=q+Math.max(0,out-input)*(back[k]-rawTemp[k]);
+      }
+    }
+    // Temperature anomalies are carried as MJ/m², relative to the existing
+    // radiative solution. Use a linearized radiative loss and a latent plateau.
+    function prepare(k,t,slush){
+      // The Float32 representation of 273.15 K falls just below freezing.
+      // Preserve the phase flag before converting stored ice to enthalpy.
+      if(slush)t=0;
+      base[k]=t;
+      const h=t<0?cold[k]*t:slush?fusion[k]/2:fusion[k]+warm[k]*t;
+      referenceH[k]=h;
+      const x=h+energy[k];
+      const predictor=mass?(x<0?x/cold[k]:x>fusion[k]?(x-fusion[k])/warm[k]:0):t;
+      const temp=Math.max(-273.15,predictor);
+      openSea[k]=g.water[k]===1&&layer[k]>=1&&temp>0&&temp<100?1:0;
+      rawTemp[k]=Math.max(-60,Math.min(100,temp));
+      return energy[k]===0?t:temp;
+    }
+    function apply(k,days,record,offset,include){
+      const dt=days*.0864,b=base[k],old=energy[k];
+      // Only part of the latent heating in clouds reaches the surface.
+      // Limit that return in wet convergence zones. Book the rest aloft.
+      const latent=s.airHeat?vapor[k]*2.45/dt:0;
+      const wetHeat=b>=100?0:Math.min(35,latent*.2);
+      const wind=sensible[k]+wetHeat,flux=wind+ocean[k];
+      // Saturate the low-temperature tail of the radiative derivative.
+      const t0=Math.max(1,Math.min(373.15,b+273.15));
+      const loss=Math.max(.35,4*outgoing(t0,s.green)/t0)*dt;
+      const h=referenceH[k]+old+flux*dt+b*loss;
+      let t=b;
+      if(old===0&&flux===0)t=b;
+      else if(h<0)t=h/(cold[k]+loss);
+      else if(h>fusion[k])t=(h-fusion[k])/(warm[k]+loss);
+      else t=0;
+      t=Math.max(-273.15,t);
+      const diff=t-b;
+      energy[k]=old+flux*dt-diff*loss;
+      if(record&&t>0&&t<100){
+        output.currentX[offset+k]=Math.round(50*(driftX[k]+driftX[k-1]));
+        output.currentY[offset+k]=Math.round(50*(driftY[k]+driftY[k-n]));
+      }
+      if(include){
+        output.air[k]+=wind*days;output.sea[k]+=ocean[k]*days;
+        output.netWater[k]+=vapor[k];
+        if(periods===1)output.delta[k]=diff;
+        else output.delta[k]+=diff*days;
+        const a=output.budget;
+        a.air+=sensible[k]*dt;a.sea+=ocean[k]*dt;a.latent+=wetHeat*dt;a.aloft+=(latent-wetHeat)*dt;
+        a.storage+=energy[k]-old;a.radiation+=diff*loss;
+        if(vapor[k]<0)output.lost-=vapor[k];else output.gained+=vapor[k];
+      }
+      return t;
+    }
+    function step(air,days){
+      if(s.airHeat&&s.windSpeed)transport(air,false,days);
+      if(s.oceanHeat&&s.drift&&s.windSpeed)transport(air,true,days);
+    }
+    function finish(years){
+      for(let i=0;i<order.length;i++){
+        const k=order[i];
+        output.air[k]/=360*years;output.sea[k]/=360*years;
+        if(periods>1)output.delta[k]/=360*years;
+        output.netWater[k]/=years;
+      }
+      return output;
+    }
+    return {prepare,step,apply,finish,vapor,base,sensible,ocean,output};
+  }
+
   function waterCycle(s,g,cycle,T,owner,n,step){
     const size=n*n,f=()=>new Float32Array(size),d=()=>new Float64Array(size);
     const out=Object.fromEntries(waterFields.map(name=>[name,f()]));
@@ -1896,6 +2063,13 @@ function AtlasCore() {
       slope[k]=retained*Math.exp(-rise/1650);
     }
     const air=thermal?thermalPlanner(s,owner,n,dx,surface,order):null;
+    const ex=s.airHeat||s.oceanHeat?exchangeGrid(s,g,owner,n,dx,order,periods):null;
+    // Precipitation falls at the start of the heat step. Preserve its phase
+    // for the seasonal chart, reversal diagnosis and export.
+    const liquid=ex?new Uint8Array(size*periods):null;
+    // Keep the original range outside the coarser 45-day samples.
+    const range=ex&&earlier?{lo:f().fill(Infinity),hi:f().fill(-Infinity),
+      low:f().fill(Infinity),high:f().fill(-Infinity)}:null;
     // Terrain encountered along each directed face strips vapor on the
     // windward side. Account for this at the receiving cell.
     function send(k,m,amount,warm){
@@ -1918,9 +2092,11 @@ function AtlasCore() {
       for(let i=0;i<count;i++){
         const k=order[i];
         temp[k]=block?unpackTemp(earlier[slot*size+k]):(cycle?cycle.series[k*NDATE+slot]:T[k])-273.15;
+        if(ex)temp[k]=ex.prepare(k,temp[k],!block&&cycle&&(cycle.slush[k]&(1<<slot)));
         incoming[k]=0;
       }
       if(air)air.plan(temp);
+      if(ex)ex.step(air,days);
       for(let i=0;i<count;i++){
         const k=order[i],t=temp[k],water=g.water[k];
         let turn=0,speed=s.windSpeed,u=0,v=0,west=0,east=0,north=0,south=0;
@@ -1941,16 +2117,24 @@ function AtlasCore() {
         }
         const column=t<=-60?0:20*Math.exp(.061*(Math.min(t,40)-15));
         const capacity=column*(air?24*outward/dx:advect)*days;
-        const imported=air?edge*column*24*boundary/dx*days:owner[k-along]<0?edge*capacity:0;
+        // Incoming air originates outside the coupled grid. Its moisture
+        // supply must not increase in response to local condensation heat.
+        const outside=ex&&s.airHeat?ex.base[k]:t;
+        const source=outside===t?column:outside<=-60?0:20*Math.exp(.061*(Math.min(outside,40)-15));
+        const imported=air?edge*source*24*boundary/dx*days:
+          owner[k-along]<0?edge*(source===column?capacity:source*advect*days):0;
         const vapor=incoming[k]+imported;
-        const pet=t<=0?0:days*Math.min(14,(.78+.018*speed)*(.38+.145*t)*(1-Math.exp(-t/4)));
+        const through=air?Math.max(inward,outward):speed;
+        const saturation=column*through*24*days/dx;
+        const humidity=saturation>0?Math.min(1,vapor/saturation):0;
+        const drying=s.airHeat?1+Math.min(1,speed/18)*(.45-1.3*humidity):1;
+        const pet=t<=0?0:days*Math.min(14,drying*(.78+.018*speed)*(.38+.145*t)*(1-Math.exp(-t/4)));
         const evap=water?(t>0&&t<100?pet:0):Math.min(soil[k],pet*Math.min(1,soil[k]/(.5*s.soilLimit)));
         const total=vapor+evap;
         let cloud;
         if(air){
           // Return flow aloft is dry. Excess inflow rises, raining out its
           // share of the vapor. Diverging surface flow entrains dry air.
-          const through=Math.max(inward,outward);
           const keep=through?Math.exp(-dx/(24*2.6*through)):0;
           const fraction=through?outward/through:0;
           cloud=(Math.max(0,vapor-air.rise[k])*keep+evap*Math.sqrt(keep))*fraction;
@@ -1987,9 +2171,27 @@ function AtlasCore() {
           runoff=fast+Math.max(0,available-s.soilLimit);
           soil[k]=Math.max(0,Math.min(s.soilLimit,available));
         }
+        if(ex){
+          ex.vapor[k]=rain-evap;
+          const after=ex.apply(k,days,record,base,!warm),before=ex.base[k];
+          if(record&&cycle){
+            cycle.series[k*NDATE+p]=after+273.15;
+            if(water&&after===0&&s.inertia)cycle.slush[k]|=1<<p;
+            else cycle.slush[k]&=~(1<<p);
+          }
+          if(!cycle&&p===NDATE-1)T[k]=after+273.15;
+          if(range&&!warm){
+            const norm=cycle.normal;
+            range.lo[k]=Math.min(range.lo[k],before);range.hi[k]=Math.max(range.hi[k],before);
+            range.low[k]=Math.min(range.low[k],after);range.high[k]=Math.max(range.high[k],after);
+            norm.open[k]+=((after>0&&after<100)-(before>0&&before<100))*days/(span*INTERVAL);
+            if(p===-1)norm.previous[k]+=after-before;
+          }
+        }
         if(warm)continue;
         if(record){
           series[base+k]=rain;
+          if(liquid)liquid[base+k]=Math.round(255*Math.max(0,Math.min(1,(t+1)/3)));
           if(air){
             windX[base+k]=Math.round(u*3);windY[base+k]=Math.round(v*3);
           }else bends[base+k]=Math.round(turn*100);
@@ -2010,9 +2212,17 @@ function AtlasCore() {
         if(air){meanX[k]+=u*days;meanY[k]+=v*days;meanSpeed[k]+=speed*days}
       }
     }
-    const years=span/NDATE;
+    const years=span/NDATE,exchange=ex?ex.finish(years):null;
     for(let i=0;i<count;i++){
       const k=order[i];
+      if(range){
+        const norm=cycle.normal;
+        norm.mean[k]+=exchange.delta[k];
+        norm.open[k]=Math.max(0,Math.min(1,norm.open[k]));
+        norm.low[k]=Math.max(0,Math.min(norm.mean[k],norm.low[k]+range.low[k]-range.lo[k]));
+        norm.high[k]=Math.max(norm.mean[k],norm.high[k]+range.high[k]-range.hi[k]);
+      }
+      if(ex&&cycle)summarizeYear(cycle,g,k);
       out.precip[k]/=years;out.evap[k]/=years;out.pet[k]/=years;
       out.snowfall[k]/=years;out.runoff[k]/=years;
       out.soil[k]/=span*INTERVAL;out.snow[k]/=span*INTERVAL;out.turn[k]/=span*INTERVAL;
@@ -2020,9 +2230,9 @@ function AtlasCore() {
       out.stress[k]=demand[k]>0?Math.min(1,deficit[k]/demand[k]):1;
     }
     const rivers=drainageModel(s,g,out.runoff,km);
-    const winds={windX,windY,meanX,meanY,meanSpeed,series};
+    const winds={windX,windY,meanX,meanY,meanSpeed,series,liquid};
     const reversal=air&&cycle?reversalMap(winds,cycle,n,owner):null;
-    return {...out,...rivers,...winds,budget,bends,years,reversal};
+    return {...out,...rivers,...winds,budget,bends,years,reversal,exchange};
   }
   // Accumulate runoff in upstream order. Project one fixed-climate bed
   // change rate and transport the eroded volume to low slopes and mouths.
@@ -2052,10 +2262,10 @@ function AtlasCore() {
     }
     return {discharge,bed,sediment,flow};
   }
-  function ecology(s,geo,cycle,T,owner,n,step,sky){
+  function ecology(s,geo,cycle,T,owner,n,step,sky,coupledWater){
     const size=n*n,mean=new Float32Array(size),moisture=new Float32Array(size);
     const zone=new Uint8Array(size),terrain=!!geo;
-    const water=terrain?waterCycle(s,geo,cycle,T,owner,n,step):null;
+    const water=coupledWater||(terrain?waterCycle(s,geo,cycle,T,owner,n,step):null);
     for(let k=0;k<size;k++){
       if(cycle?.normal)mean[k]=cycle.normal.mean[k];
       else if(cycle){
@@ -2081,7 +2291,7 @@ function AtlasCore() {
   }
   function shapeRivers(s,original){
     const {count,n,owner,geo,cycle,step,caldera,sum}=original;
-    let water=original.waterKey===hydrologyKey(s)?original.eco.water:null;
+    let water=original.water||(original.waterKey===hydrologyKey(s)?original.eco.water:null);
     if(!water){
       const T=new Float32Array(count);
       if(!cycle)for(let k=0;k<count;k++){
@@ -2104,8 +2314,8 @@ function AtlasCore() {
   let cachedYear=null;
   function field(s){
     const key=JSON.stringify({...s,date:0,seasonView:0,iceRoad:false,atlas:0,metric:0,range:0,lookback:0,span:0,waterView:0,showWind:false,windSpeed:0,windTo:0,edgeHumidity:0,soilLimit:0,fluxMode:0});
-    const shape=s.terrain&&s.riverYears>0;
-    if(key===cachedYear?.key&&(!shape||cachedYear.shapingKey===hydrologyKey(s)))return cachedYear;
+    const shape=s.terrain&&s.riverYears>0,coupled=s.terrain&&(s.airHeat||s.oceanHeat);
+    if(key===cachedYear?.key&&(!(shape||coupled)||cachedYear.shapingKey===hydrologyKey(s)))return cachedYear;
     const shaped=shape?shapeRivers(s,field({...s,riverYears:0})):null;
     cachedYear=null;
     const cells=world(s),ext=extent(cells),far=(Math.max(ext.w,ext.h)+1)*s.spacing*2;
@@ -2147,7 +2357,14 @@ function AtlasCore() {
     }
     const sky=illumination(pass,count);
     const scene={key,cells,ext,far,stars,n,count,step,x0,y0,site,base,geo,caldera:T,owner,best,sum,cycle,sky};
-    if(shape)scene.shapingKey=hydrologyKey(s);
+    if(coupled){
+      if(!cycle){
+        scene.steady=new Float32Array(count);
+        for(let k=0;k<count;k++)scene.steady[k]=T[k]||cooled(thermal(sum[k]+geo.heat[k],s.green),geo,k,s);
+      }
+      scene.water=waterCycle(s,geo,cycle,scene.steady,owner,n,step);
+    }
+    if(shape||coupled)scene.shapingKey=hydrologyKey(s);
     cachedYear=scene;
     return scene;
   }
@@ -2172,6 +2389,7 @@ function AtlasCore() {
       const inCaldera=caldera[k]===1500;
       if(cycle)T[k]=cycle.series[k*NDATE+s.date];
       else if(inCaldera)T[k]=1500;
+      else if(scene.steady)T[k]=scene.steady[k];
       else T[k]=geo?cooled(thermal(sum[k]+geo.heat[k],s.green),geo,k,s):thermal(sum[k],s.green);
       if(i<2||j<2||i>=n-2||j>=n-2)continue;
       const id=site.get(closest(x0+j*step,y0+i*step));
@@ -2231,11 +2449,14 @@ function AtlasCore() {
       if(v<=133){row.frost++;stats.frost++}
       if(v<=81.6){row.collapse++;stats.collapse++}
     }
-    const st=cycle&&!scene.centers?storage(s):null;
+    const st=cycle&&!scene.water&&!scene.centers?storage(s):null;
     if(st)scene.centers=[];
     for(const c of cells){
       const k=geo?nearest(base,c.x,c.y):0;
-      if(cycle){
+      if(scene.water){
+        rows[c.id].center=c.live?1500:T[k];
+        rows[c.id].inCaldera=c.live||caldera[k]===1500;
+      }else if(cycle){
         // Center probes are independent of the selected observation date.
         const center=c.live?null:(scene.centers[c.id]??=probeClimate(s,stars,c.x,c.y,geo,k,st,true));
         rows[c.id].center=c.live?1500:center.series[s.date];
@@ -2261,16 +2482,20 @@ function AtlasCore() {
     routes.iceLinks=routes.paths.filter(path=>path.some(k=>mask[k]===5)).length;
     const waterKey=hydrologyKey(s);
     if(!scene.eco||scene.waterKey!==waterKey){
-      scene.eco=ecology(s,geo,cycle,T,owner,n,step,sky);
+      scene.eco=ecology(s,geo,cycle,T,owner,n,step,sky,scene.water);
       scene.waterKey=waterKey;
     }
     const eco=scene.eco;
-    if(geo)for(const row of rows)Object.assign(row,{rain:0,evap:0,soil:0,runoff:0,river:0,bed:0,riverChange:0,u:0,v:0,speed:0,reversals:0,monsoon:0});
+    if(geo)for(const row of rows)Object.assign(row,{rain:0,evap:0,soil:0,runoff:0,river:0,bed:0,riverChange:0,airHeat:0,oceanHeat:0,transportDelta:0,u:0,v:0,speed:0,reversals:0,monsoon:0});
     for(let k=0;k<count;k++)if(owner[k]>=0){
       const row=rows[owner[k]],w=eco.water;
       row.climateSum+=eco.mean[k];
       if(w){
         row.rain+=w.precip[k];row.evap+=w.evap[k];row.soil+=w.soil[k];row.runoff+=w.runoff[k];
+        if(w.exchange){
+          row.airHeat+=w.exchange.air[k];row.oceanHeat+=w.exchange.sea[k];
+          row.transportDelta+=w.exchange.delta[k];
+        }
         row.river=Math.max(row.river,w.discharge[k]);row.bed+=w.bed[k];
         if(geo.riverChange)row.riverChange+=geo.riverChange[k];
         if(w.meanX){
@@ -2283,7 +2508,7 @@ function AtlasCore() {
     const archive=includePast&&s.evolve?past(s,cells,ext,far,rows):null;
     return {s,cells,ext,rows,stats,T,best,owner,n,step,x0,y0,routes,archive,geo,cycle,sky,eco};
   }
-  return {initial,MAX,LIMIT,RT,EARTH,windAt,reversalMap,waterCycle,drainageModel,sunlight,hoursAt,daylight,schedule,validPeriods,reference,birthMass,track,clocks,edges,sampleMass,suitable,calendar,annual,storage,climate,probeClimate,starTerms,orbital,forcing,crossing,NDATE,INTERVAL,substrate,eruptions,land,flood,cover,cooled,nearest,classes,spectral,birthOdds,drawType,well,cuts,stages,luminosity,YEAR_MAX,world,code,closest,extent,sources,point,thermal,outgoing,simulate,profile,flux,mild,broad,corridors};
+  return {initial,MAX,LIMIT,RT,EARTH,windAt,reversalMap,exchangeGrid,waterCycle,drainageModel,sunlight,hoursAt,daylight,schedule,validPeriods,reference,birthMass,track,clocks,edges,sampleMass,suitable,calendar,annual,storage,climate,probeClimate,starTerms,orbital,forcing,crossing,NDATE,INTERVAL,substrate,eruptions,land,flood,cover,cooled,nearest,classes,spectral,birthOdds,drawType,well,cuts,stages,luminosity,YEAR_MAX,world,code,closest,extent,sources,point,thermal,outgoing,simulate,profile,flux,mild,broad,corridors};
 }
 </script>
 <script>
@@ -2355,7 +2580,7 @@ const influenceColors=['#318b92','#c19154','#8168af','#c46461','#5c8ed4','#92ab5
 const sourceTint=i=>influenceColors[model.cells[i].tone];
 let cfg=structuredClone(C.initial),selected=0,layer='light',grid=false,markers=true,model,stars,siteIndex;
 const thaw={terrain:true,sea:-400,span:1000000,lookback:1000000,seasons:true,iceRoad:true};
-const plain={...thaw,windTo:4,seed:'48',sea:-450,spacing:360,tracks:true,localClocks:true,rate:1.6,cutoff:20};
+const plain={...thaw,airHeat:true,oceanHeat:true,windTo:4,seed:'48',sea:-450,spacing:360,tracks:true,localClocks:true,rate:1.6,cutoff:20};
 Object.assign(cfg,plain);
 let historyList=[],scenario='plain',view={zoom:1,dx:0,dy:0},task=0,inFlight=false,timer,worker,toastTimer;
 const map=$('map'),ctx=map.getContext('2d'),frame=$('mapFrame');
@@ -2407,6 +2632,7 @@ control('heat','wind','Solar heat carried',0,60,1,'%');
 control('heat','vent','Caldera heat carried',0,50,1,'%');
 control('fixed','reach','Transport distance',10,20000,1,'mi',true);
 control('waterControls','windSpeed','Prevailing speed',0,50,1,'mph');
+control('waterControls','drift','Ocean drift',0,2.5,.1,'%');
 control('waterControls','edgeHumidity','Incoming humidity',0,100,1,'%');
 control('waterControls','soilLimit','Soil capacity',25,400,5,'mm');
 const settings=[...document.querySelectorAll('[data-setting]')];
@@ -2460,6 +2686,7 @@ function syncStellar(){
   document.querySelector('label[for="windSpeed"]').textContent=auto?'Wind speed limit':'Prevailing speed';
   $('slider-windSpeed').setAttribute('aria-label',auto?'Wind speed limit':'Prevailing speed');
   $('windRule').textContent=auto?'Surface air moves toward warmer regions. Set the maximum speed here.':'Choose Sun-driven on the Water map to let the temperature field set the wind.';
+  $('drift').disabled=$('slider-drift').disabled=!cfg.oceanHeat;
   $('fluxMode').disabled=!cfg.seasons;
   $('fluxMode').value=cfg.seasons?cfg.fluxMode:0;
   $('primordial').hidden=$('oceanTime').hidden=!cfg.genesis;
@@ -2556,6 +2783,7 @@ function changeValue(id,val,wait=30){
   if(id==='fluxMode'&&model&&$('busy').hidden){
     model.s.fluxMode=val;raster=null;syncInputs();overview();legend();paint();return;
   }
+  if((id==='airHeat'||id==='oceanHeat')&&val&&!cfg.terrain){cfg.terrain=true;layer='water'}
   if(id==='riverYears'&&val&&!cfg.terrain){cfg.terrain=true;layer='water'}
   if(id==='terrain'&&val)layer='terrain';
   if(id==='seasons'&&val)layer='season';
@@ -2600,9 +2828,10 @@ function useScenario(key){
   remember();
   const presets={
     plain:{...plain},
-    turning:{...plain,seed:'8',mix:3,spacing:1250,sea:0,count:7,windSpeed:24,active:85,absent:0,swing:100,waterView:8,date:22},
-    winds:{...plain,waterView:0,windTo:2},
-    birth:{...plain,genesis:true,seasons:false,seed:'1757',sea:0,rate:3,span:1000000,relief:130},
+    currents:{...plain,windSpeed:16,windTo:0,waterView:10,sea:0},
+    turning:{...plain,airHeat:false,oceanHeat:false,seed:'8',mix:3,spacing:1250,sea:0,count:7,windSpeed:24,active:85,absent:0,swing:100,waterView:8,date:22},
+    winds:{...plain,airHeat:false,oceanHeat:false,waterView:0,windTo:2},
+    birth:{...plain,airHeat:false,oceanHeat:false,genesis:true,seasons:false,seed:'1757',sea:0,rate:3,span:1000000,relief:130},
     solstice:{...thaw},
     midnight:{...thaw,seed:'7722',spacing:160,lag:180,cutoff:3,date:0,seasonView:1},
     shore:{terrain:true,sea:-400,span:1000000,lookback:1000000},
@@ -2619,12 +2848,17 @@ function useScenario(key){
   };
   cfg={...structuredClone(C.initial),...presets[key]};
   origin=0;probe=null;
-  const waterDemo=key==='turning'||key==='winds';
+  const waterDemo=key==='currents'||key==='turning'||key==='winds';
   layer=key==='plain'?'light':waterDemo?'water':cfg.seasons?'season':cfg.terrain?'terrain':'temp';
   $('waterSettings').open=waterDemo;
   $('ground').open=cfg.terrain&&!cfg.seasons;$('weather').open=cfg.seasons&&!waterDemo;
   scenario=key;selected=key==='solstice'?4:0;fitNext=true;syncInputs();request(0);
 }
+$('flowSettings').onclick=()=>{
+  $('waterSettings').open=true;
+  $('waterSettings').scrollIntoView({block:'start'});
+  $('airHeat').focus({preventScroll:true});
+};
 $('sample').onchange=e=>useScenario(e.target.value);
 $('defaults').onclick=()=>useScenario('plain');
 $('roll').onclick=()=>{remember();changeValue('seed',String(crypto.getRandomValues(new Uint32Array(1))[0]))};
@@ -2901,7 +3135,8 @@ function historyRaster(){
   return canvas;
 }
 const meters=v=>fmt(Math.round(v),0)+' m';
-const waterTitles=['Mean annual precipitation','Precipitation over 15 days','Evapotranspiration','Root-zone moisture','Snow stored on land','Mean annual runoff','Mean river discharge','River erosion & deposition','Surface wind speed','Seasonal wind reversals'];
+const waterTitles=['Mean annual precipitation','Precipitation over 15 days','Evapotranspiration','Root-zone moisture','Snow stored on land','Mean annual runoff','Mean river discharge','River erosion & deposition','Surface wind speed','Seasonal wind reversals',
+ 'Ocean surface currents','Heat carried by air','Heat carried by ocean currents','Precipitation minus evaporation','Temperature change from circulation'];
 const waterHints=[
   'Rain and snow combined · Inches of water per reference year',
   'Rain and snow in the selected 15-day step · Move the calendar to compare',
@@ -2912,15 +3147,23 @@ const waterHints=[
   'Upstream runoff in m³/s · Water drains to coasts, lakes or the map edge',
   'Estimated bed change in mm/year · Brown erodes, green accumulates',
   'Surface speed in mph · Change date to follow the winds',
-  '45-day means · Monsoon candidates combine a wind reversal with a wet and dry season'
+  '45-day means · Monsoon candidates combine a wind reversal with a wet and dry season',
+  'Surface drift in mph · Move the calendar to follow open water',
+  'Mean W/m² from air, including evaporation and precipitation · Orange gains heat, blue loses it',
+  'Mean W/m² in the ocean · Orange gains heat, blue loses it',
+  'Inches per year · Brown loses water to the air, teal gains it',
+  'Mean °F change from air and ocean exchange · Orange warms, blue cools'
 ];
 const waterBands=[
  [1,5,12,24,40,80,160],[.05,.25,.5,1,2,4,8],[1,5,12,24,40,80,160],
  [1,10,25,40,60,80,95],[.1,1,3,6,12,24,60],[.1,1,3,6,12,24,60],
  [.1,1,10,50,200,500,2000],[-.2,-.05,-.01,.01,.05,.2],
- [1,3,6,10,15,20,30],[1,2,3]
+ [1,3,6,10,15,20,30],[1,2,3],
+ [.01,.05,.1,.2,.3,.4,.6],[-30,-10,-2,2,10,30],[-30,-10,-2,2,10,30],
+ [-40,-10,-1,1,10,40],[-10,-3,-.5,.5,3,10]
 ];
 const rainColors=['#513933','#865844','#b28b5b','#d6c180','#81c69a','#419992','#346994','#84caff'];
+const heatColors=['#436fc2','#559fdb','#93daef','#253447','#f4d18c','#ec8a52','#c94b39'];
 const waterPalettes=[rainColors,rainColors,rainColors,
  ['#553b36','#925834','#c59854','#d3c883','#9aca8d','#50ac89','#257374','#74cde1'],
  ['#202938','#303d59','#375778','#487e9e','#60a4bf','#8bcbda','#bfdfec','#f4fafb'],
@@ -2928,18 +3171,27 @@ const waterPalettes=[rainColors,rainColors,rainColors,
  ['#353c36','#495b49','#3a7868','#39ad9c','#60c7db','#93e1ff','#b2f2ff','#ffffff'],
  ['#b74d33','#d07f43','#f3bb6e','#34404a','#88bb81','#3e9b81','#58ded0'],
  ['#152334','#203d59','#2b637b','#2c918e','#64c6a0','#f6d579','#ed904e','#ce5541'],
- ['#172637','#38516c','#5fc6bc','#f6c566']];
+ ['#172637','#38516c','#5fc6bc','#f6c566'],
+ ['#17293c','#244567','#245884','#287f99','#31aaa9','#83d9b8','#f3da87','#f38c58'],
+ heatColors,heatColors,['#be593e','#d39450','#efd397','#24374a','#7ec59b','#36aaa3','#539be3'],heatColors];
 const waterMask='#122736';
 const regimes=['Calm','No reversal','Wind reversal','Monsoon candidate'];
 const windColors=['#96a7b7','#b0c8dc','#5fc6bc','#f6c566'];
 function waterKey(){
   const v=model.s.waterView,b=waterBands[v];
   if(v===9)return regimes.map((label,i)=>[label,waterPalettes[9][i]]);
-  const unit=v===3?'%':v>=6?'':'″';
+  const unit=v===3?'%':v===13?'″':v===14?'°':v>=6?'':'″';
   const keys=waterPalettes[v].map((col,i)=>[
     (i===0?'<'+b[0]:i===b.length?'≥'+b[i-1]:b[i-1]+'–'+b[i])+unit,col]);
   if(v>=3&&v<7)keys.push(['Water',waterMask]);
+  if(v===10||v===12)keys.push(['Land / lake',landMask]);
   return keys;
+}
+const landMask='#463f39';
+function currentAt(k,j){
+  const {eco,cycle,n}=model,e=eco.water.exchange;
+  const i=(cycle?j:0)*n*n+k;
+  return e?[e.currentX[i]/100,e.currentY[i]/100]:[0,0];
 }
 function hydroValue(k){
   const {eco,s,n,geo,cycle}=model,w=eco.water,v=s.waterView;
@@ -2959,13 +3211,18 @@ function hydroValue(k){
       return Math.sqrt(w.windX[i]**2+w.windY[i]**2)/3;
     }
     case 9:return w.reversal?.regime[k]??0;
+    case 10:return geo.water[k]===1?Math.hypot(...currentAt(k,s.date)):null;
+    case 11:return w.exchange?.air[k]??0;
+    case 12:return geo.water[k]===1?w.exchange?.sea[k]??0:null;
+    case 13:return (w.precip[k]-w.evap[k])/25.4;
+    case 14:return (w.exchange?.delta[k]??0)*1.8;
   }
 }
 function hydroRaster(){
   const {n,s}=model,v=s.waterView,b=waterBands[v];
   const canvas=document.createElement('canvas');canvas.width=canvas.height=n;
   const ctx=canvas.getContext('2d'),img=ctx.createImageData(n,n);
-  const colors=waterPalettes[v].map(rgb),wet=rgb(waterMask);
+  const colors=waterPalettes[v].map(rgb),wet=rgb(v===10||v===12?landMask:waterMask);
   for(let k=0;k<n*n;k++){
     const x=hydroValue(k);
     let j=0;
@@ -2977,7 +3234,8 @@ function hydroRaster(){
 }
 function windOverlay(g,cam){
   const {w,h,scale,x,y}=cam,{eco,s,owner}=model;
-  const water=eco.water,interval=[1,8,9].includes(s.waterView)?s.date:-1;
+  const water=eco.water,sea=s.waterView===10||s.waterView===12;
+  const interval=[1,8,9].includes(s.waterView)?s.date:-1;
   const gap=w>700?32:28;
   g.save();g.lineCap='round';g.lineJoin='round';g.beginPath();
   for(let row=0;row*gap<h;row++){
@@ -2985,9 +3243,9 @@ function windOverlay(g,cam){
     for(let px=(row%2?.5:1)*gap;px<w;px+=gap){
       const k=C.nearest(model,(px-x)/scale,(py-y)/scale);
       if(owner[k]<0)continue;
-      const [u,v]=C.windAt(water,s,k,interval),speed=Math.hypot(u,v);
-      if(speed<.5)continue;
-      const dx=u/speed,dy=v/speed,len=3.5+Math.min(6.5,speed*.38);
+      const [u,v]=sea?currentAt(k,s.date):C.windAt(water,s,k,interval),speed=Math.hypot(u,v);
+      if(speed<(sea ? .01 : .5))continue;
+      const dx=u/speed,dy=v/speed,len=3.5+Math.min(6.5,speed*(sea?20:.38));
       const tx=px+len*dx,ty=py+len*dy;
       g.moveTo(px-len*dx,py-len*dy);g.lineTo(tx,ty);
       g.moveTo(tx-4*dx+3*dy,ty-4*dy-3*dx);g.lineTo(tx,ty);g.lineTo(tx-4*dx-3*dy,ty-4*dy+3*dx);
@@ -3015,7 +3273,7 @@ function seasonCompare(k){
     for(let j=q*3;j<q*3+3;j++){
       const t=cycle.series[k*24+j],a=C.windAt(w,s,k,j);
       x+=a[0];y+=a[1];
-      rain+=w.series[j*n*n+k]*clamp((t-272.15)/3,0,1);
+      rain+=w.series[j*n*n+k]*(w.liquid?w.liquid[j*n*n+k]/255:clamp((t-272.15)/3,0,1));
     }
     return '<button data-window="'+q+'" aria-pressed="'+(Math.floor(s.date/3)===q)+'" title="Jump to the middle of this 45-day period">'+
       '<span>'+label+' · '+windBearing(x/3,y/3)+'</span><b>'+inches(rain)+'</b>Days '+(q*45+1)+'–'+(q*45+45)+'</button>';
@@ -3025,15 +3283,24 @@ function seasonCompare(k){
 }
 function waterReading(k){
   const v=model.s.waterView,x=hydroValue(k);
+  if(x===null&&(v===10||v===12))return model.geo.water[k]?'Inland lake':'Land';
   if(x===null)return model.geo.water[k]===1?'Ocean':'Lake';
   if(v===7)return (x>0?'+':'')+fmt(x,3)+' mm/yr';
   if(v===8)return windDescription(k,model.s.date);
   if(v===9)return regimes[x];
+  if(v===10){
+    if(!model.s.oceanHeat)return 'Currents off';
+    const [u,w]=currentAt(k,model.s.date);
+    return x?fmt(x,2)+' mph toward '+windBearing(100*u,100*w):'No surface drift';
+  }
+  if(v>=11)return signed(x)+({11:' W/m²',12:' W/m²',13:' in/yr',14:' °F'})[v];
   return fmt(x,2)+[' in/yr',' in per 15 d',' in/yr','% full',' in water',' in/yr',' m³/s'][v];
 }
+function signed(x){return (x>=.005?'+':'')+fmt(Math.abs(x)<.005?0:x,2)}
 function waterDetail(k){
   const {eco,geo}=model,w=eco.water;
   return (model.s.waterView===8?'':(model.cycle?'Day '+(1+15*model.s.date):'Wind')+' · '+windDescription(k,model.s.date)+'<br>')+
+    (w.exchange?'Air '+signed(w.exchange.air[k])+(geo.water[k]===1?' · Sea '+signed(w.exchange.sea[k]):'')+' W/m²<br>Mean change '+signed(w.exchange.delta[k]*1.8)+' °F<br>':'')+
     'Precip. '+inches(w.precip[k])+'/yr · '+pct(w.precip[k]?w.snowfall[k]/w.precip[k]:0)+' snow<br>'+
     'Evap. '+inches(w.evap[k])+'/yr'+(geo.water[k]?'':'<br>Soil '+inches(w.soil[k])+' · Runoff '+inches(w.runoff[k])+'/yr');
 }
@@ -3262,6 +3529,10 @@ function pickFirstSample(){
     const wet=geo?.water[k],diff=a.high[k]-a.low[k];
     let merit=wet?(a.sail[k]&&a.frozen[k]?80:0)+Math.min(40,diff):
       a.grow[k]-Math.abs(a.series[24*k+6]-295);
+    if(scenario==='currents'&&geo.water[k]===1){
+      const e=model.eco.water.exchange,i=model.s.date*n*n+k;
+      if(e&&(e.currentX[i]||e.currentY[i]))merit+=2000+e.sea[k]+e.delta[k];
+    }
     if(scenario==='turning'&&!wet&&model.eco.water?.reversal?.regime[k]===3){
       const w=model.eco.water,q=w.reversal;
       const wetPeak=3*q.wet[k]+1,dryPeak=3*q.dry[k]+1;
@@ -3504,8 +3775,14 @@ function legend(){
   const notes={season:!model.geo&&model.s.seasonView>=7?'Enable terrain to include oceans and lakes.':seasonHints[model.s.seasonView],terrain:['Relief in meters above sea level · 500 m contours · Click to inspect','Ice over water is distinguished from ice reaching the bed','Dominant volcanic relief · Years since extinction · Purple marks sunken ground'][model.s.atlas],temp:'Hover for °F and biome · Select a hex to edit · Drag to pan',light:'Incident energy compared with Earth’s global mean · Click a point for W/m²',biome:'Year-round temperature and moisture estimates · Click to inspect',hab:'Broad range −148 to 140°F, including the mild subset',ice:'Cold-trap potential at initial pressure · No gas removal simulated',source:'Color marks the largest heat contributor · Hover for the well and share',route:model.routes.paths.length?model.routes.paths.length+' links · Travel stays within −148 to 140°F':'No separate mild patches connected through passable terrain',well:'Select any hex to change its well state'};
   if(layer==='water'){
     const v=model.s.waterView;
-    const hint=v===8&&!model.cycle?'Surface speed in mph · Enable seasonal climate for changing winds':waterHints[v];
-    notes.water=hint+(model.s.showWind&&model.s.windSpeed?([1,8,9].includes(v)||!model.cycle?' · Arrows point downwind':' · Mean wind arrows'):'');
+    const hint=v===8&&!model.cycle?'Surface speed in mph · Enable seasonal climate for changing winds':
+      v===10&&!model.cycle?'Surface drift in mph over open ocean':waterHints[v];
+    const sea=v===10||v===12,s=model.s;
+    const off=sea&&!s.oceanHeat?'Enable Ocean currents carry heat in Wind & water':
+      v===11&&!s.airHeat?'Enable Winds exchange heat in Wind & water':
+      v===14&&!s.airHeat&&!s.oceanHeat?'Enable heat exchange in Wind & water':'';
+    notes.water=off||hint+(s.showWind&&s.windSpeed?(sea?' · Current arrows for this date':
+      [1,8,9].includes(v)||!model.cycle?' · Arrows point downwind':' · Mean wind arrows'):'');
   }
   if(layer==='season'&&model.s.seasonView===1&&model.s.localClocks)notes.season='Combined daylight in a 24-hour observation · Local days vary by hex';
   if(model.cycle&&layer==='route')notes.route=model.routes.paths.length+' links today · '+model.routes.iceLinks+' use ice · '+(model.s.iceRoad?'Ice routes enabled':'Dry land only');
@@ -3572,7 +3849,7 @@ map.addEventListener('pointermove',e=>{
   if(id===undefined){tip.style.display='none';return}
   const c=model.cells[id],p=C.point(x,y,stars,model.s);
   const geo=model.geo,idx=geo?C.nearest(model,x,y):0;
-  if(model.cycle&&layer!=='history'&&p.basin<0)p.k=model.T[C.nearest(model,x,y)];
+  if((model.cycle||model.eco.water?.exchange)&&layer!=='history'&&p.basin<0)p.k=model.T[C.nearest(model,x,y)];
   else if(geo&&p.basin<0)p.k=C.cooled(C.thermal(p.power+geo.heat[idx],model.s.green),geo,idx,model.s);
   const near=Math.hypot(x-c.x,y-c.y)*model.s.spacing;
   tip.innerHTML='<b>Hex '+mark(id)+' · '+(p.basin>=0?'Caldera':kelvin(p.k))+'</b><br>'+
@@ -3622,14 +3899,15 @@ $('help').onclick=()=>$('guide').showModal();
 $('closeHelp').onclick=()=>$('guide').close();
 $('json').onclick=()=>{
   closeMenu();
-  download(JSON.stringify({format:'sunwell-atlas/7',config:cfg,selected,layer,grid,markers,probe},null,2),'application/json','world.json')
+  download(JSON.stringify({format:'sunwell-atlas/8',config:cfg,selected,layer,grid,markers,probe},null,2),'application/json','world.json')
 };
 $('cycleCSV').onclick=()=>{
   closeMenu();if(!model.cycle)return;
   const {cycle:a,geo,n,step,x0,y0,s}=model,k=weatherIndex(),o=k*24;
   if(model.owner[k]!==selected)return;
   const result=[['hex','x_mi','y_mi','year','day','temperature_F','light_hours','surface','growing','land_access','open_water','ice_window','incident_W_m2','earth_fraction','rise_hours','season_days']];
-  if(geo)result[0].push('precipitation_in_15d','snowfall_water_in_15d','wind_east_mph','wind_north_mph','wind_toward','wind_speed_mph');
+  if(geo)result[0].push('precipitation_in_15d','snowfall_water_in_15d','wind_east_mph','wind_north_mph','wind_toward','wind_speed_mph',
+    'current_east_mph','current_north_mph','current_speed_mph');
   for(let j=0;j<24;j++){
     const t=a.series[o+j],wet=geo?.water[k],h=C.daylight(a,k,j);
     const seas=wet?(a.slush[k]&(1<<j))?'slush':t<=273.15?'ice':t>=373.15?'steam':'open':'land';
@@ -3638,8 +3916,11 @@ $('cycleCSV').onclick=()=>{
     if(geo){
       const rain=model.eco.water.series[j*n*n+k]/25.4;
       const [u,v]=C.windAt(model.eco.water,s,k,j);
-      result.at(-1).push(rain.toFixed(4),(rain*clamp((275.15-t)/3,0,1)).toFixed(4),
-        u.toFixed(2),(-v).toFixed(2),windBearing(u,v),Math.hypot(u,v).toFixed(2));
+      const [east,south]=currentAt(k,j),liquid=model.eco.water.liquid;
+      const snow=liquid?1-liquid[j*n*n+k]/255:clamp((275.15-t)/3,0,1);
+      result.at(-1).push(rain.toFixed(4),(rain*snow).toFixed(4),
+        u.toFixed(2),(-v).toFixed(2),windBearing(u,v),Math.hypot(u,v).toFixed(2),
+        east.toFixed(2),(-south).toFixed(2),Math.hypot(east,south).toFixed(2));
     }
   }
   download(result.map(r=>r.join(',')).join('\r\n'),'text/csv','climate-hex-'+(selected+1)+'.csv');
@@ -3651,7 +3932,8 @@ $('csv').onclick=()=>{
   const historical=layer==='history'&&model.archive;
   if(model.cycle)rows[0].push('day','mean_daylight_hours','polar_day_pct','local_night_pct','mean_range_F','mean_land_growing_days','open_water_pct','ice_window_pct','mean_water_sailing_days');
   if(model.geo)rows[0].push('sea_level_m','peak_above_sea_m','max_basin_depth_m','ocean_pct','lake_pct','ice_over_liquid_pct','frozen_to_bed_pct','glacier_potential_pct','steam_pct','relict_terrain_pct','last_extinct_type','last_extinction_year');
-  if(model.geo)rows[0].push('precip_in_yr','evapotranspiration_in_yr','soil_water_in_land','runoff_in_yr_land','peak_flow_m3_s','mean_bed_change_mm_yr','wind_toward','wind_mph','wind_model','wind_setting_mph','wind_reversal_pct','monsoon_candidate_pct');
+  if(model.geo)rows[0].push('precip_in_yr','evapotranspiration_in_yr','soil_water_in_land','runoff_in_yr_land','peak_flow_m3_s','mean_bed_change_mm_yr','wind_toward','wind_mph','wind_model','wind_setting_mph','wind_reversal_pct','monsoon_candidate_pct',
+    'precip_minus_evap_in_yr','air_heat_W_m2','ocean_heat_W_m2','circulation_change_F');
   if(model.geo?.riverChange)rows[0].push('river_shaping_yr','mean_river_shaping_m');
   if(historical&&model.geo)rows[0].push('drowned_pct');
   if(historical)rows[0].push('window_years','range_F','history_samples','formerly_in_range_pct','mean_years_in_range');
@@ -3672,7 +3954,9 @@ $('csv').onclick=()=>{
       const heading=r.n?windBearing(r.u/r.n,r.v/r.n):'';
       rows.at(-1).push(driven?(heading==='Calm'&&r.speed/r.n>=.5?'Variable':heading):['E','S','W','N'][cfg.windTo],
         driven?(r.n?(r.speed/r.n).toFixed(2):''):cfg.windSpeed,driven?'sun-driven':'prescribed',cfg.windSpeed,
-        model.eco.water.reversal?p(r.reversals):'',model.eco.water.reversal?p(r.monsoon):'');
+        model.eco.water.reversal?p(r.reversals):'',model.eco.water.reversal?p(r.monsoon):'',
+        r.n?((r.rain-r.evap)/r.n/25.4).toFixed(3):'',r.n?(r.airHeat/r.n).toFixed(3):'',
+        r.n?(r.oceanHeat/r.n).toFixed(3):'',r.n?(1.8*r.transportDelta/r.n).toFixed(3):'');
       if(model.geo.riverChange)rows.at(-1).push(model.geo.riverDuration.toFixed(2),r.n?(r.riverChange/r.n).toFixed(5):'');
       if(historical)rows.at(-1).push(r.traces?(100*r.drowned/r.traces).toFixed(4):'');
     }
@@ -3712,10 +3996,11 @@ function readWorld(obj){
   const terrainSave=obj?.format==='sunwell-atlas/3';
   const prior=legacy||old||terrainSave||obj?.format==='sunwell-atlas/4';
   const s=prior?{...C.initial,...obj.config,rate:1000000/(obj.config?.rest??C.initial.rest)}:
-    obj?.format==='sunwell-atlas/5'?{...C.initial,...obj.config}:obj?.config;
+    ['sunwell-atlas/5','sunwell-atlas/6','sunwell-atlas/7'].includes(obj?.format)?
+      {airHeat:false,oceanHeat:false,drift:2,...(obj.format==='sunwell-atlas/5'?C.initial:{}),...obj.config}:obj?.config;
   if(legacy){s.evolve=false;s.year=0;s.mix=1}
   const fail=()=>{throw new Error('Choose a valid Sunwell Atlas world file.')};
-  if(!obj?.config||!s||(!prior&&!['sunwell-atlas/5','sunwell-atlas/6','sunwell-atlas/7'].includes(obj.format))||typeof s.seed!=='string'||!s.seed.trim()||s.seed.length>72)fail();
+  if(!obj?.config||!s||(!prior&&!['sunwell-atlas/5','sunwell-atlas/6','sunwell-atlas/7','sunwell-atlas/8'].includes(obj.format))||typeof s.seed!=='string'||!s.seed.trim()||s.seed.length>72)fail();
   const clean=structuredClone(C.initial);
   for(const input of settings){
     const k=input.id,v=s[k];
