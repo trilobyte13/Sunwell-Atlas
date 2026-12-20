@@ -189,6 +189,77 @@ async function test() {
       await page.setViewportSize({ width, height: 880 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
+    // Switch grids, zoom to an off-axis well and compare GPU replay with
+    // a fresh CPU reference. Reuse the same worker throughout.
+    await page.click('#reset');
+    await ready(0);
+    await page.click('[data-count="19"]');
+    await ready(0);
+    await page.click('[data-age="160"]');
+    const regional=await ready(160);
+    const info=await page.evaluate(()=>{
+      const m=window.lastFrame.model;
+      window.regional=m;
+      return {engines:m.engines,count:m.s.count,active:m.sky.wells.filter(w=>w.power).length};
+    });
+    assert.equal(info.count,19);
+    assert.equal(info.active,19);
+    if (process.argv.includes('--require-gpu')) {
+      assert.equal(regional.reason,'');
+      assert.equal(info.engines.geology,'WebGPU');
+      assert.equal(info.engines.ocean,'WebGPU');
+    }
+    assert.match(await page.innerText('#survey'),/\d+.*mi\/cell/i);
+    await page.selectOption('#focusWater','18');
+    assert.match(await page.innerText('#wellReadout'),/Well 19/);
+    await page.click('[data-mode="high"]');
+    await page.click('#map');
+    assert.match(await page.innerText('#wellReadout'),/Well 19/);
+    await page.click('[data-mode="water"]');
+    assert.equal(await page.inputValue('#focusWater'),'18');
+    await page.click('#near');
+    assert.equal(await page.inputValue('#focusWater'),'all');
+    await page.click('[data-mode="surface"]');
+    await page.click('#next');
+    await ready(165);
+    await page.click('#back');
+    await ready(160);
+    const replay=await page.evaluate(()=>window.lastFrame.model.ground.z.every((v,k)=>
+      v===window.regional.ground.z[k]));
+    assert(replay);
+    await page.uncheck('#gpu');
+    await ready(160);
+    const peaks=await page.evaluate(()=>{
+      const cpu=window.lastFrame.model, gpu=window.regional;
+      const peak=(a,b)=>a.reduce((mx,v,i)=>Math.max(mx,Math.abs(v-b[i])),0);
+      return {elevation:peak(cpu.ground.z,gpu.ground.z),
+        temperature:peak(cpu.sky.temperature,gpu.sky.temperature),
+        current:peak(cpu.ocean.velocity,gpu.ocean.velocity),
+        rain:peak(cpu.weather.daily,gpu.weather.daily)};
+    });
+    console.log('Regional peak differences',peaks);
+    assert(peaks.elevation<0.02 && peaks.temperature<0.01 && peaks.current<0.0001 && peaks.rain<0.001);
+    await page.click('[data-age="0"]');
+    await ready(0);
+    await page.click('[data-count="400"]');
+    await ready(0);
+    assert.equal(await page.locator('#focusWater option').count(),401);
+    await page.selectOption('#focusWater','399');
+    assert.match(await page.innerText('#wellReadout'),/Well 400/);
+    for (const width of [320,768,1280]) {
+      await page.setViewportSize({width,height:880});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await page.fill('#count','1');
+    await page.press('#count','Enter');
+    await page.locator('#count').blur();
+    await ready(0);
+    assert(await page.isDisabled('#separation'));
+    assert.equal(await page.locator('#focusWater option').count(),2);
+    await page.click('#reset');
+    await ready(0);
+    assert.equal(await page.inputValue('#count'),'2');
+    assert(await page.isVisible('#ratio'));
     // The full atlas advances by the same increment as the + button.
     await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
     await page.selectOption('#sample','fading');

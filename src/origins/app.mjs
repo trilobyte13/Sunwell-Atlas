@@ -1,4 +1,4 @@
-import { defaults, coordinates, clamp } from './geology.mjs';
+import { defaults, coordinates, clamp, nearestWell } from './region.mjs';
 import { waterLayers, waterView, sampleWater, paintWater, waterOverlay } from './rivermap.mjs';
 import { maps, raster, overlay } from './map.mjs';
 
@@ -19,13 +19,19 @@ let waterWindow;
 let model, selected, worker, busy=false, serial=0, timer, mode='surface';
 
 function config() {
-  return { ...defaults, age: +el('age').value, days: +el('days').value, ratio: +el('ratio').value,
+  return { count: +el('count').value, age: +el('age').value, days: +el('days').value, ratio: +el('ratio').value,
     separation: +el('separation').value, seed: +el('seed').value };
 }
 function showSettings() {
   const s=config();
+  el('pairControls').hidden=s.count!==2;
+  el('separation').disabled=s.count===1;
+  document.querySelectorAll('[data-count]').forEach(b=>
+    b.setAttribute('aria-pressed',String(+b.dataset.count===s.count)));
+  document.querySelector('[data-age="160"]').textContent=s.count===2?'Twin suns':'Full light';
+  document.querySelector('[data-age="295"]').textContent=s.count===2?'West cools':'Late era';
   el('year').value=fmt(s.age*1000);
-  el('distance').value=s.separation+' mi';
+  el('distance').value=s.count===1?'—':s.separation+' mi';
   el('power').value=s.ratio.toFixed(2)+'×';
   el('back').disabled=!s.age;
   el('next').disabled=s.age===350;
@@ -76,11 +82,18 @@ function request(delay=150,automatic=false) {
         }
         busy=false;
         if (data.error) { showError(data.error); return; }
+        if (!model || ['count','separation','width','height'].some(k=>model.s[k]!==data.model.s[k])) {
+          selected=undefined;
+          setAreas(data.model);
+        }
         model=data.model;
         el('busy').hidden=true;
-        const backend=model.sky.gasFraction ? model.backend : 'No atmosphere';
-        el('compute').textContent=backend+' · '+fmt(data.ms)+' ms'+(model.fallback?' · CPU fallback':'');
-        el('compute').title=model.fallback || 'Weather backend and full calculation time';
+        const {geology,ocean,atmosphere}=model.engines;
+        const air=model.sky.gasFraction?atmosphere.split(' · ')[0]:'Inactive';
+        el('compute').textContent='Rock '+geology+' · Sea '+ocean+' · Air '+air+
+          ' · '+fmt(data.ms)+' ms'+(model.fallback?' · CPU fallback':'');
+        el('compute').title=model.fallback || Object.entries(model.timings)
+          .map(([name,duration])=>name+' '+fmt(duration)+' ms').join(' · ');
         showResults();
         scheduleNext();
       };
@@ -99,6 +112,17 @@ function showError(message) {
   busy=false;
 }
 
+function setAreas(m) {
+  const select=el('focusWater');
+  select.replaceChildren();
+  if (m.s.count!==2) select.add(new Option('Full region','all'));
+  for (const w of m.sky.wells) {
+    select.add(m.s.count===2?new Option(w.name+' · 3×',w.name.toLowerCase()):new Option(w.name,w.id));
+  }
+  if (m.s.count===2) select.add(new Option('Both wells','all'));
+  select.selectedIndex=0;
+}
+
 function showResults() {
   const { s,ground:g,sky:a }=model;
   const count=g.z.length;
@@ -108,7 +132,14 @@ function showResults() {
     else if (a.ice[k]>0 && a.ice[k]*0.917<g.depth[k]-0.01) under++;
     else if (!a.ice[k] && !a.boiling[k]) open++;
   }
-  const [stage,story]=s.age<=5 ?
+  const active=a.wells.filter(w=>w.power>0).length;
+  const extinct=a.wells.filter(w=>w.death<=s.age).length;
+  el('survey').textContent=fmt(s.miles)+' × '+fmt(s.miles*s.height/s.width)+' mi · '+fmt(s.miles/s.width,2)+' mi/cell';
+  const [stage,story]=s.count!==2?
+    [active+' of '+s.count+' shining',s.age<=5?'A buried ocean lies beneath the ice. Choose First thaw to watch the first openings.':
+      (extinct?extinct+' dark after cooling. ':'')+(s.count-active-extinct?(s.count-active-extinct)+' awaiting ignition. ':'')+
+      'Gold centers mark shining wells. Select a point to inspect its nearest well.']:
+    s.age<=5 ?
     ['The frozen sea','A buried ocean lies beneath the ice. Both wells are dark. Choose First thaw to wake the western plume.'] :
     s.age<=65 ? ['The first opening','The west well heats the ocean from below the surface and releases carbon dioxide from the ice.'] :
     s.age<255 ? ['Two rising plumes','Compare surface wind with upper wind. Change eastern power to move the boundary between the plumes.'] :
@@ -123,13 +154,15 @@ function showResults() {
   el('recordDay').max=s.days;
   el('recordDay').value=s.days;
   el('lastDay').textContent='Day '+s.days;
-  selected ??= Math.floor(s.height/2)*s.width+Math.floor(s.width/2);
   draw();
 }
 function draw() {
   for(const b of el('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
   const hydro=mode==='water', layer=el('waterLayer').value;
-  el('waterBar').hidden=!hydro;
+  const regional=model && model.s.count!==2;
+  el('waterBar').hidden=!hydro && !regional;
+  el('waterType').hidden=!hydro;
+  el('near').hidden=!regional;
   el('waterReport').hidden=!hydro;
   const [colors,hint]=hydro?waterLayers[layer]:maps[mode].slice(1);
   el('key').innerHTML=colors.map(([color,label])=>
@@ -141,26 +174,33 @@ function draw() {
     b.setAttribute('aria-pressed',String(b.dataset.period===period));
   if(!model)return;
   el('periodLabel').textContent=useAverage() ? 'Mean of '+model.s.days+' days' : 'Day '+model.s.days+' of '+model.s.days;
+  const area=(hydro||regional)?el('focusWater').value:'all';
+  waterWindow=waterView(model,area);
+  el('near').textContent=area==='all'?'Nearest well':'Full region';
+  if (!waterWindow.visible(selected)) selected=waterWindow.center;
   if (hydro) {
-    waterWindow=waterView(model,el('focusWater').value);
     selected=sampleWater(model,waterWindow,selected);
     paintWater(base,model,waterWindow,layer);
     const b=model.hydrology.budget;
-    el('waterSpan').textContent=model.s.days+' days · Both wells';
+    el('waterSpan').textContent=model.s.days+' days · Entire region';
     el('waterTotals').innerHTML=[['Rain + snow',b.rainfall],['Evaporated',b.evaporated],
       ['Held on land',b.stored],['Returned to sea',b.returned]].map(([name,num])=>
       '<span><b>'+fmt(num*b.volumeFactor)+' m³</b>'+name+'</span>').join('');
     if (!model.ground.z.some(z=>z>=0))
-      el('caption').textContent='The survey is submerged. Choose Twin suns to inspect the western watershed.';
-  } else raster(base,model,mode,useAverage());
-  inspect(selected ?? Math.floor(model.s.height/2)*model.s.width+Math.floor(model.s.width/2));
+      el('caption').textContent='The survey is submerged. Advance the timeline to explore changes in relief.';
+  } else raster(base,model,mode,useAverage(),waterWindow);
+  inspect(selected);
 }
 function inspect(k) {
   if (!model)return;
   selected=k;
   const { s,sky:a,ground:g,velocity:v,state }=model;
   if (mode==='water') waterOverlay(canvas,base,model,waterWindow,k,el('waterLayer').value);
-  else overlay(canvas,base,model,mode,k);
+  else overlay(canvas,base,model,mode,k,waterWindow);
+  const w=nearestWell(s,a.wells,k);
+  el('wellReadout').textContent=w.name+' · '+(w.power?fmt(w.power,2)+'× power':s.age>=w.death?'Cooled':'Dormant')+
+    ' · '+fmt(w.birth)+'–'+fmt(w.death)+' kyr';
+  el('wellReadout').title='Nearest well · relative power · lifetime in thousands of years';
   const [x,y]=coordinates(s,k);
   el('coords').textContent=fmt(Math.abs(x))+(x<0?' W':' E')+' · '+fmt(Math.abs(y))+(y<0?' N':' S')+' mi';
   const speed=i=>fmt(Math.hypot(v[i],v[i+1]),1)+' mph';
@@ -237,6 +277,11 @@ el('bars').onclick=e=>{
 el('recordDay').oninput=drawRecord;
 el('days').onchange=()=>request(0);
 el('focusWater').onchange=()=>{selected=undefined; draw();};
+el('near').onclick=()=>{
+  const select=el('focusWater');
+  select.value=select.value==='all'?nearestWell(model.s,model.sky.wells,selected).id:'all';
+  draw();
+};
 el('waterLayer').onchange=draw;
 for (const b of el('summaryMode').children) b.onclick=()=>{period=b.dataset.period;draw();};
 
@@ -248,13 +293,17 @@ for(const [key,[name]] of Object.entries(maps)){
   el('modes').append(button);
 }
 for(const id of ['age','ratio','separation'])el(id).oninput=()=>request();
-el('seed').onchange=()=>{
-  if(el('seed').value===''||!el('seed').validity.valid)el('seed').value=model?.s.seed??defaults.seed;
+for(const key of ['seed','count']) el(key).onchange=()=>{
+  if (!el(key).value || !el(key).validity.valid) el(key).value=model?.s[key]??defaults[key];
   request(0);
 };
+document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{
+  el('count').value=b.dataset.count;
+  request(0);
+});
 el('gpu').onchange=()=>request(0);
 el('reset').onclick=()=>{
-  for(const id of ['seed','separation','ratio','days'])el(id).value=defaults[id];
+  for(const id of ['seed','count','separation','ratio','days'])el(id).value=defaults[id];
   period='last';
   el('focusWater').value='west';
   el('waterLayer').value='rivers';
@@ -271,7 +320,7 @@ document.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>setAge(+b.datas
 canvas.onclick=e=>{
   if(!model)return;
   const r=canvas.getBoundingClientRect(), {width,height}=model.s;
-  const {left,top,scale}=mode==='water'?waterWindow:{left:0,top:0,scale:1};
+  const {left,top,scale}=waterWindow;
   const x=clamp(Math.floor(left+width*(e.clientX-r.left)/(scale*r.width)),0,width-1);
   const y=clamp(Math.floor(top+height*(e.clientY-r.top)/(scale*r.height)),0,height-1);
   inspect(y*width+x);
@@ -284,7 +333,7 @@ canvas.onkeydown=e=>{
   e.preventDefault();
   if(offset===1&&selected%width===width-1||offset===-1&&selected%width===0)return;
   const next=clamp(selected+offset,0,width*height-1);
-  if(mode!=='water'||waterWindow.visible(next)) inspect(next);
+  if(waterWindow.visible(next)) inspect(next);
 };
 draw();
 request(0);

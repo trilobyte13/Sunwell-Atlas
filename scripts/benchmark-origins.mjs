@@ -37,10 +37,10 @@ try {
         worker.addEventListener('message',read);
         worker.postMessage({id,config,gpu});
       }),{gpu,config,id:++id});
-      if (gpu && !report.backend.startsWith('WebGPU')) throw Error(report.fallback || 'GPU unavailable');
+      if (gpu && (report.fallback || !report.backend.startsWith('WebGPU'))) throw Error(report.fallback || 'GPU unavailable');
       return report;
     }
-    const modes=path.includes('baseline') ? [false,true] : [false,'water',true];
+    const modes=path.includes('baseline') ? [false,true] : [false,'water','air',true];
     console.log(path,'warm-up');
     for (const gpu of modes) console.log(gpu,await run(gpu,{days:2}));
     const rounds=Number(process.env.ATLAS_ROUNDS || 3);

@@ -1,33 +1,11 @@
 import shader from './transport.wgsl';
-
-let cached;
-async function init() {
-  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
-  if (!adapter || adapter.info?.isFallbackAdapter) throw Error('No hardware adapter');
-  const device = await adapter.requestDevice();
-  device.lost.then(() => { cached = null; });
-  const module = device.createShaderModule({ code: shader });
-  const info = await module.getCompilationInfo();
-  const errors = info.messages.filter(msg => msg.type === 'error');
-  if (errors.length) {
-    device.destroy();
-    throw Error(errors.map(e => 'WGSL line ' + e.lineNum + ' · ' + e.message).join('\n'));
-  }
-  const [pipeline,start,heat] = await Promise.all(['advance','heatStart','mixAir'].map(entryPoint=>
-    device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint}})));
-  return { device, pipeline, start, heat, name: adapter.info?.vendor || 'hardware' };
-}
+import { kernels, resources } from './device.mjs';
 
 // One worker runs one weather period at a time. Reuse the pipeline,
 // uploads, ping-pong storage and readback for the entire grid lifetime.
 function allocate({device,pipeline,start,heat}, bytes) {
   const { STORAGE, UNIFORM, COPY_SRC, COPY_DST, MAP_READ } = GPUBufferUsage;
-  const resources=[];
-  function buffer(size,usage) {
-    const b=device.createBuffer({size,usage});
-    resources.push(b);
-    return b;
-  }
+  const {buffer,group,destroy}=resources(device);
   const header=buffer(32,UNIFORM|COPY_DST);
   const wind=buffer(bytes,STORAGE|COPY_DST), rates=buffer(bytes,STORAGE|COPY_DST);
   const fields=[buffer(bytes,STORAGE|COPY_SRC|COPY_DST),buffer(bytes,STORAGE|COPY_SRC)];
@@ -35,30 +13,22 @@ function allocate({device,pipeline,start,heat}, bytes) {
   const readback=buffer(3*bytes,COPY_DST|MAP_READ);
   const inputs=buffer(bytes,STORAGE|COPY_DST);
   const air=[buffer(bytes,STORAGE|COPY_SRC),buffer(bytes,STORAGE|COPY_SRC)];
-  function group(kernel,slots) {
-    return device.createBindGroup({
-      layout:kernel.getBindGroupLayout(0),
-      entries:slots.flatMap((b,binding)=>b?[{binding,resource:{buffer:b}}]:[]),
-    });
-  }
-  const initGroups=fields.map(field=>group(start,[header,null,inputs,field,air[0],exchange]));
-  const heatGroups=air.map((field,i)=>group(heat,[header,wind,null,field,air[1-i]]));
-  const groups=fields.map((field,i)=>device.createBindGroup({
-    layout:pipeline.getBindGroupLayout(0),
-    entries:[header,wind,rates,field,fields[1-i],exchange]
-      .map((b,binding)=>({binding,resource:{buffer:b}})),
+  const initGroups=fields.map(field=>group(start,{0:header,2:inputs,3:field,4:air[0],5:exchange}));
+  const heatGroups=air.map((field,i)=>group(heat,{0:header,1:wind,3:field,4:air[1-i]}));
+  const groups=fields.map((field,i)=>group(pipeline,{
+    0:header,1:wind,2:rates,3:field,4:fields[1-i],5:exchange,
   }));
-  return {bytes,header,wind,rates,fields,exchange,readback,groups,inputs,air,initGroups,heatGroups,
-    destroy:()=>resources.forEach(b=>b.destroy())};
+  return {bytes,header,wind,rates,fields,exchange,readback,groups,inputs,air,initGroups,heatGroups,destroy};
 }
 
 export async function transportGPU(flow) {
-  const context=await (cached ??= init());
+  const context=await kernels(shader,{pipeline:'advance',start:'heatStart',heat:'mixAir'});
   const { device,pipeline,start,heat,name }=context;
   const {width,height,faces,params,steps,hours,fallout,initial,exchange}=flow;
   const bytes=faces.byteLength;
   if (context.grid?.bytes!==bytes) {
     context.grid?.destroy();
+    context.grid=null;
     context.grid=allocate(context,bytes);
   }
   const g=context.grid;
@@ -107,6 +77,3 @@ export async function transportGPU(flow) {
     g.readback.unmap();
   }
 }
-
-// The worker can also select moisture alone for hardware comparisons.
-transportGPU.heat=true;

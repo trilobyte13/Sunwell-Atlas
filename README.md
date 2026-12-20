@@ -6,7 +6,9 @@ Open [index.html](index.html) in a modern desktop browser. No installation, serv
 
 ## Origins study
 
-Open [Origins](origins.html) for a separate two-well experiment covering 350,000 years. Start on the frozen sea, advance to **Twin suns**, select **Upper wind** and vary **Eastern power**. The dashed boundary shifts toward the weaker plume. Use **West cools** to see the loss of thermal support after shutdown. The study has its own controls and leaves v8 worlds and saves untouched.
+Open [Origins](origins.html) for a 350,000-year experiment with 1–400 wells. The default region follows West and East. Start on the frozen sea, advance to **Twin suns**, select **Upper wind** and vary **Eastern power**. The dashed boundary shifts toward the weaker plume. Use **West cools** to see the loss of thermal support after shutdown. The study has its own controls and leaves v8 worlds and saves untouched.
+
+For a larger region, select **19**, **100** or **400** wells, then **Full light**. Compare **Upper wind** with **Rain & snow**. Choose a point and use **Nearest well** to magnify the area. Larger maps trade fine terrain detail for coverage. The summary shows miles per cell. The footer reports which calculations used WebGPU and which ran on the CPU.
 
 Read the [model assumptions and development guide](docs/origins.md) or the earlier [v8 audit and roadmap](docs/v8/Sunwell-Atlas-roadmap.md). The main atlas still uses the v8 climate model.
 

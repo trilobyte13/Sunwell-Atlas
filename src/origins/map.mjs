@@ -1,4 +1,4 @@
-import { clamp, span } from './geology.mjs';
+import { clamp, nearestWell } from './region.mjs';
 
 const sea = '#0c4866', ice = '#a2d1e2', land = '#ae9667', steam = '#ee9858';
 export const maps = {
@@ -9,7 +9,7 @@ export const maps = {
   frost: ['CO₂ frost', [['#122635','Gas released'], ['#526d9a','Partial frost'], ['#efe5fd','Full frost']],
     'The initial carbon stock is 9,000 kg/m². Sublimation adds gas to the shared atmosphere.'],
   low: ['Surface wind', [], 'Near-surface winds respond to pressure differences. Steep slopes impede the flow.'],
-  high: ['Upper wind', [], 'The return flow rises above terrain. The dashed line compares the two sources.'],
+  high: ['Upper wind', [], 'The return flow rises above terrain.'],
   ocean: ['Ocean currents', [['#102435','Still'],['#22788d','0.1 mph'],['#46c7b6','0.2 mph'],['#efd782','0.3+ mph'],[ice,'Ice'],[land,'Land'],[steam,'Boiling']],
     'Arrows show surface drift. Select open sea to see the daily heat gain or loss from currents.'],
   water: ['Watersheds', [], 'Surface water and snow'],
@@ -46,7 +46,7 @@ const ramps = {
 };
 const pick = (ramp, x) => ramp[Math.round(clamp(x) * 255)];
 
-export function raster(canvas, m, mode, average=false) {
+export function raster(canvas, m, mode, average, view) {
   const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
   const { ground: g, sky: a, s, velocity } = m;
   const daily=average ? m.weather.mean : a;
@@ -68,10 +68,10 @@ export function raster(canvas, m, mode, average=false) {
     (g.z[k%s.width === s.width-1 ? k : k+1] - g.z[k%s.width ? k-1 : k]
     + g.z[k+s.width < g.z.length ? k+s.width : k] - g.z[k>=s.width ? k-s.width : k]) * 0.5);
   for (let y = 0; y < h; y++) {
-    const sy = clamp((y+0.5)*s.height/h-0.5, 0, s.height-1.0001);
+    const sy = clamp(view.top+(y+0.5)*s.height/h/view.scale-0.5, 0, s.height-1.0001);
     const sy0 = Math.floor(sy), fy = sy-sy0;
     for (let x = 0; x < w; x++) {
-      const sx = clamp((x+0.5)*s.width/w-0.5, 0, s.width-1.0001), fx = sx-Math.floor(sx);
+      const sx = clamp(view.left+(x+0.5)*s.width/w/view.scale-0.5, 0, s.width-1.0001), fx = sx-Math.floor(sx);
       const k = sy0*s.width+Math.floor(sx), j = k+s.width;
       const mix = f => (1-fy)*(f[k]*(1-fx)+f[k+1]*fx) + fy*(f[j]*(1-fx)+f[j+1]*fx);
       const z = mix(g.z), v = mix(value);
@@ -112,10 +112,10 @@ function arrow(ctx, x, y, u, v) {
   ctx.moveTo(x+a*r,y+b*r);ctx.lineTo(x+a*(r-7)+b*5,y+b*(r-7)-a*5);
 }
 
-export function overlay(canvas, base, m, mode, selected) {
+export function overlay(canvas, base, m, mode, selected, view) {
   const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
   const { s, sky: a, velocity, dominance } = m;
-  const dx = w/s.width, dy = h/s.height;
+  const dx = view.scale*w/s.width, dy = view.scale*h/s.height;
   ctx.drawImage(base,0,0);
   ctx.save();
   ctx.lineWidth = 1;ctx.strokeStyle = '#d9f2fa24';ctx.beginPath();
@@ -132,20 +132,23 @@ export function overlay(canvas, base, m, mode, selected) {
     const scale = currents ? 25/0.3 : 1;
     const offset = mode === 'high' ? 2 : 0;
     ctx.beginPath();
-    for (let y=2;y<s.height;y+=4) for (let x=2;x<s.width;x+=4) {
+    const stride=Math.max(1,Math.ceil(38/dx));
+    const x0=Math.floor(view.left+stride/2),y0=Math.floor(view.top+stride/2);
+    for (let y=y0;y<view.top+s.height/view.scale;y+=stride)
+    for (let x=x0;x<view.left+s.width/view.scale;x+=stride) {
       const i = (s.width*y+x)*(currents?2:4)+offset;
-      arrow(ctx,(x+0.5)*dx,(y+0.5)*dy,scale*field[i],scale*field[i+1]);
+      arrow(ctx,(x+0.5-view.left)*dx,(y+0.5-view.top)*dy,scale*field[i],scale*field[i+1]);
     }
     ctx.lineWidth=5;ctx.strokeStyle='#07142299';ctx.stroke();
     ctx.lineWidth=2;ctx.strokeStyle='#effaffdf';ctx.stroke();
-    if (!currents && a.wells.every(well => well.power > 0)) {
+    if (!currents && s.count===2 && a.wells.every(well => well.power > 0)) {
       ctx.setLineDash([9,6]);ctx.beginPath();
       for(let y=0;y<s.height;y++) {
         for(let x=1;x<s.width;x++) {
           const k = y*s.width+x;
           if (dominance[k-1] < 0 && dominance[k] >= 0) {
             const fraction = -dominance[k-1]/(dominance[k]-dominance[k-1]);
-            ctx.lineTo((x-0.5+fraction)*dx,(y+0.5)*dy);
+            ctx.lineTo((x-0.5+fraction-view.left)*dx,(y+0.5-view.top)*dy);
             break;
           }
         }
@@ -153,24 +156,50 @@ export function overlay(canvas, base, m, mode, selected) {
       ctx.lineWidth=4;ctx.strokeStyle='#ffce7f';ctx.stroke();ctx.setLineDash([]);
     }
   }
-  ctx.font = '600 21px system-ui';ctx.textAlign='center';ctx.lineJoin='round';
-  for(const well of a.wells) {
-    const x = (0.5+well.x/span)*w, y = h/2;
-    ctx.beginPath();ctx.arc(x,y,16,0,2*Math.PI);
+  drawSites(ctx,m,view,selected);
+  drawCursor(ctx,m.s,view,selected);
+  ctx.restore();
+}
+
+export function drawSites(ctx,m,view,k) {
+  const {width,height,miles,separation}=m.s, {wells}=m.sky;
+  const dx=ctx.canvas.width*view.scale/width, dy=ctx.canvas.height*view.scale/height;
+  const pitch=separation*width*dx/miles;
+  const r=clamp(pitch/13,3.5,15);
+  const nearest=nearestWell(m.s,wells,k);
+  ctx.font='600 20px system-ui';ctx.textAlign='center';ctx.lineJoin='round';
+  for (const well of wells) {
+    const x=(width*(0.5+well.x/miles)-view.left)*dx;
+    const y=(height/2+width*well.y/miles-view.top)*dy;
+    if (x<-r || y<-r || x>ctx.canvas.width+r || y>ctx.canvas.height+r) continue;
+    ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
     ctx.fillStyle='#0d1c2a';ctx.strokeStyle=well.power?'#ffdb95':'#c8dce9';
-    ctx.lineWidth=3;ctx.fill();ctx.stroke();
+    ctx.lineWidth=Math.min(3,r/3);ctx.fill();ctx.stroke();
     if (well.power) {
-      ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.fillStyle='#ffc468';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,r*0.53,0,2*Math.PI);ctx.fillStyle='#ffc468';ctx.fill();
     }
-    const label=well.name + (well.power?'':' · dark');
-    ctx.strokeStyle='#071823';ctx.lineWidth=7;ctx.strokeText(label,x,y-30);
-    ctx.fillStyle=well.power?'#ffe0a3':'#f4fbff';ctx.fillText(label,x,y-30);
+    if (pitch<180 && well!==nearest) continue;
+    const label=well.name+(well.power?'':' · dark');
+    const labelY=y>48?y-r-14:y+r+29;
+    const margin=ctx.measureText(label).width/2+6;
+    const labelX=clamp(x,margin,ctx.canvas.width-margin);
+    ctx.strokeStyle='#071823';ctx.lineWidth=6;ctx.strokeText(label,labelX,labelY);
+    ctx.fillStyle=well.power?'#ffe0a3':'#f4fbff';ctx.fillText(label,labelX,labelY);
   }
-  const x = (selected%s.width+0.5)*dx, y = (Math.floor(selected/s.width)+0.5)*dy;
+}
+
+export function drawCursor(ctx,s,view,k) {
+  const {width:w,height:h}=ctx.canvas;
+  const x=(k%s.width+0.5-view.left)*w*view.scale/s.width;
+  const y=(Math.floor(k/s.width)+0.5-view.top)*h*view.scale/s.height;
+  const mileWidth=w*view.scale/s.miles;
+  const unit=10**Math.floor(Math.log10(160/mileWidth));
+  const distance=unit*[10,5,4,3,2,1].find(n=>n*unit*mileWidth<=160.001);
+  const length=distance*mileWidth;
+  ctx.fillStyle='#081622ce';ctx.fillRect(20,h-72,length+32,54);
+  ctx.textAlign='center';ctx.fillStyle='#e5f1f5';ctx.font='18px system-ui';
+  ctx.fillText(distance+' mi',36+length/2,h-46);
+  ctx.fillRect(36,h-37,length,3);
   ctx.beginPath();ctx.arc(x,y,12,0,2*Math.PI);ctx.lineWidth=6;ctx.strokeStyle='#102232';ctx.stroke();
   ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();
-  ctx.fillStyle='#081622c9';ctx.fillRect(20,h-72,192,54);
-  ctx.fillStyle='#e5f1f5';ctx.font='18px system-ui';ctx.fillText('40 mi',115,h-46);
-  ctx.fillRect(36,h-37,40*w/span,3);
-  ctx.restore();
 }

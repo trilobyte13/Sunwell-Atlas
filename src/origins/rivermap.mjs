@@ -1,4 +1,5 @@
-import { clamp, span } from './geology.mjs';
+import { clamp } from './region.mjs';
+import { drawSites, drawCursor } from './map.mjs';
 
 const soil=[['#a68c5d','Dry soil'],['#549976','Moist'],['#257678','Saturated']];
 const snow=[['#897b63','Bare'],['#769ead','1 mm'],['#c4e0e9','10 mm'],['#ffffff','100+ mm']];
@@ -11,14 +12,18 @@ export const waterLayers={
 };
 
 export function waterView(model,focus) {
-  const {width,height,separation}=model.s;
-  const scale=focus==='all'?1:3;
-  const dx=focus==='west'?-separation/2:separation/2;
-  const left=clamp(Math.round(width*(0.5+dx/span-0.5/scale)),0,width-width/scale);
-  const top=Math.floor(height*(1-1/scale)/2);
+  const {width,height,separation,miles,count}=model.s;
+  const id=focus==='west'?0:focus==='east'?1:Number(focus);
+  const well=model.sky.wells[id];
+  const scale=!well?1:count<=2?3:Math.max(2,miles/Math.max(1.6*separation,140));
+  const cx=width*(0.5+(well?.x??0)/miles);
+  const cy=height/2+width*(well?.y??0)/miles;
+  const left=clamp(cx-width/(2*scale),0,width-width/scale);
+  const top=clamp(cy-height/(2*scale),0,height-height/scale);
+  const center=Math.floor(cy)*width+Math.floor(cx);
   const visible=k=>k>=0 && k%width+0.5>=left && k%width+0.5<left+width/scale &&
     Math.floor(k/width)+0.5>=top && Math.floor(k/width)+0.5<top+height/scale;
-  return {left,top,scale,visible};
+  return {left,top,scale,visible,center};
 }
 
 // Prefer a flowing channel on the selected island. Retain the cursor
@@ -120,17 +125,7 @@ export function waterOverlay(canvas,base,m,view,k,layer) {
   const x=i=>(i%width+0.5-view.left)*dx, y=i=>(Math.floor(i/width)+0.5-view.top)*dy;
   ctx.drawImage(base,0,0);
   ctx.save();
-  for (const well of m.sky.wells) {
-    const cx=(width*(0.5+well.x/span)-view.left)*dx,cy=(height/2-view.top)*dy;
-    ctx.fillStyle='#0b2030';ctx.strokeStyle=well.power?'#ffcd83':'#a5bace';
-    ctx.beginPath();ctx.arc(cx,cy,13,0,2*Math.PI);ctx.fill();ctx.lineWidth=3;ctx.stroke();
-    if (well.power) {
-      ctx.beginPath();ctx.arc(cx,cy,6,0,2*Math.PI);ctx.fillStyle='#ffcd83';ctx.fill();
-    }
-    ctx.font='600 19px system-ui';ctx.textAlign='center';ctx.lineWidth=5;
-    ctx.fillStyle='#f6e4bf';ctx.strokeStyle='#0b2030';
-    ctx.strokeText(well.name,cx,cy+39);ctx.fillText(well.name,cx,cy+39);
-  }
+  drawSites(ctx,m,view,k);
   if (layer==='rivers' && m.ground.z[k]>=0) {
     ctx.strokeStyle='#ffd583';ctx.lineWidth=4;ctx.setLineDash([7,4]);
     ctx.beginPath();ctx.moveTo(x(k),y(k));
@@ -142,13 +137,6 @@ export function waterOverlay(canvas,base,m,view,k,layer) {
     }
     ctx.stroke();ctx.setLineDash([]);
   }
-  ctx.fillStyle='#081622d9';ctx.fillRect(20,canvas.height-72,192,54);
-  const miles=view.scale===1?40:12;
-  ctx.fillStyle='white';ctx.font='18px system-ui';ctx.textAlign='center';
-  ctx.fillText(miles+' mi',115,canvas.height-46);
-  ctx.fillRect(36,canvas.height-37,miles*canvas.width*view.scale/span,3);
-  ctx.beginPath();ctx.arc(x(k),y(k),12,0,2*Math.PI);
-  ctx.lineWidth=6;ctx.strokeStyle='#11283e';ctx.stroke();
-  ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();
+  drawCursor(ctx,m.s,view,k);
   ctx.restore();
 }

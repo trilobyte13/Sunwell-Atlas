@@ -1,4 +1,4 @@
-# Origins · Experimental two-well model
+# Origins · Regional sunwell experiment
 
 [Open the study](../origins.html) locally in a desktop browser. Choose **Twin suns → Upper wind** and increase **Eastern power**. The boundary bends around the western plume. Compare Surface wind and Rain & snow there, then visit **West cools → Crust**. Click a point or focus the map and use the arrow keys. Try the West shore near **62 W · 20 N** in **Twin suns → Rain & snow**. The inspector separates liquid rain from snow water equivalent. In **Ocean currents** it shows speed and the upper layer’s daily gain or loss of heat.
 
@@ -8,7 +8,15 @@ For rivers, choose **Twin suns → Watersheds → West · 3×** and run seven we
 
 **Play** advances the study by 5,000 years after each completed map. Pause holds the current frame, including an outstanding calculation. At the last year, Play starts a new run. The full atlas also has playback whenever Evolve is on. It uses the + button’s interval and stops at the end of the visible range. A single Undo returns to the year before playback.
 
-The study is independent of the v8 worker and save format. It explores one 336 × 210 mile region at three miles per cell. Its two illustrative 1.5-mile, 3,000 K sources have prescribed histories. West begins at 5,000 years and goes dark by 255,000. East begins at 65,000. Neither birth depends on being above water.
+## Regions and history
+
+Choose **1–400 wells**, then jump to **Full light** at year 160,000 for a large, active survey. Try **First thaw** or **Late era** for a patchier distribution of heat. Gold centers indicate live sources. Choose a site in **Area**, or select a point and use **Nearest well**. The inspector gives the closest site's lifetime in thousands of years and its current power relative to a reference 1.5-mile, 3,000 K red emitter.
+
+- A single central source follows the original western history. The default pair spans 336 × 210 miles at three miles per cell. West starts at year 5,000 and goes dark by 255,000. East starts at 65,000 and outlives the study. **Eastern power** changes only this pair. Birth is independent of water depth.
+- In larger regions the sites lie on a staggered hexagonal lattice. The seed determines the crust, peak power (0.75–1.25 times the reference), birth dates and lifetimes. One plume begins at 5,000 years. Other births occur in 5,000-year increments through 130,000. A source lasts 190,000–430,000 years including a 15,000-year rise and 20,000-year fade. These are trial histories designed to overlap at 160,000 years. They omit stellar classes, recurrent births and independent clocks.
+- Maps grow with spacing and well count. The rectangular simulation grid targets three miles per cell, up to 320 × 200 cells. At 400 wells spaced 110 miles apart the region spans about 2,715 × 1,697 miles at 8.48 miles per cell. Zoom only magnifies this grid. A narrow channel or island can disappear at coarse resolution. Atmospheric mass, mean sea level and freshwater totals apply to the whole closed region. Changing the count or spacing rebuilds the basin.
+
+The study runs independently of the v8 worker and save format.
 
 ## Physical assumptions
 
@@ -36,7 +44,7 @@ Each open-water column has a surface layer and a return layer of equal depth, up
 
 ### Circulation
 
-A [sea breeze](https://www.noaa.gov/jetstream/ocean/sea-breeze) provides a terrestrial analogy. Warmer columns create near-surface thermal lows. The Pressure map shows the estimated anomaly in hPa at a common reference elevation. The sample shows local pressure including elevation and airborne water. The dashed wind-map line compares the relative strengths of the sources. Air and water can cross it.
+A [sea breeze](https://www.noaa.gov/jetstream/ocean/sea-breeze) provides a terrestrial analogy. Warmer columns create near-surface thermal lows. The Pressure map shows the estimated anomaly in hPa at a common reference elevation. The sample shows local pressure including elevation and airborne water. In the default pair the dashed wind-map line compares the relative strengths of the sources. Air and water can cross it.
 
 The calculation averages the bounded thermal signal over a regional neighborhood, using three separable smoothing passes with a nominal radius of 14 miles. A 1 K increase reduces the relative pressure weight by 0.0001. The model normalizes the resulting dry column masses to preserve the CO₂ inventory. Velocities respond to the resulting horizontal pressure differences over 10 hours. Surface drag increases over steep relief. The upper return flow follows the opposite gradient with less drag. This is a two-layer approximation with diagnostic pressure and prescribed drag. It omits a full momentum equation, rotational forces, atmospheric tides and resolved storms.
 
@@ -50,7 +58,7 @@ The CPU reference and GPU compute shader advance the same four fields in mm of l
 
 ### Energy and time
 
-Every weather day has two 12-hour intervals. The two emitters share the same illustrative clock. Daylight uses twice the daily mean incoming radiation and darkness uses zero. Basal and geothermal heat continue through both intervals. For modeled cloud cover, suspended water of 0.2 mm yields 50% cover. The mean cover during each interval affects the next interval. At full cover the model reflects an additional 44% of the available shortwave energy and reduces effective infrared emissivity by 16%. The [two radiative effects of clouds](https://science.nasa.gov/earth/earth-observatory/clouds-and-radiation/) are well established. Those particular coefficients and the shared clock are experimental.
+Every weather day has two 12-hour intervals. All emitters share the same illustrative clock. Daylight uses twice the daily mean incoming radiation and darkness uses zero. Basal and geothermal heat continue through both intervals. For modeled cloud cover, suspended water of 0.2 mm yields 50% cover. The mean cover during each interval affects the next interval. At full cover the model reflects an additional 44% of the available shortwave energy and reduces effective infrared emissivity by 16%. The [two radiative effects of clouds](https://science.nasa.gov/earth/earth-observatory/clouds-and-radiation/) are well established. Those particular coefficients and the shared clock are experimental.
 
 The surface solve balances heating, radiation, evaporation and heat stored in a finite slab. A phase reservoir accounts for energy at the water freezing point while retaining the original ice and ocean masks. The surface marks water as boiling if it boiled in either half of the final day. A local supply caps evaporation. Land can lose water back to the atmosphere through evaporation. Snowfall releases freezing heat to the air, and snowmelt takes heat from the ground before liquid water evaporates. Shorelines stay fixed during a weather run. Plant uptake and changes to ocean salinity are outside this experiment.
 
@@ -71,9 +79,13 @@ The **30-year ice potential** layer asks what would happen if this run's snowfal
 
 ### Runtime and scale
 
-The worker retains one forward geological checkpoint. Advancing time reuses earlier rock and thermal evolution. Going back or changing terrain inputs forces a fresh replay. Output buffers are independent so transferring them to the renderer cannot corrupt the checkpoint. Repeated weather steps reuse working arrays. Only land cells participate in channel routing. The GPU keeps the repeated atmospheric moisture and heat dispatches together. The CPU retains the sparse drainage network, finite reservoirs and the independent water and energy checks.
+The worker keeps one forward checkpoint for each terrain backend. Advancing time reuses earlier rock and thermal evolution. Going back or changing terrain inputs replays the relevant terrain from year zero. Output buffers are independent of the checkpoints. Each 8 × 8 GPU tile stores profiles for wells within reach. Both terrain solvers truncate the Gaussian at five thermal length scales (265 mi). The erosion rate per cell decreases with inverse squared cell width above three miles. The GPU retains heat, crust, sediment and peak support through all requested steps. Only the final snapshot crosses back to the CPU.
 
-The direct radiation calculation now evaluates one source at a time. With many identical-height sources exactly on grid centers it shares one radial table. Off-grid sources use their true locations. The source benchmark tests 400 emitters over 40,000 cells against direct summation. Work still scales with the number of active emitters times the number of illuminated cells. Origins remains a two-well model. Performance for full climate evolution across hundreds of stars has yet to be established.
+Liquid columns have compact indices and fixed links through open faces. With GPU enabled, fewer than 2,048 such cells use the CPU because dispatch and readback cost more than the small updates in the test pair. This threshold is a tuning choice and can vary by hardware. Larger masks run the two-layer current and heat calculation on the GPU. Each interval validates the completed step count, physical bounds and basin heat drift before replacing any state. The GPU also advances airborne moisture and heat. The CPU calculates pressure, wind, surface budgets, routing and diagnostics. An invalid accelerated stage falls back independently. The footer identifies the backends and hovering over it reveals timings or an error.
+
+A bracketed Newton iteration solves the implicit water temperature, with bisection available at steep or inventory-limited transitions. Unit tests compare against a separate bisection calculation.
+
+The direct radiation calculation now evaluates one source at a time. With many identical-height sources exactly on grid centers it shares one radial table. Off-grid sources use their true locations. The source benchmark tests 400 emitters over 40,000 cells against direct summation. Work still scales with the number of active emitters times the number of illuminated cells.
 
 ## Reproducible comparisons
 
@@ -94,13 +106,26 @@ npm run test:atlas
 node scripts/test-origins-browser.cjs --require-gpu
 node scripts/benchmark-origins.mjs
 node scripts/benchmark-sources.mjs
+node scripts/benchmark-regions.mjs
 ```
 
-The browser benchmark compares CPU, GPU moisture alone and GPU moisture plus heat after warm-up. It measures worker time excluding rendering. The default is three repetitions. For a historical comparison, supply a path to a saved baseline.html and one to the current origins.html. The separate Node benchmark covers only the lighting field.
+The original browser benchmark compares CPU, GPU moisture, GPU moisture and heat, and automatic acceleration after warm-up. To compare revisions, supply paths to a saved baseline.html and the current origins.html. The Node source benchmark covers only the lighting field.
+
+The regional benchmark warms both backends and measures complete worker calculations, excluding message delivery and map drawing. It varies the seed to require a fresh landscape. Set `ATLAS_COUNTS` to a comma-separated list and `ATLAS_ROUNDS` to the number of repetitions. One local headless Edge run on NVIDIA hardware gave these median times at year 160,000 for two weather days with seeds 48–50 and 110-mile spacing.
+
+| Wells | CPU | Automatic | Speedup |
+| ---: | ---: | ---: | ---: |
+| 2 | 467 ms | 109 ms | 4.3× |
+| 19 | 2,411 ms | 410 ms | 5.9× |
+| 400 | 3,629 ms | 1,530 ms | 2.4× |
+
+Timings vary with the device, load and weather. The GPU and CPU paths agreed on exposed cell counts in these nine runs. At 400 wells, maximum differences were below 0.007 m in elevation, 0.011 K in temperature, 0.000008 mph in current speed and 0.00083 mm in daily precipitation. Float precision near phase changes and coasts can change the classification of individual cells. At this resolution geographic sampling is a larger limitation.
 
 Run the browser test without the last flag to allow software fallback. Set `ATLAS_BROWSER` to another installed Chromium channel if needed. Hardware tests should see a WebGPU backend in both the test output and the footer. The default test browser is Edge. Compare first use and warm execution separately.
 
-- [Geology](../src/origins/geology.mjs) owns sites, crust, cooling, hillslopes and the sea-level solve.
+- [Region](../src/origins/region.mjs) defines site histories and scale. [Geology](../src/origins/geology.mjs) owns crust, cooling, hillslopes and the sea-level solve.
+- [Device](../src/origins/device.mjs) shares a worker's GPU device across [rock](../src/origins/rock-gpu.mjs), [ocean](../src/origins/sea-gpu.mjs) and [air](../src/origins/gpu.mjs). Pair changes to the CPU equations with matching WGSL updates.
+- [Region tests](../tests/regions.test.mjs) cover placement, time, scale, recovery and water balance.
 - [Atmosphere](../src/origins/atmosphere.mjs) owns the initial radiation, frost and phase estimates. [Winds](../src/origins/winds.mjs) computes pressure differences, velocities and vertical transfer rates.
 - [Radiation](../src/origins/radiation.mjs) sums direct heating from the wells.
 - [Drainage](../src/origins/drainage.mjs) builds spill paths and basin geometry. [Hydrology](../src/origins/hydrology.mjs) owns land water and freshwater return. [Watershed maps](../src/origins/rivermap.mjs) show the catchments.

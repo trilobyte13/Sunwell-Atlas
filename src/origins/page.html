@@ -35,6 +35,11 @@
   <div class="workspace">
     <section class="chart" aria-label="Survey map">
       <div class="weatherBar">
+        <label for="count">Wells <input type="number" id="count" min="1" max="400" step="1" value="2" required></label>
+        <div class="sizes" role="group" aria-label="Region presets">
+          <button data-count="2">2</button><button data-count="19">19</button>
+          <button data-count="100">100</button><button data-count="400">400</button>
+        </div>
         <label for="days">Weather run
           <select id="days">
             <option value="2">2 days</option><option value="7">7 days</option>
@@ -55,7 +60,8 @@
             <option value="all">Both wells</option>
           </select>
         </label>
-        <label>Layer
+        <button id="near" hidden>Nearest well</button>
+        <label id="waterType">Layer
           <select id="waterLayer">
             <option value="rivers">Rivers &amp; lakes</option>
             <option value="snow">Snowpack</option>
@@ -64,7 +70,7 @@
         </label>
       </div>
       <div class="sheet">
-        <canvas id="map" tabindex="0" width="1344" height="840" aria-label="Two-well survey. Click or use arrow keys to inspect the surface."></canvas>
+        <canvas id="map" tabindex="0" width="1344" height="840" aria-label="Sunwell survey. Click or use arrow keys to inspect the surface."></canvas>
         <div class="badge" id="busy" role="status">Calculating…</div>
       </div>
       <div class="key" id="key"></div>
@@ -83,27 +89,30 @@
     </section>
     <aside>
       <section class="summary">
-        <small>Survey · 336 × 210 miles</small>
+        <small id="survey">Survey · 336 × 210 miles</small>
         <h1 id="stage">The frozen sea</h1>
         <p id="story"></p>
         <div class="metrics" id="stats"></div>
       </section>
       <section>
         <div class="row"><h2>Surface sample</h2><small id="coords"></small></div>
+        <p id="wellReadout"></p>
         <dl id="sample"></dl>
       </section>
       <section class="tuning">
-        <div class="row"><h2>Two wells</h2><button id="reset">Reset</button></div>
+        <div class="row"><h2>Region</h2><button id="reset">Reset</button></div>
         <label for="separation">Well spacing <output id="distance"></output></label>
         <input type="range" id="separation" min="60" max="180" step="5" value="110">
+        <div id="pairControls">
         <label for="ratio">Eastern power <output id="power"></output></label>
         <input type="range" id="ratio" min="0.25" max="2" step="0.05" value="1">
-        <label for="seed">Crust seed <input type="number" id="seed" min="0" max="99999" step="1" value="48"></label>
+        </div>
+        <label for="seed">Region seed <input type="number" id="seed" min="0" max="99999" step="1" value="48"></label>
       </section>
     </aside>
   </div>
   <footer>
-    <span>Origins · Experimental two-well model</span>
+    <span>Origins · Experimental model</span>
     <span id="compute"></span>
     <label><input id="gpu" type="checkbox" checked> Use GPU when available</label>
   </footer>
@@ -111,16 +120,17 @@
 <dialog id="notes">
   <form method="dialog"><button>Close</button></form>
   <h2>Reading this experiment</h2>
-  <p>Use Play to advance in 5,000-year steps or jump to Twin suns. Pause holds the current year. Play at the final year returns to the start. Compare the lower and upper winds, raise eastern power, and watch where the dashed line moves. West cools shows what remains after the western well goes dark.</p>
+  <p>Set 1–400 wells, then use Play to advance in 5,000-year steps or jump to year 160,000. Play at the final year returns to the start. Two wells recreate the West and East study. With three or more, the seed sets the crust, birth dates, lifetimes and peak powers of wells on a hexagonal lattice. Gold centers mark shining wells. Pale rings mark dark sites.</p>
+  <p>Larger regions use coarser cells once the map reaches 320 × 200. Small islands, channels and steep slopes can disappear. Select a point and choose Nearest well to zoom. Magnifying the image preserves the same simulation grid. The area and water totals always cover the whole region.</p>
   <h3>A buried ocean</h3>
   <p>At year zero, 0.5 W/m² of engineered basal heat sustains liquid under about 2.1 km of water ice. Frozen CO₂ lies on top. Each column releases a share of its dry ice as it warms. Gas pressure decreases on higher ground. Water vapor and clouds add to the pressure. The survey gives mean pressure and the corresponding boiling point. This is a CO₂ atmosphere without breathable oxygen.</p>
   <h3>Rock and relief</h3>
-  <p>The western plume starts at 5,000 years and the eastern one at 65,000. Both can start underwater. Heat lifts the crust while volcanic rock accumulates on the flanks. Bending can stretch the surface. A high extension index shows where cracking might be possible. No plate boundary is prescribed. After cooling, loss of thermal support lowers the seafloor.</p>
+  <p>In the two-well study the western plume starts at 5,000 years and the eastern one at 65,000. Both can start underwater. Heat lifts the crust while volcanic rock accumulates on the flanks. Bending can stretch the surface. A high extension index shows where cracking might be possible. No plate boundary is prescribed. After cooling, loss of thermal support lowers the seafloor.</p>
   <h3>Weather runs</h3>
-  <p>Each year starts with dry air. Choose 2, 7, 30 or 90 days. The two wells share an idealized 12-hour day and 12-hour night. The sample shows the temperature at the end of each half and their mean. Boiling marks water that reached its boiling point during either half of the last day. Wind, ocean currents, heat, vapor and clouds persist through the run. Clouds reflect some sunlight and slow heat loss at night.</p>
+  <p>Each year starts with dry air. Choose 2, 7, 30 or 90 days. All wells share an idealized 12-hour day and 12-hour night. The sample shows the temperature at the end of each half and their mean. Boiling marks water that reached its boiling point during either half of the last day. Wind, ocean currents, heat, vapor and clouds persist through the run. Clouds reflect some sunlight and slow heat loss at night.</p>
   <p>On Rain &amp; snow or Clouds, compare the final day with the average of every day, including startup. Click a point to inspect daily precipitation there. The chart slider reads a single day without changing the map. Snow is measured as millimeters of liquid water.</p>
   <h3>Winds and precipitation</h3>
-  <p>Surface air accelerates toward warm thermal lows. Upper winds return in the opposite direction. The dashed line compares the two sources. It does not determine wind or rainfall. Air rises over slopes and converging winds. Air descending on the lee side can dry out. Virga is precipitation that evaporates on its way down and cools the air.</p>
+  <p>Surface air accelerates toward warm thermal lows. Upper winds return in the opposite direction. In the two-well study the dashed line compares the two sources. It does not determine wind or rainfall. Air rises over slopes and converging winds. Air descending on the lee side can dry out. Virga is precipitation that evaporates on its way down and cools the air.</p>
   <h3>Watersheds</h3>
   <p>Rain and meltwater soak into soil or run downhill. Groundwater seeps into rivers, depressions fill to their spillways and freshwater eventually rejoins the ocean. Dots show ponded cells. The gold line follows active flow from the sample. The soil colors show the fraction of local storage occupied. Snowpack uses liquid equivalent.</p>
   <p>Ice potential repeats this weather's snow and melt balance for 30 years. It assumes no seasonal changes or glacier movement. This estimate is separate from the water balance. A short cold spell can exaggerate long-term accumulation.</p>

@@ -2,7 +2,7 @@ import { precipitation } from './atmosphere.mjs';
 import { surfaceStep, finishStep, thermalStart, heatInput, validateHeat } from './energy.mjs';
 import { circulation, moistureRates } from './winds.mjs';
 import { landStart, landStep, landSummary } from './hydrology.mjs';
-import { oceanStart } from './ocean.mjs';
+import { oceanStart, oceanContent, oceanPlan, applyOcean, advanceOcean } from './ocean.mjs';
 import { budget, transportCPU } from './transport.mjs';
 
 export function checkState(state, evaporation, initial) {
@@ -91,10 +91,13 @@ function recordHalf(day,run,flow,state,light) {
 export async function runWeather({s,ground,sky,flow},accelerator,progress) {
   const n=ground.z.length, ocean=oceanStart(ground,sky);
   const thermal=thermalStart(ground,sky,ocean);
-  const land=landStart(ground,s.width);
+  const land=landStart(ground,s.width,s.miles);
   const marine={drawn:0,direct:0};
   const snowFraction=new Float32Array(n);
   const run={s,ground,sky,ocean,land,marine,thermal,backend:'CPU',fallback:''};
+  const engines={ocean:ocean.cells.length?'CPU':'Inactive',atmosphere:'CPU'};
+  const timings={ocean:0,atmosphere:0};
+  let oceanFailure='';
   const mean=fields(n), day=fields(n);
   const daily=new Float32Array(n*s.days);
   const totals={source:0,precipitation:0,maxWaterError:0,maxEnergyError:0};
@@ -117,14 +120,29 @@ export async function runWeather({s,ground,sky,flow},accelerator,progress) {
         flow.initial=state;
       }
       flow.work=work;
-      const surface=surfaceStep(ground,sky,ocean,flow,thermal,light,land);
+      const before=performance.now(), previous=oceanContent(ocean);
+      if (accelerator?.currents && ocean.cells.length>=(accelerator.minWetCells??1) && !oceanFailure) {
+        try {
+          const plan=oceanPlan(ocean,flow,flow.hours);
+          applyOcean(ocean,flow,plan,await accelerator.currents(ocean,plan));
+          engines.ocean='WebGPU';
+        } catch (error) {
+          oceanFailure=String(error.message || error);
+          engines.ocean='CPU';
+        }
+      }
+      if (engines.ocean==='CPU') advanceOcean(ocean,flow,flow.hours);
+      timings.ocean+=performance.now()-before;
+      const surface=surfaceStep(ground,sky,ocean,flow,thermal,light,land,previous);
       for (const k of land.network.land)
         snowFraction[k]=Math.max(0,Math.min(1,(275.15-sky.temperature[k])/3));
       flow.snowFraction=snowFraction;
       Object.assign(flow,moistureRates(flow,ground,sky));
+      const airStart=performance.now();
       const result=await moveWater(run,flow,accelerator,surface);
       state=result.state;
       const heat=finishStep(sky,flow,state,surface);
+      timings.atmosphere+=performance.now()-airStart;
       for (const key of Object.keys(heat))
         energy[key]=(energy[key]??0)+heat[key]/2;
       totals.maxEnergyError=Math.max(totals.maxEnergyError,heat.relativeError);
@@ -159,5 +177,6 @@ export async function runWeather({s,ground,sky,flow},accelerator,progress) {
   const hydrology=landSummary(land,s.days,{...marine,airborne:water.airborne});
   return {s,ground,sky,velocity,dominance,steps,vertical,state,water,energy,hydrology,
     weather:{mean,daily,totals}, ocean:{velocity:ocean.velocity,heat},
-    backend:run.backend,fallback:run.fallback};
+    engines:{...engines,atmosphere:run.backend},timings,
+    backend:run.backend,fallback:[run.fallback,oceanFailure && 'Ocean · '+oceanFailure].filter(Boolean).join(' / ')};
 }

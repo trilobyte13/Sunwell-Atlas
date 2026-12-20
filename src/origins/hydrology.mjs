@@ -7,8 +7,8 @@ const freezePoint=273.15;
 
 // Stores are mm water equivalent on equal-area cells. Only the last
 // discharge conversion depends on map-cell area.
-export function landStart(ground,width) {
-  const n=ground.z.length, cell=span*1609.344/width;
+export function landStart(ground,width,miles=span) {
+  const n=ground.z.length, cell=miles*1609.344/width;
   const network=drainage(ground.z,width);
   const field=()=>new Float64Array(n);
   const soil=field(), capacity=field(), groundWater=field(), lake=field();

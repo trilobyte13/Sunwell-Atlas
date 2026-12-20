@@ -38,7 +38,7 @@ export function pressureField(config, sky) {
     const t=clamp(temperature[k]+airWarming[k],110,410);
     potential[k]=1-0.00010*(t-240);
   }
-  smooth(potential,width,height,Math.max(1,Math.round(14*width/span)));
+  smooth(potential,width,height,Math.max(1,Math.round(14*width/(config.miles??span))));
   let mass=0;
   for (let k=0;k<n;k++) mass+=potential[k]*hydrostatic[k];
   const scale=pressure*n/mass;
@@ -56,6 +56,7 @@ export function pressureField(config, sky) {
 // nor water transport uses it as a barrier or an imposed direction.
 function influence(config, wells) {
   const out=new Float32Array(config.width*config.height);
+  if (wells.length!==2) return out;
   for (let k=0;k<out.length;k++) {
     const [x,y]=coordinates(config,k);
     let sum=0, difference=0;
@@ -70,7 +71,7 @@ function influence(config, wells) {
 }
 
 export function circulation(config, ground, sky, previous, hours=12) {
-  const {width,height}=config, count=width*height, miles=span/width;
+  const {width,height}=config, count=width*height, miles=(config.miles??span)/width;
   const pressure=pressureField(config,sky);
   // Worker iterations can recycle storage once a half-day is recorded.
   const work=previous?.work ?? {};
@@ -105,14 +106,14 @@ export function circulation(config, ground, sky, previous, hours=12) {
   const steps=Math.max(2*hours,Math.ceil(hours*maxFlow/(0.8*miles)));
   const faces=work.faces ??=new Float32Array(4*count);
   for (let i=0;i<wind.length;i++) faces[i]=wind[i]*hours/(steps*miles);
-  return {width,height,wind,velocity,dominance,faces,hours,steps};
+  return {width,height,wind,velocity,dominance,faces,hours,steps,miles};
 }
 
 // Background mixing plus convergence, plume buoyancy and windward lift.
 // Descending dry air warms on the lee side, increasing vapor capacity.
 export function moistureRates(flow, ground, sky) {
   const {width,height,wind,steps,hours}=flow;
-  const count=width*height, miles=span/width, dt=hours/steps;
+  const count=width*height, miles=flow.miles??span/width, dt=hours/steps;
   const work=flow.work ?? {};
   const params=work.params ??=new Float32Array(4*count);
   const sink=work.sink ??=new Float32Array(count);

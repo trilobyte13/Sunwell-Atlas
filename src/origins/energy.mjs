@@ -1,4 +1,4 @@
-import { boilingPoint, gravity, latent, sigma, evaporationDemand } from './atmosphere.mjs';
+import { boilingPoint, gravity, latent, sigma, evaporationDemand, wetRoot } from './atmosphere.mjs';
 import { extractLiquid, fusion } from './hydrology.mjs';
 import { advanceOcean, oceanContent, heatCapacity } from './ocean.mjs';
 
@@ -44,12 +44,7 @@ function slab(input,rad,store,prior,phase,ice,wet,boil,limit) {
       const t=dryRoot(available-limit,rad,store,Math.max(prior,boil));
       return {t,evap:limit,phase:0,boiling:false};
     }
-    let lo=melting, hi=boil;
-    for (let j=0;j<34;j++) {
-      const t=(lo+hi)/2;
-      if (residual(t)>Math.min(limit,evaporationDemand(t))) lo=t;
-      else hi=t;
-    }
+    const hi=wetRoot(available,rad,store,boil,limit,prior);
     return {t:hi,evap:Math.max(0,Math.min(limit,residual(hi))),phase:0,boiling:false};
   }
   return {t:dryRoot(available,rad,store,prior),evap:0,phase:0,boiling:false};
@@ -84,10 +79,10 @@ function landSlab(h,k,flux,rad,store,prior,seconds) {
   return {t,evap,meltingHeat:loss,phase:0,boiling:false};
 }
 
-export function surfaceStep(ground,sky,ocean,flow,thermal,light,land) {
+export function surfaceStep(ground,sky,ocean,flow,thermal,light,land,previousOcean) {
   const seconds=flow.hours*3600;
-  const start=oceanContent(ocean);
-  advanceOcean(ocean,flow,flow.hours);
+  const start=previousOcean??oceanContent(ocean);
+  if (previousOcean===undefined) advanceOcean(ocean,flow,flow.hours);
   const oceanDrift=(oceanContent(ocean)-start)/seconds;
   const sensibleHeat=new Float64Array(ground.z.length);
   const {capacity,sensibleShare,supply,phase}=thermal;

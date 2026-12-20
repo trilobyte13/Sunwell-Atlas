@@ -36,6 +36,27 @@ export function evaporationDemand(t) {
   return Math.max(0, 55 * Math.exp(0.036 * (t - 293)) * (1 - Math.exp((freezing - t) / 4)));
 }
 
+// Solve a monotone wet surface balance with a bracketed Newton step.
+// Extreme fluxes and the finite-water kink retain a bisection fallback.
+// The previous slab temperature is usually very close after half a day.
+export function wetRoot(available,rad,store,ceiling,limit,prior) {
+  let lo=freezing, hi=ceiling;
+  let t=prior>lo && prior<hi?prior:(lo+hi)*0.5;
+  for (let i=0;i<48;i++) {
+    const scale=55*Math.exp(0.036*(t-293)), cold=Math.exp((freezing-t)/4);
+    const demand=scale*(1-cold), square=t*t;
+    const error=available-rad*square*square-store*t-Math.min(limit,demand);
+    if (Math.abs(error)<1e-8) return t;
+    if (error>0) lo=t;
+    else hi=t;
+    if (hi-lo<1e-11) return hi;
+    const slope=store+4*rad*square*t+(demand<limit?0.036*demand+0.25*scale*cold:0);
+    const next=t+error/slope;
+    t=i<10 && next>lo && next<hi?next:(lo+hi)*0.5;
+  }
+  return hi;
+}
+
 // Solve the steady surface loss with a bounded evaporative sink. Any
 // surplus at boiling goes into phase change, limited by water inventory.
 export function waterBalance(flux, emissivity, pressure, depth, storage=0, previous=0) {
@@ -45,14 +66,10 @@ export function waterBalance(flux, emissivity, pressure, depth, storage=0, previ
   if (!depth || dry <= freezing) return { t: dry, evaporation: 0, boiling: false };
   const residual = t => flux - rad * t ** 4 - storage * (t-previous);
   const demand = evaporationDemand;
-  let lo = freezing, hi = Math.min(boil, Math.max(dry, previous));
+  let hi = Math.min(boil, Math.max(dry, previous));
   const boiling = residual(hi) >= demand(hi) && pressure > 611.66;
   if (!boiling && pressure > 611.66) {
-    for (let i = 0; i < 36; i++) {
-      const mid = (lo + hi) * 0.5;
-      if (residual(mid) > demand(mid)) lo = mid;
-      else hi = mid;
-    }
+    hi=wetRoot(flux+storage*previous,rad,storage,hi,Infinity,previous);
   }
   // Below triple pressure allocate excess energy to sublimation.
   const evaporation = clamp(residual(hi) * 86400 / latent, 0, depth * 1000);
@@ -107,10 +124,10 @@ export function surface(config, ground) {
   const geothermal = field(), frost = field(), ice = field();
   const temperature = new Float64Array(count), evaporation = field(), boiling = new Uint8Array(count);
   // Same isotropic, day-averaged geometric dilution as the Atlas direct
-  // component. The twin red emitters have a 1.5 mi diameter and 3000 K.
+  // component. The red emitters have a 1.5 mi diameter and 3000 K.
   const h = 16 * 1.5 * Math.SQRT1_2 * (3000 / 1500) ** 2;
   const luminosity = Math.PI * 1.5 ** 2 * sigma * 3000 ** 4;
-  const incident = radiation(config.width,config.height,span/config.width,wells,h,luminosity);
+  const incident = radiation(config.width,config.height,(config.miles??span)/config.width,wells,h,luminosity);
   let released = 0;
   for (let k = 0; k < count; k++) {
     geothermal[k] = basal + 1.5 * ground.heat[k];
