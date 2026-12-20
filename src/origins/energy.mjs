@@ -1,4 +1,5 @@
 import { boilingPoint, gravity, latent, sigma, evaporationDemand } from './atmosphere.mjs';
+import { extractLiquid, fusion } from './hydrology.mjs';
 import { advanceOcean, oceanContent, heatCapacity } from './ocean.mjs';
 
 const melting=273.15;
@@ -63,7 +64,27 @@ function dryRoot(available,rad,store,t) {
   return t;
 }
 
-export function surfaceStep(ground,sky,ocean,flow,thermal,light) {
+// A finite land slab first spends heat on existing snow. The remaining
+// heat supports evaporation from a limited wet fraction of the surface.
+function landSlab(h,k,flux,rad,store,prior,seconds) {
+  const available=flux+prior*store;
+  const surplus=Math.max(0,available-store*melting-rad*melting**4);
+  const potential=surplus*seconds/fusion;
+  h.meltDemand[k]+=potential;
+  const melt=Math.min(potential,h.snow[k]);
+  h.melt[k]=melt;
+  h.snow[k]-=melt;
+  const loss=melt*fusion/seconds;
+  const warm=dryRoot(available-loss,rad,store,prior);
+  const wet=h.lake[k]>0 ? 1 : Math.min(1,2*h.soil[k]/h.capacity[k]);
+  const rate=Math.min(surplus-loss,wet*evaporationDemand(warm));
+  const amount=extractLiquid(h,k,Math.max(0,rate)*seconds/latent);
+  const evap=amount*latent/seconds;
+  const t=evap>0 ? dryRoot(available-loss-evap,rad,store,warm) : warm;
+  return {t,evap,meltingHeat:loss,phase:0,boiling:false};
+}
+
+export function surfaceStep(ground,sky,ocean,flow,thermal,light,land) {
   const seconds=flow.hours*3600;
   const start=oceanContent(ocean);
   advanceOcean(ocean,flow,flow.hours);
@@ -77,15 +98,18 @@ export function surfaceStep(ground,sky,ocean,flow,thermal,light) {
     const prior=ocean.layer[k]?ocean.upper[k]:sky.temperature[k];
     const ice=sky.ice[k]>0, wet=!ice && supply[k]>0;
     const heat=incoming*sensibleShare[k];
-    const result=slab(incoming-heat,outgoing,capacity[k]/seconds,prior,phase[k]/seconds,
+    const terrestrial=land && ground.z[k]>=0;
+    const result=terrestrial
+      ? landSlab(land,k,incoming-heat,outgoing,capacity[k]/seconds,prior,seconds)
+      : slab(incoming-heat,outgoing,capacity[k]/seconds,prior,phase[k]/seconds,
       ice,wet,wet?boilingPoint(sky.local[k]):0,supply[k]*latent/seconds);
     const {t,evap}=result;
-    stored+=capacity[k]*(t-prior)/seconds + result.phase-phase[k]/seconds;
+    stored+=capacity[k]*(t-prior)/seconds + result.phase-phase[k]/seconds+(result.meltingHeat??0);
     phase[k]=result.phase*seconds;
     if (ocean.layer[k]) ocean.upper[k]=t;
     sky.temperature[k]=t;
     sky.evaporation[k]=evap*seconds/latent;
-    supply[k]=Math.max(0,supply[k]-evap*seconds/latent);
+    if (!terrestrial) supply[k]=Math.max(0,supply[k]-evap*seconds/latent);
     sky.boiling[k]=Number(result.boiling);
     sensibleHeat[k]=heat*seconds;
     absorbed+=incoming;
@@ -104,9 +128,12 @@ export function mixHeat(sky, flow, source, seconds=86400) {
   const { airEnergy, airWarming, local } = sky;
   const count = local.length;
   if (!sky.pressure) return 0;
-  const capacity = Float64Array.from(local,p => 850*Math.max(1,p/gravity));
-  const east = new Float64Array(count), south = new Float64Array(count);
-  const delta = new Float64Array(count);
+  const work=flow.work ?? {};
+  const capacity=work.capacity ??=new Float64Array(count);
+  const east=work.east ??=new Float64Array(count);
+  const south=work.south ??=new Float64Array(count);
+  const delta=work.delta ??=new Float64Array(count);
+  for(let k=0;k<count;k++) capacity[k]=850*Math.max(1,local[k]/gravity);
   let initial=0;
   function link(i,k,j) {
     const low=faces[i], upper=faces[i+2];
@@ -148,13 +175,54 @@ export function mixHeat(sky, flow, source, seconds=86400) {
   return (final-initial)/seconds;
 }
 
+// Match heatStart and mixAir. No GPU result is committed until both
+// moisture and non-local heat exchange pass independent budget checks.
+export function heatInput(sky,flow,surface,buffer) {
+  const loss=1-Math.exp(-flow.hours/48);
+  for (let k=0;k<sky.dry.length;k++) {
+    const i=4*k;
+    buffer[i]=sky.airEnergy[k];
+    buffer[i+1]=surface.sensibleHeat[k]-loss*sky.airEnergy[k];
+    buffer[i+2]=sky.dry[k]/gravity;
+    buffer[i+3]=flow.snowFraction[k];
+  }
+  return buffer;
+}
+
+export function validateHeat(sky,flow,surface,state,mixed) {
+  if (mixed.length!==state.length) throw Error('Incomplete heat output');
+  let drift=0;
+  const loss=1-Math.exp(-flow.hours/48);
+  for (let k=0;k<sky.dry.length;k++) {
+    const i=k*4;
+    const expected=sky.airEnergy[k]*(1-loss)+surface.sensibleHeat[k]
+      +latent*(flow.exchange[i+1]-flow.exchange[i+2])+fusion*flow.snowFraction[k]*state[i+3];
+    drift+=mixed[i]-expected;
+    if (!Number.isFinite(mixed[i]) || !Number.isFinite(mixed[i+1]))
+      throw Error('Invalid heat field');
+  }
+  const scale=flow.hours*3600*Math.max(1,surface.absorbed,Math.abs(surface.stored));
+  if (!Number.isFinite(drift)||Math.abs(drift)>0.0001*scale) throw Error('GPU heat balance failed');
+}
+
+function useMixedHeat(sky,mixed,seconds) {
+  let storage=0;
+  for (let k=0;k<sky.airEnergy.length;k++) {
+    const energy=mixed[k*4];
+    storage+=energy-sky.airEnergy[k];
+    sky.airEnergy[k]=energy;
+    sky.airWarming[k]=energy/(850*Math.max(1,sky.local[k]/gravity));
+  }
+  return storage/seconds;
+}
+
 // Re-evaporating drops consume the latent heat released by condensation.
 // Air heat anomalies radiate away over a nominal two-day relaxation time.
 export function finishStep(sky,flow,state,surface) {
   const {sensibleHeat,...rates}=surface;
   const count=sky.temperature.length, seconds=flow.hours*3600;
   const loss=1-Math.exp(-flow.hours/48);
-  let initialVapor=0, vapor=0, released=0, loading=0, airEmission=0;
+  let initialVapor=0, vapor=0, released=0, loading=0, airEmission=0, frozen=0;
   for (let k=0;k<count;k++) {
     const i=4*k;
     if (flow.initial) initialVapor+=flow.initial[i]+flow.initial[i+1];
@@ -167,17 +235,21 @@ export function finishStep(sky,flow,state,surface) {
     loading+=mass*gravity;
     const radiation=loss*sky.airEnergy[k];
     airEmission+=radiation/seconds;
-    sensibleHeat[k]+=heat-radiation;
+    const freezingHeat=flow.snowFraction ? flow.snowFraction[k]*state[i+3]*fusion : 0;
+    frozen+=freezingHeat/seconds;
+    sensibleHeat[k]+=heat-radiation+freezingHeat;
     sky.cloud[k]=Math.min(1,flow.exchange[i+3]/flow.steps);
   }
   sky.totalPressure=sky.pressure+loading/count;
   sky.boilingK=boilingPoint(sky.totalPressure);
   const vaporStorage=(vapor-initialVapor)*latent/seconds;
-  const airStorage=mixHeat(sky,flow,sensibleHeat,seconds);
+  surface.stored-=frozen;
+  rates.stored=surface.stored;
+  const airStorage=flow.mixed ? useMixedHeat(sky,flow.mixed,seconds) : mixHeat(sky,flow,sensibleHeat,seconds);
   const residual=surface.absorbed-surface.emitted-airEmission-surface.stored-airStorage-vaporStorage;
   const relativeError=Math.abs(residual)/Math.max(1,surface.absorbed,Math.abs(surface.stored));
   if (!Number.isFinite(relativeError)||relativeError>0.0002) throw Error('Energy budget outside tolerance');
-  Object.assign(rates,{airStorage,airEmission,released,vaporStorage,residual});
+  Object.assign(rates,{airStorage,airEmission,frozen,released,vaporStorage,residual});
   for (const key of Object.keys(rates)) rates[key]/=count;
   return {...rates,relativeError};
 }

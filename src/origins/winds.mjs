@@ -72,7 +72,10 @@ function influence(config, wells) {
 export function circulation(config, ground, sky, previous, hours=12) {
   const {width,height}=config, count=width*height, miles=span/width;
   const pressure=pressureField(config,sky);
-  const velocity=new Float32Array(4*count), wind=new Float32Array(4*count);
+  // Worker iterations can recycle storage once a half-day is recorded.
+  const work=previous?.work ?? {};
+  const velocity=work.velocity ??=new Float32Array(4*count);
+  const wind=work.wind ??=new Float32Array(4*count);
   const dominance=previous?.dominance ?? influence(config,sky.wells);
   // Terminal velocity from -grad(p)/rho, with drag saturation and a
   // finite response time. Store face speeds in mph between updates.
@@ -100,7 +103,8 @@ export function circulation(config, ground, sky, previous, hours=12) {
     velocity[i+1]=0.5*(wind[i+1]+n);
   }
   const steps=Math.max(2*hours,Math.ceil(hours*maxFlow/(0.8*miles)));
-  const faces=Float32Array.from(wind,x=>x*hours/(steps*miles));
+  const faces=work.faces ??=new Float32Array(4*count);
+  for (let i=0;i<wind.length;i++) faces[i]=wind[i]*hours/(steps*miles);
   return {width,height,wind,velocity,dominance,faces,hours,steps};
 }
 
@@ -109,8 +113,10 @@ export function circulation(config, ground, sky, previous, hours=12) {
 export function moistureRates(flow, ground, sky) {
   const {width,height,wind,steps,hours}=flow;
   const count=width*height, miles=span/width, dt=hours/steps;
-  const params=new Float32Array(4*count), sink=new Float32Array(count);
-  const vertical=new Float32Array(count);
+  const work=flow.work ?? {};
+  const params=work.params ??=new Float32Array(4*count);
+  const sink=work.sink ??=new Float32Array(count);
+  const vertical=work.vertical ??=new Float32Array(count);
   const heightAt=k=>Math.max(0,ground.z[k]);
   for (let k=0;k<count;k++) {
     const i=4*k, east=wind[i], south=wind[i+1];

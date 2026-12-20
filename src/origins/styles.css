@@ -89,3 +89,9 @@ dialog::backdrop{background:#030b12bc}
  nav{gap:7px}nav a{display:none}.key{padding:9px}.key,#caption{font-size:11px}#year{font-size:23px}
  main{margin:10px auto}.track{margin-top:7px}
 }
+[hidden]{display:none!important}
+.waterBar{border-top:1px solid var(--rule);background:#0c1a24}
+#waterReport{padding:16px 18px;border-top:1px solid var(--rule)}
+#waterTotals{grid-template-columns:repeat(4,1fr);margin:15px 0}
+#waterTotals b{font-size:19px}
+@media(max-width:680px){#waterTotals{grid-template-columns:1fr 1fr}.waterBar label{width:100%}}

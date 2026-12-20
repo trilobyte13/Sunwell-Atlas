@@ -61,10 +61,11 @@ async function test() {
     assert(diff.relative < 0.001 && diff.peak < 0.001);
     await page.click('[data-mode="rain"]');
     // Select the West shoreline at 61.5 mi west, 19.5 mi north.
-    await page.locator('#map').evaluate(canvas=>{
+    const selectShore=()=>page.locator('#map').evaluate(canvas=>{
       const r=canvas.getBoundingClientRect();
       canvas.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*35.5/112,clientY:r.top+r.height*28.5/70}));
     });
+    await selectShore();
     const sample=await page.innerText('#sample');
     assert.match(sample,/Mean temperature\s*\d+.*°F/);
     const rain=await page.evaluate(()=>window.lastFrame.model.sky.rain[28*112+35]);
@@ -77,6 +78,17 @@ async function test() {
     assert.match(await page.innerText('#periodLabel'),/Mean of 2 days/);
     await page.click('[data-mode="pressure"]');
     assert.match(await page.innerText('#sample'),/Thermal anomaly/);
+    await page.click('[data-mode="water"]');
+    assert.match(await page.innerText('#sample'),/Groundwater/);
+    assert.match(await page.innerText('#waterTotals'),/Returned to sea/);
+    await page.selectOption('#waterLayer','snow');
+    assert.match(await page.innerText('#caption'),/Snowpack/);
+    await page.selectOption('#waterLayer','ice');
+    assert.match(await page.innerText('#caption'),/30 years/);
+    await page.selectOption('#focusWater','east');
+    assert.match(await page.innerText('#coords'),/ E/);
+    await page.selectOption('#focusWater','west');
+    await page.selectOption('#waterLayer','rivers');
     await page.click('[data-mode="ocean"]');
     assert.match(await page.innerText('#sample'),/Heat from currents/);
     await page.check('#gpu');
@@ -95,7 +107,18 @@ async function test() {
     assert.equal(week.progress,6);
     assert(week.totalError<0.00002);
     if (process.argv.includes('--require-gpu')) assert.match(week.backend,/^WebGPU/);
-    await page.evaluate(()=>{window.gpuWeek=window.lastFrame.model.weather.daily;});
+    await page.click('[data-mode="water"]');
+    for (const width of [320,768,1360]) {
+      await page.setViewportSize({width,height:1020});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await page.evaluate(()=>{
+      const m=window.lastFrame.model;
+      window.gpuWeek=m.weather.daily;
+      window.gpuSoil=m.hydrology.soil;
+      window.gpuTemp=m.sky.airWarming;
+    });
+    await page.click('[data-mode="rain"]');
     await page.uncheck('#gpu');
     assert.equal((await ready(160)).backend,'CPU');
     const peakWeek=await page.evaluate(()=>{
@@ -104,8 +127,16 @@ async function test() {
       for(let k=0;k<field.length;k++) peak=Math.max(peak,Math.abs(field[k]-window.gpuWeek[k]));
       return peak;
     });
-    console.log('Peak seven-day precipitation difference (mm)',peakWeek);
+    const hydro=await page.evaluate(()=>{
+      const m=window.lastFrame.model;
+      const maxDiff=(a,b)=>a.reduce((mx,x,i)=>Math.max(mx,Math.abs(x-b[i])),0);
+      return {soil:maxDiff(window.gpuSoil,m.hydrology.soil),
+        warming:maxDiff(window.gpuTemp,m.sky.airWarming),balance:m.hydrology.budget.coupledError};
+    });
+    console.log('Peak seven-day precipitation difference (mm)',peakWeek,hydro);
+    assert(hydro.soil<0.001 && hydro.warming<0.001 && hydro.balance<0.00002);
     assert(peakWeek<0.001);
+    await selectShore();
     await page.focus('#recordDay');
     await page.keyboard.press('Home');
     assert.match(await page.innerText('#reading'),/Day 1 ·/);

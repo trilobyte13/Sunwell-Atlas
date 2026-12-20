@@ -1,4 +1,5 @@
-import { clamp, coordinates, sites } from './geology.mjs';
+import { radiation } from './radiation.mjs';
+import { clamp, sites, span } from './geology.mjs';
 
 export const sigma = 5.670374419e-8;
 const freezing = 273.15;
@@ -103,19 +104,15 @@ export function precipitation(sky, state) {
 export function surface(config, ground) {
   const wells = sites(config), count = ground.z.length;
   const field = () => new Float32Array(count);
-  const incident = field(), geothermal = field(), frost = field(), ice = field();
+  const geothermal = field(), frost = field(), ice = field();
   const temperature = new Float64Array(count), evaporation = field(), boiling = new Uint8Array(count);
   // Same isotropic, day-averaged geometric dilution as the Atlas direct
   // component. The twin red emitters have a 1.5 mi diameter and 3000 K.
   const h = 16 * 1.5 * Math.SQRT1_2 * (3000 / 1500) ** 2;
   const luminosity = Math.PI * 1.5 ** 2 * sigma * 3000 ** 4;
+  const incident = radiation(config.width,config.height,span/config.width,wells,h,luminosity);
   let released = 0;
   for (let k = 0; k < count; k++) {
-    const [x, y] = coordinates(config, k);
-    for (const site of wells) {
-      const r = Math.max(h / 16, Math.hypot(x - site.x, y));
-      incident[k] += site.power * luminosity * h / (4 * Math.PI ** 2 * r * (r * r + h * h));
-    }
     geothermal[k] = basal + 1.5 * ground.heat[k];
     const reference = ((geothermal[k] + 0.63 * incident[k]) / sigma) ** 0.25;
     // Local equilibrium columns supply a shared background atmosphere.

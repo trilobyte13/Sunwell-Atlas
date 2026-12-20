@@ -51,19 +51,25 @@ export function coordinates(config, k) {
 // A well couples heat into a broad patch of mantle. A narrower volcanic
 // shield can build above it. No fault directions or plate boundaries are
 // prescribed. Horizontal scale and uplift rate are scenario parameters.
-function shape(config, site) {
-  const count = config.width * config.height;
-  const plume = new Float32Array(count), shield = plume.slice();
-  for (let k = 0; k < count; k++) {
-    const [x, y] = coordinates(config, k);
-    const r = Math.hypot(x - site.x, y);
-    const rough = noise(config.seed + 11, x, y);
-    plume[k] = Math.exp(-sq(r / 53));
-    const flank = Math.exp(-sq((r - 24) / 17));
-    const hole = 1 - Math.exp(-sq(r / 14));
-    shield[k] = (1 + rough * 0.52) * 1.55 * flank * hole;
+function shape(config,site,roughness) {
+  const {width,height}=config, dx=span/width;
+  // Beyond 541 miles even the wider Gaussian rounds to zero in a
+  // Float32 field. Keep just the affected rectangle for each well.
+  const lo=clamp(Math.floor((site.x-541)/dx+width/2),0,width);
+  const hi=clamp(Math.ceil((site.x+541)/dx+width/2),0,width);
+  const top=clamp(Math.floor(((site.y??0)-541)/dx+height/2),0,height);
+  const bottom=clamp(Math.ceil(((site.y??0)+541)/dx+height/2),0,height);
+  const plume=new Float32Array((hi-lo)*(bottom-top)), shield=plume.slice();
+  let i=0;
+  for(let row=top;row<bottom;row++) for(let col=lo;col<hi;col++) {
+    const k=row*width+col;
+    const [x,y]=coordinates(config,k);
+    const r=Math.hypot(x-site.x,y-(site.y??0));
+    plume[i]=Math.exp(-sq(r/53));
+    const flank=Math.exp(-sq((r-24)/17)), hole=1-Math.exp(-sq(r/14));
+    shield[i++]=(1+roughness[k]*0.52)*1.55*flank*hole;
   }
-  return { plume, shield };
+  return {lo,hi,top,bottom,plume,shield};
 }
 
 // Thin-plate kinematics: bending of a hot dome stretches the upper skin.
@@ -110,54 +116,73 @@ export function weather(z, width, changes) {
   }
 }
 
-export function evolve(config) {
-  const { width, height, seed, age } = config;
-  const n = width * height;
-  const field = () => new Float64Array(n);
-  const basement = field(), crust = field(), heat = field(), extension = field();
-  const support = field(), peak = field(), strength = field();
-  const z = field(), changes = field(), sediment = field(), sinking = field();
-  const bands = sites(config).map(site => shape(config, site));
-  let volume = 0;
-  for (let k = 0; k < n; k++) {
-    const [x, y] = coordinates(config, k);
-    basement[k] = z[k] = -3900 + 1100 * noise(seed, x, y);
-    volume -= z[k];
-    strength[k] = 0.001 * (1 + noise(seed + 23, x, y) * 0.72);
+function initialize(config) {
+  const {width,height,seed}=config, n=width*height;
+  const field=()=>new Float64Array(n);
+  const basement=field(), strength=field(), roughness=field();
+  let volume=0;
+  for (let k=0;k<n;k++) {
+    const [x,y]=coordinates(config,k);
+    basement[k]=-3900+1100*noise(seed,x,y);
+    volume-=basement[k];
+    strength[k]=0.001*(1+noise(seed+23,x,y)*0.72);
+    roughness[k]=noise(seed+11,x,y);
   }
-  for (let time = stepKyr; time <= age; time += stepKyr) {
-    const wells = sites({ ...config, age: time });
-    for (let k = 0; k < n; k++) {
-      let mantle = 0, rock = 0;
-      for (let j = 0; j < wells.length; j++) {
-        const f = Math.sqrt(wells[j].power);
-        mantle += f * bands[j].plume[k];
-        rock += f * bands[j].shield[k];
+  const bands=sites(config).map(site=>shape(config,site,roughness));
+  return {bands,basement,strength,volume,time:0,z:basement.slice(),crust:field(),
+    heat:field(),support:field(),peak:field(),changes:field(),sediment:field(),
+    mantle:field(),rock:field()};
+}
+
+// Hold one forward checkpoint per worker. The returned snapshot owns
+// disjoint buffers so postMessage can transfer it without detaching the cache.
+export function evolve(config,cache) {
+  const {width,height,age,ratio,seed,separation}=config;
+  const key=[width,height,ratio,seed,separation].join('/');
+  const g=cache?.key===key && cache.state.time<=age ? cache.state : initialize(config);
+  const {bands,basement,strength,volume,crust,heat,support,peak,changes,sediment,mantle,rock}=g;
+  const n=g.z.length, relaxation=1-Math.exp(-stepKyr/45);
+  for (let time=g.time+stepKyr;time<=age;time+=stepKyr) {
+    const wells=sites({...config,age:time});
+    mantle.fill(0);
+    rock.fill(0);
+    for (let j=0;j<wells.length;j++) {
+      const f=Math.sqrt(wells[j].power);
+      if (!f) continue;
+      const {lo,hi,top,bottom,plume,shield}=bands[j];
+      let i=0;
+      for (let row=top;row<bottom;row++) {
+        const end=row*width+hi;
+        for (let k=row*width+lo;k<end;k++) {
+          mantle[k]+=f*plume[i];
+          rock[k]+=f*shield[i++];
+        }
       }
-      // Thermal support decays after shutdown. Distant unheated crust
-      // has no reason to subduct merely because it is cool.
-      heat[k] += (1 - Math.exp(-stepKyr / 45)) * (mantle - heat[k]);
-      support[k] = 1850 * heat[k];
-      peak[k] = Math.max(peak[k], support[k]);
-      sinking[k] = peak[k] - support[k];
-      // Net construction, with increasing load compensation at height.
-      crust[k] += stepKyr * 23 * rock / (1 + crust[k] / 7000);
     }
-    for (let k = 0; k < n; k++) {
-      extension[k] = tension(support, k, width) / strength[k];
-      z[k] = basement[k] + crust[k] + sediment[k] + support[k];
+    for (let k=0;k<n;k++) {
+      heat[k]+=relaxation*(mantle[k]-heat[k]);
+      support[k]=1850*heat[k];
+      peak[k]=Math.max(peak[k],support[k]);
+      crust[k]+=stepKyr*23*rock[k]/(1+crust[k]/7000);
+      g.z[k]=basement[k]+crust[k]+sediment[k]+support[k];
     }
-    weather(z, width, changes);
-    for (let k = 0; k < n; k++) {
-      sediment[k] += changes[k];
-      z[k] += changes[k];
+    weather(g.z,width,changes);
+    for (let k=0;k<n;k++) {
+      sediment[k]+=changes[k];
+      g.z[k]+=changes[k];
     }
+    g.time=time;
   }
-  const level = waterLevel(z, volume);
-  const depth = field();
-  for (let k = 0; k < n; k++) {
-    z[k] -= level;
-    depth[k] = Math.max(0, -z[k]);
+  if (cache) {cache.key=key;cache.state=g;}
+  const level=waterLevel(g.z,volume);
+  const z=g.z.slice(), depth=new Float64Array(n);
+  const sinking=new Float64Array(n), extension=new Float64Array(n);
+  // Diagnostic layers never influence a later step.
+  for (let k=0;k<n;k++) {
+    extension[k]=tension(support,k,width)/strength[k];
+    sinking[k]=peak[k]-support[k];
+    z[k]-=level;
+    depth[k]=Math.max(0,-z[k]);
   }
-  return { z, depth, heat, sediment, sinking, extension, level, volume };
+  return {z,depth,heat:heat.slice(),sediment:sediment.slice(),sinking,extension,level,volume};
 }

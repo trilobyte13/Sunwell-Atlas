@@ -1,4 +1,5 @@
 import { defaults, coordinates, clamp } from './geology.mjs';
+import { waterLayers, waterView, sampleWater, paintWater, waterOverlay } from './rivermap.mjs';
 import { maps, raster, overlay } from './map.mjs';
 
 const el = id => document.getElementById(id);
@@ -14,6 +15,7 @@ const waterText = mm => (mm>0 && mm<0.001 ? '&lt;0.001' : fmt(mm,3))+' mm';
 let playing=false, playTimer, period='last';
 const hasRecord=()=>mode==='rain' || mode==='cloud';
 const useAverage=()=>hasRecord() && period==='mean';
+let waterWindow;
 let model, selected, worker, busy=false, serial=0, timer, mode='surface';
 
 function config() {
@@ -126,7 +128,10 @@ function showResults() {
 }
 function draw() {
   for(const b of el('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  const [,colors,hint]=maps[mode];
+  const hydro=mode==='water', layer=el('waterLayer').value;
+  el('waterBar').hidden=!hydro;
+  el('waterReport').hidden=!hydro;
+  const [colors,hint]=hydro?waterLayers[layer]:maps[mode].slice(1);
   el('key').innerHTML=colors.map(([color,label])=>
     '<span><i style="background:'+color+'"></i>'+label+'</span>').join('');
   el('caption').textContent=model && !model.sky.gasFraction && ['high','low','rain','ocean','pressure','cloud'].includes(mode)
@@ -136,14 +141,26 @@ function draw() {
     b.setAttribute('aria-pressed',String(b.dataset.period===period));
   if(!model)return;
   el('periodLabel').textContent=useAverage() ? 'Mean of '+model.s.days+' days' : 'Day '+model.s.days+' of '+model.s.days;
-  raster(base,model,mode,useAverage());
+  if (hydro) {
+    waterWindow=waterView(model,el('focusWater').value);
+    selected=sampleWater(model,waterWindow,selected);
+    paintWater(base,model,waterWindow,layer);
+    const b=model.hydrology.budget;
+    el('waterSpan').textContent=model.s.days+' days · Both wells';
+    el('waterTotals').innerHTML=[['Rain + snow',b.rainfall],['Evaporated',b.evaporated],
+      ['Held on land',b.stored],['Returned to sea',b.returned]].map(([name,num])=>
+      '<span><b>'+fmt(num*b.volumeFactor)+' m³</b>'+name+'</span>').join('');
+    if (!model.ground.z.some(z=>z>=0))
+      el('caption').textContent='The survey is submerged. Choose Twin suns to inspect the western watershed.';
+  } else raster(base,model,mode,useAverage());
   inspect(selected ?? Math.floor(model.s.height/2)*model.s.width+Math.floor(model.s.width/2));
 }
 function inspect(k) {
   if (!model)return;
   selected=k;
   const { s,sky:a,ground:g,velocity:v,state }=model;
-  overlay(canvas,base,model,mode,k);
+  if (mode==='water') waterOverlay(canvas,base,model,waterWindow,k,el('waterLayer').value);
+  else overlay(canvas,base,model,mode,k);
   const [x,y]=coordinates(s,k);
   el('coords').textContent=fmt(Math.abs(x))+(x<0?' W':' E')+' · '+fmt(Math.abs(y))+(y<0?' N':' S')+' mi';
   const speed=i=>fmt(Math.hypot(v[i],v[i+1]),1)+' mph';
@@ -158,7 +175,22 @@ function inspect(k) {
     ['Water ice',fmt(a.ice[k])+' m'],
     ['Liquid equivalent',fmt(liquid)+' m'],
   ];
-  if(mode==='rock')rows.push(['Mantle support',fmt(1850*g.heat[k])+' m'],
+  if(mode==='water') {
+    const h=model.hydrology;
+    rows.splice(3);
+    rows.push(['Bed elevation',fmt(g.z[k])+' m']);
+    if (g.z[k]>=0) rows.push(
+      ['Soil water',waterText(h.soil[k])+' · '+pct(h.soil[k]/h.capacity[k])],
+      ['Groundwater',waterText(h.groundWater[k])],
+      ['Pond depth',waterText(h.lake[k])],
+      ['Runoff · whole run',waterText(h.runoff[k])],
+      ['Channel flow',fmt(h.discharge[k],4)+' m³/s'],
+      ['Snow · water equivalent',waterText(h.snow[k])],
+      ['30-year ice potential',fmt(h.ice[k],2)+' m']);
+    else rows.push(['Ocean depth',fmt(g.depth[k])+' m']);
+    rows.push(['All outlets · last day',fmt(h.budget.seaReturn,3)+' m³/s']);
+  }
+  else if(mode==='rock')rows.push(['Mantle support',fmt(1850*g.heat[k])+' m'],
     ['Support lost',fmt(g.sinking[k])+' m'],['Extension index',fmt(g.extension[k],2)]);
   else if(mode==='frost')rows.push(['CO₂ frost',fmt(a.frost[k])+' kg/m²']);
   else if(mode==='ocean')rows.push(
@@ -204,6 +236,8 @@ el('bars').onclick=e=>{
 };
 el('recordDay').oninput=drawRecord;
 el('days').onchange=()=>request(0);
+el('focusWater').onchange=()=>{selected=undefined; draw();};
+el('waterLayer').onchange=draw;
 for (const b of el('summaryMode').children) b.onclick=()=>{period=b.dataset.period;draw();};
 
 for(const [key,[name]] of Object.entries(maps)){
@@ -222,6 +256,8 @@ el('gpu').onchange=()=>request(0);
 el('reset').onclick=()=>{
   for(const id of ['seed','separation','ratio','days'])el(id).value=defaults[id];
   period='last';
+  el('focusWater').value='west';
+  el('waterLayer').value='rivers';
   selected=undefined;
   mode='surface';
   setAge(0);
@@ -235,8 +271,9 @@ document.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>setAge(+b.datas
 canvas.onclick=e=>{
   if(!model)return;
   const r=canvas.getBoundingClientRect(), {width,height}=model.s;
-  const x=clamp(Math.floor(width*(e.clientX-r.left)/r.width),0,width-1);
-  const y=clamp(Math.floor(height*(e.clientY-r.top)/r.height),0,height-1);
+  const {left,top,scale}=mode==='water'?waterWindow:{left:0,top:0,scale:1};
+  const x=clamp(Math.floor(left+width*(e.clientX-r.left)/(scale*r.width)),0,width-1);
+  const y=clamp(Math.floor(top+height*(e.clientY-r.top)/(scale*r.height)),0,height-1);
   inspect(y*width+x);
 };
 canvas.onkeydown=e=>{
@@ -246,7 +283,8 @@ canvas.onkeydown=e=>{
   if(!offset)return;
   e.preventDefault();
   if(offset===1&&selected%width===width-1||offset===-1&&selected%width===0)return;
-  inspect(clamp(selected+offset,0,width*height-1));
+  const next=clamp(selected+offset,0,width*height-1);
+  if(mode!=='water'||waterWindow.visible(next)) inspect(next);
 };
 draw();
 request(0);

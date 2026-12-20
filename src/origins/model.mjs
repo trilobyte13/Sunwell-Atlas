@@ -17,14 +17,14 @@ export function validate(config) {
   return s;
 }
 
-export function prepare(config) {
+export function prepare(config,cache) {
   const s = validate(config);
-  const ground = evolve(s);
+  const ground = evolve(s,cache);
   const sky = surface(s, ground);
   const flow = circulation(s, ground, sky);
   return { s, ground, sky, flow };
 }
 
-export function simulate(config,accelerator,progress) {
-  return runWeather(prepare(config),accelerator,progress);
+export function simulate(config,accelerator,progress,cache) {
+  return runWeather(prepare(config,cache),accelerator,progress);
 }

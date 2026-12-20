@@ -27,9 +27,11 @@ export function advanceOcean(ocean, flow, hours=24) {
   const { width,height,faces,steps }=flow;
   const { layer,upper,lower,east,south,heat,velocity }=ocean;
   const n=width*height, dx=span/width;
-  const dUpper=new Float64Array(n), dLower=new Float64Array(n), net=new Float64Array(n);
-  const start=upper.slice();
-  const targetX=new Float64Array(n), targetY=new Float64Array(n);
+  const scratch=ocean.work ??=Array.from({length:6},()=>new Float64Array(n));
+  const [dUpper,dLower,net,start,targetX,targetY]=scratch;
+  start.set(upper);
+  targetX.fill(0);
+  targetY.fill(0);
   const speedScale=drift*dx*steps/(flow.hours ?? 24);
   let maxSpeed=0;
   for(let k=0;k<n;k++){

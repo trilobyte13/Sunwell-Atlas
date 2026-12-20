@@ -97,7 +97,7 @@ test('moisture persists aloft, precipitates inland and balances at the closed ed
   assert(m.energy.released>0 && m.energy.stored!==0);
   assert(m.energy.relativeError<1e-5);
   near(m.energy.oceanDrift,0);
-  near(m.energy.airStorage+m.energy.airEmission,m.energy.released+m.energy.sensible);
+  near(m.energy.airStorage+m.energy.airEmission,m.energy.released+m.energy.sensible+m.energy.frozen);
   near(m.energy.evaporated,m.energy.released+m.energy.vaporStorage,0.0001);
   near(sum(m.sky.dry)/m.sky.dry.length,m.sky.pressure);
   near(sum(m.sky.local)/m.sky.local.length,m.sky.totalPressure);

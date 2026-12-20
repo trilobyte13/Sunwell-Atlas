@@ -12,6 +12,7 @@ export const maps = {
   high: ['Upper wind', [], 'The return flow rises above terrain. The dashed line compares the two sources.'],
   ocean: ['Ocean currents', [['#102435','Still'],['#22788d','0.1 mph'],['#46c7b6','0.2 mph'],['#efd782','0.3+ mph'],[ice,'Ice'],[land,'Land'],[steam,'Boiling']],
     'Arrows show surface drift. Select open sea to see the daily heat gain or loss from currents.'],
+  water: ['Watersheds', [], 'Surface water and snow'],
   pressure: ['Pressure', [['#8e5680','−5 hPa'],['#182f45','Mean'],['#63bbd0','+5 hPa']],
     'Thermal pressure differences at a common elevation drive the winds. Local readings also include terrain and airborne water.'],
   cloud: ['Clouds', [['#102236','Clear'],['#39637d','33%'],['#86adbf','67%'],['#f4f9fa','Overcast']],

@@ -4,6 +4,8 @@
 
 Set **Weather run** to 2, 7, 30 or 90 days. The two-day default keeps playback quick. The longer settings test whether an apparent wet or dry patch persists. On **Clouds** or **Rain & snow**, switch between **Last day** and **Daily average**. The average includes the initially dry day. The bars show each day’s precipitation at the selected point. Click a bar or use the slider to read it without changing the map. Day and night temperatures are the two half-day endpoints. Local pressure, winds and currents are end-of-run diagnostics.
 
+For rivers, choose **Twin suns → Watersheds → West · 3×** and run seven weather days. Switch to **West cools → East · 3×** to compare a larger island. Soil colors indicate relative saturation. Channel widths encode the last day's mean discharge. Pond markers indicate water held in depressions. Click a cell or use the arrow keys to trace the active downstream route. The land water balance always covers both wells, even when zoomed.
+
 **Play** advances the study by 5,000 years after each completed map. Pause holds the current frame, including an outstanding calculation. At the last year, Play starts a new run. The full atlas also has playback whenever Evolve is on. It uses the + button’s interval and stops at the end of the visible range. A single Undo returns to the year before playback.
 
 The study is independent of the v8 worker and save format. It explores one 336 × 210 mile region at three miles per cell. Its two illustrative 1.5-mile, 3,000 K sources have prescribed histories. West begins at 5,000 years and goes dark by 255,000. East begins at 65,000. Neither birth depends on being above water.
@@ -44,17 +46,34 @@ Vapor above saturation forms moving clouds. Condensate falls out over a two-hour
 
 A failure in the earlier model left vapor above the West shoreline uncondensed. A fixed ceiling on upper temperature produced nearly uniform moisture capacity where the coast cooled. The regression test visits the 15–85°F land west of center at 160,000 years and checks for warm rain, cold snow and a mixed transition. A separate unsaturated case guards against making precipitation automatic.
 
-The CPU reference and GPU compute shader advance the same four fields in mm of liquid water. They track lower vapor, upper vapor, suspended cloud water and accumulated precipitation. A signed flux shared across each cell border prevents double-counting. Substeps limit the largest combined outgoing fraction to 0.8. At the closed edges, the initial airborne water plus evaporation must equal the final airborne water plus precipitation. The surface counter resets after each 12-hour interval. The two half-day deposits are classified separately and then added to form the daily record. The GPU keeps its work buffers between intervals and returns moisture and phase-change data together. A failed acceleration step is repeated on the CPU with the last valid state.
+The CPU reference and GPU compute shader advance the same four fields in mm of liquid water. They track lower vapor, upper vapor, suspended cloud water and accumulated precipitation. A signed flux shared across each cell border prevents double-counting. Substeps limit the largest combined outgoing fraction to 0.8. At the closed edges, the initial airborne water plus evaporation must equal the final airborne water plus precipitation. The surface counter resets after each 12-hour interval. The two half-day deposits are classified separately and then added to form the daily record. The GPU keeps its work buffers between intervals and returns moisture, phase-change diagnostics and atmospheric heat together. The heat kernel starts from the moisture result and shares one submission and readback with it. The reference CPU path uses the same exchange law. A failed acceleration step is repeated on the CPU with the last valid state.
 
 ### Energy and time
 
 Every weather day has two 12-hour intervals. The two emitters share the same illustrative clock. Daylight uses twice the daily mean incoming radiation and darkness uses zero. Basal and geothermal heat continue through both intervals. For modeled cloud cover, suspended water of 0.2 mm yields 50% cover. The mean cover during each interval affects the next interval. At full cover the model reflects an additional 44% of the available shortwave energy and reduces effective infrared emissivity by 16%. The [two radiative effects of clouds](https://science.nasa.gov/earth/earth-observatory/clouds-and-radiation/) are well established. Those particular coefficients and the shared clock are experimental.
 
-The surface solve balances heating, radiation, evaporation and heat stored in a finite slab. A phase reservoir accounts for energy at the water freezing point while retaining the original ice and ocean masks. The surface marks water as boiling if it boiled in either half of the final day. A local supply caps evaporation. Rain and snow are accounted for as deposits. The experiment has no runoff back to the sea, changing shorelines within a weather run or plant uptake.
+The surface solve balances heating, radiation, evaporation and heat stored in a finite slab. A phase reservoir accounts for energy at the water freezing point while retaining the original ice and ocean masks. The surface marks water as boiling if it boiled in either half of the final day. A local supply caps evaporation. Land can lose water back to the atmosphere through evaporation. Snowfall releases freezing heat to the air, and snowmelt takes heat from the ground before liquid water evaporates. Shorelines stay fixed during a weather run. Plant uptake and changes to ocean salinity are outside this experiment.
 
 Condensation heats the air where clouds form. Falling drops that evaporate cool it. Elevated land supplies sensible heat left after the lapse adjustment. Opposing winds exchange heat anomalies between neighboring air columns. Their net radiative loss relaxes on a two-day timescale. Each half-day checks absorbed radiation and geothermal input against outgoing radiation and changes in surface, ocean, atmospheric and vapor energy. The model rejects non-finite results and relative water or energy errors above 0.02%.
 
 Each geological date replays a weather run from its own equilibrium estimate. Air motion, heat, ocean momentum, vapor and clouds persist **within** the run. An airless frozen origin uses the same equilibrium for every day. A 5,000-year jump reinitializes the weather so the same date is reproducible when scrubbing or playing. Even a 90-day experiment uses repeating illumination and fixed geology. It does not establish annual rainfall, seasonality or vegetation.
+
+### Catchments and freshwater
+
+Each weather run starts with empty land stores and a finite marine inventory. The model updates these every half-day.
+
+- Snow accumulates as liquid equivalent. Positive energy available above freezing first melts snow at 334 kJ/kg. A wet fraction of land then evaporates from ponds and near-surface soil, limited by available water and heat.
+- Rain and meltwater infiltrate according to temperature and available soil space. Steeper slopes hold less than the nominal 150 mm capacity. Recharge builds a groundwater store that feeds base flow on a 25-day response time. [USGS on infiltration and base flow](https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle) describes the process. The rates are illustrative.
+- A [priority flood](https://arxiv.org/abs/1511.04463) finds spill elevations and routes over flats from the coastline inland. Water moves along an eight-neighbor network, favoring the steepest drop. Travel time depends on slope and reach length. Connected cells below a common spill elevation share pond volume. The water level rises from the basin floor, with only the excess crossing the sill. Channels represent cell-scale drainage. The lines and pond symbols are schematic at this resolution.
+- Rain over the sea and river discharge refill the marine supply. A land balance checks precipitation against soil, groundwater, channels, ponds, snow, evaporation and freshwater return. The coupled check compares marine losses with direct deposition over the sea, runoff, airborne water and land storage. All volumes use the grid cell area.
+
+The **30-year ice potential** layer asks what would happen if this run's snowfall and available melt energy repeated without seasonal variation. [Glacial ice develops over years of accumulation](https://www.usgs.gov/water-science-school/science/glaciers-things-know). This estimate reserves three annual layers, then converts older compacting snow to ice on a seven-year timescale at 917 kg/m³. It is a sensitivity estimate, excluded from the live water budget. The simulation omits ice flow, calving, glacial erosion, lake freezing and subgrid channels. The short weather run and fixed illumination limit its predictive value.
+
+### Runtime and scale
+
+The worker retains one forward geological checkpoint. Advancing time reuses earlier rock and thermal evolution. Going back or changing terrain inputs forces a fresh replay. Output buffers are independent so transferring them to the renderer cannot corrupt the checkpoint. Repeated weather steps reuse working arrays. Only land cells participate in channel routing. The GPU keeps the repeated atmospheric moisture and heat dispatches together. The CPU retains the sparse drainage network, finite reservoirs and the independent water and energy checks.
+
+The direct radiation calculation now evaluates one source at a time. With many identical-height sources exactly on grid centers it shares one radial table. Off-grid sources use their true locations. The source benchmark tests 400 emitters over 40,000 cells against direct summation. Work still scales with the number of active emitters times the number of illuminated cells. Origins remains a two-well model. Performance for full climate evolution across hundreds of stars has yet to be established.
 
 ## Reproducible comparisons
 
@@ -73,12 +92,18 @@ npm run build
 npm run check
 npm run test:atlas
 node scripts/test-origins-browser.cjs --require-gpu
+node scripts/benchmark-origins.mjs
+node scripts/benchmark-sources.mjs
 ```
+
+The browser benchmark compares CPU, GPU moisture alone and GPU moisture plus heat after warm-up. It measures worker time excluding rendering. The default is three repetitions. For a historical comparison, supply a path to a saved baseline.html and one to the current origins.html. The separate Node benchmark covers only the lighting field.
 
 Run the browser test without the last flag to allow software fallback. Set `ATLAS_BROWSER` to another installed Chromium channel if needed. Hardware tests should see a WebGPU backend in both the test output and the footer. The default test browser is Edge. Compare first use and warm execution separately.
 
 - [Geology](../src/origins/geology.mjs) owns sites, crust, cooling, hillslopes and the sea-level solve.
 - [Atmosphere](../src/origins/atmosphere.mjs) owns the initial radiation, frost and phase estimates. [Winds](../src/origins/winds.mjs) computes pressure differences, velocities and vertical transfer rates.
+- [Radiation](../src/origins/radiation.mjs) sums direct heating from the wells.
+- [Drainage](../src/origins/drainage.mjs) builds spill paths and basin geometry. [Hydrology](../src/origins/hydrology.mjs) owns land water and freshwater return. [Watershed maps](../src/origins/rivermap.mjs) show the catchments.
 - [Ocean](../src/origins/ocean.mjs) advances currents and layer heat. [Energy](../src/origins/energy.mjs) handles surface exchange, atmospheric heat and the budget check.
 - [Transport](../src/origins/transport.mjs) is the reference for [WGSL](../src/origins/transport.wgsl). Update them together. [GPU resources](../src/origins/gpu.mjs) stay outside the numerical model.
 - [Model](../src/origins/model.mjs) validates inputs. [Weather](../src/origins/weather.mjs) coordinates the coupled intervals, output budgets and daily series. [Worker](../src/origins/worker.mjs) isolates compute from the UI. The controller replaces obsolete work and ignores stale results.

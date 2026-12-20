@@ -1,32 +1,54 @@
 // Water equivalents in mm. Each pixel holds lower vapor, upper vapor,
 // suspended condensate, and accumulated surface precipitation.
-export function transportCPU({ width, height, faces, params, steps, fallout, initial, sink, hours, exchange }) {
+export function transportCPU({ width, height, faces, params, steps, fallout, initial, sink, hours, exchange, work={} }) {
   const row = width * 4, dt=(hours ?? 24)/steps;
-  let current = new Float32Array(width * height * 4), next = current.slice();
-  if (initial) current.set(initial);
-  function advect(i, channel) {
-    const f = i + (channel === 0 ? 0 : 2);
-    const at = i + channel;
-    const self = current[at];
-    const e = faces[f], s = faces[f+1];
-    const w = i % row ? faces[f-4] : 0;
-    const n = i >= row ? faces[f-row+1] : 0;
-    return self
-      - e * (e < 0 ? current[at+4] : self)
-      - s * (s < 0 ? current[at+row] : self)
-      + w * (w > 0 ? current[at-4] : self)
-      + n * (n > 0 ? current[at-row] : self);
-  }
-  for (let step = 0; step < steps; step++) {
-    for (let i = 0; i < current.length; i += 4) {
-      const low = advect(i, 0) + params[i];
-      const aloft = advect(i, 1);
-      const lifted = low*params[i+3] - aloft*(sink?.[i/4] ?? 0);
+  // Keep the initial field intact for the post-step budget check.
+  const pool=work.water ??=Array.from({length:3},()=>new Float32Array(width*height*4));
+  let current=initial ?? pool[0];
+  const a=current===pool[0]?pool[2]:pool[0];
+  const b=current===pool[1]?pool[2]:pool[1];
+  let next=a;
+  const down=sink ?? new Float32Array(width*height);
+  for (let step=0;step<steps;step++) {
+    for (let i=0;i<current.length;i+=4) {
+      // Gather each face once for all three advected fields. Preserve
+      // the shader's arithmetic order so CPU recovery stays reproducible.
+      let low=current[i], aloft=current[i+1], cloudIn=current[i+2];
+      if (i%row!==row-4) {
+        const u=faces[i], v=faces[i+2];
+        const j=v<0 ? i+4 : i;
+        low-=u*(u<0 ? current[i+4] : current[i]);
+        aloft-=v*current[j+1];
+        cloudIn-=v*current[j+2];
+      }
+      if (i<current.length-row) {
+        const u=faces[i+1], v=faces[i+3];
+        const j=v<0 ? i+row : i;
+        low-=u*(u<0 ? current[i+row] : current[i]);
+        aloft-=v*current[j+1];
+        cloudIn-=v*current[j+2];
+      }
+      if (i%row!==0) {
+        const u=faces[i-4], v=faces[i-2];
+        const j=v>0 ? i-4 : i;
+        low+=u*(u>0 ? current[i-4] : current[i]);
+        aloft+=v*current[j+1];
+        cloudIn+=v*current[j+2];
+      }
+      if (i>=row) {
+        const u=faces[i-row+1], v=faces[i-row+3];
+        const j=v>0 ? i-row : i;
+        low+=u*(u>0 ? current[i-row] : current[i]);
+        aloft+=v*current[j+1];
+        cloudIn+=v*current[j+2];
+      }
+      low+=params[i];
+      const lifted = low*params[i+3] - aloft*down[i/4];
       const upper = aloft + lifted;
       const lowExcess = Math.max(0, low - lifted - params[i+1]);
       const upperExcess = Math.max(0, upper - params[i+2]);
       const condensed = upperExcess + lowExcess;
-      const cloud = advect(i, 2) + condensed;
+      const cloud = cloudIn + condensed;
       const falling = fallout * cloud;
       const vapor = low - lifted - lowExcess;
       // A dry subcloud layer intercepts small drops first. Heavier
@@ -44,7 +66,8 @@ export function transportCPU({ width, height, faces, params, steps, fallout, ini
       next[i+2] = cloud - falling;
       next[i+3] = current[i+3] + (falling - virga);
     }
-    [current, next] = [next, current];
+    current=next;
+    next=next===a?b:a;
   }
   return current;
 }

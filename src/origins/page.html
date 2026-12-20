@@ -48,12 +48,32 @@
         <span id="periodLabel"></span>
       </div>
       <div class="modes" id="modes" role="group" aria-label="Map layer"></div>
+      <div class="weatherBar waterBar" id="waterBar" hidden>
+        <label>Area
+          <select id="focusWater">
+            <option value="west">West · 3×</option><option value="east">East · 3×</option>
+            <option value="all">Both wells</option>
+          </select>
+        </label>
+        <label>Layer
+          <select id="waterLayer">
+            <option value="rivers">Rivers &amp; lakes</option>
+            <option value="snow">Snowpack</option>
+            <option value="ice">30-year ice potential</option>
+          </select>
+        </label>
+      </div>
       <div class="sheet">
         <canvas id="map" tabindex="0" width="1344" height="840" aria-label="Two-well survey. Click or use arrow keys to inspect the surface."></canvas>
         <div class="badge" id="busy" role="status">Calculating…</div>
       </div>
       <div class="key" id="key"></div>
       <p id="caption"></p>
+      <section id="waterReport" hidden>
+        <div class="row"><h2>Land water balance</h2><small id="waterSpan"></small></div>
+        <div class="metrics" id="waterTotals"></div>
+        <p>Volumes cover all land in the survey. Flow at the selected point is the final day's average.</p>
+      </section>
       <section id="record" aria-label="Daily precipitation at the selected point" hidden>
         <div class="row"><h2>Daily precipitation</h2><span id="total"></span></div>
         <div class="plot"><canvas id="bars" width="1200" height="108" aria-label="Daily rain and snow as liquid water"></canvas></div>
@@ -101,9 +121,12 @@
   <p>On Rain &amp; snow or Clouds, compare the final day with the average of every day, including startup. Click a point to inspect daily precipitation there. The chart slider reads a single day without changing the map. Snow is measured as millimeters of liquid water.</p>
   <h3>Winds and precipitation</h3>
   <p>Surface air accelerates toward warm thermal lows. Upper winds return in the opposite direction. The dashed line compares the two sources. It does not determine wind or rainfall. Air rises over slopes and converging winds. Air descending on the lee side can dry out. Virga is precipitation that evaporates on its way down and cools the air.</p>
+  <h3>Watersheds</h3>
+  <p>Rain and meltwater soak into soil or run downhill. Groundwater seeps into rivers, depressions fill to their spillways and freshwater eventually rejoins the ocean. Dots show ponded cells. The gold line follows active flow from the sample. The soil colors show the fraction of local storage occupied. Snowpack uses liquid equivalent.</p>
+  <p>Ice potential repeats this weather's snow and melt balance for 30 years. It assumes no seasonal changes or glacier movement. This estimate is separate from the water balance. A short cold spell can exaggerate long-term accumulation.</p>
   <h3>Ocean currents</h3>
   <p>Surface winds drive water through open channels. A deeper return flow carries heat back. The sample shows how much heat currents added to or removed from the upper layer, averaged over the day. Ice, boiling water and shoals under two meters deep block this simplified flow.</p>
-  <p>Rock evolves in 5,000-year steps. Water depth uses a fixed inventory across a common sea level. Ice and CO₂ partition are equilibrium estimates. The short weather run keeps the initial ice and current boundaries fixed. The model omits long-term runoff, seasons and vegetation. The full atlas retains those existing maps and saves.</p>
+  <p>Rock evolves in 5,000-year steps. Water depth uses a fixed inventory across a common sea level. Ice and CO₂ partition are equilibrium estimates. The short weather run keeps the initial ice and current boundaries fixed. Runoff and soil moisture persist through the weather run. Each geological date starts afresh. Seasons and vegetation are outside this study. The full atlas retains those existing maps and saves.</p>
 </dialog>
 <script>/* SCRIPT */</script>
 </body>

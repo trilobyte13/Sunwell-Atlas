@@ -1,6 +1,7 @@
 import { precipitation } from './atmosphere.mjs';
-import { surfaceStep, finishStep, thermalStart } from './energy.mjs';
+import { surfaceStep, finishStep, thermalStart, heatInput, validateHeat } from './energy.mjs';
 import { circulation, moistureRates } from './winds.mjs';
+import { landStart, landStep, landSummary } from './hydrology.mjs';
 import { oceanStart } from './ocean.mjs';
 import { budget, transportCPU } from './transport.mjs';
 
@@ -15,16 +16,21 @@ export function checkState(state, evaporation, initial) {
 
 function initializeExchange(flow) {
   // Per column: downward fraction, condensation, virga, integrated cloud cover.
-  const field=new Float32Array(flow.params.length);
+  const field=flow.work.exchange ??=new Float32Array(flow.params.length);
+  field.fill(0);
   for (let k=0;k<flow.sink.length;k++) field[4*k]=flow.sink[k];
   flow.exchange=field;
 }
 
-async function moveWater(run,flow,accelerator) {
+async function moveWater(run,flow,accelerator,surface) {
   const {sky}=run;
   initializeExchange(flow);
   if (accelerator && sky.gasFraction && !run.fallback) {
     try {
+      if (accelerator.heat) {
+        run.thermalInput??=new Float32Array(flow.params.length);
+        flow.heatInput=heatInput(sky,flow,surface,run.thermalInput);
+      }
       const result=await accelerator(flow);
       const water=checkState(result.state,sky.evaporation,flow.initial);
       let net=0;
@@ -38,6 +44,10 @@ async function moveWater(run,flow,accelerator) {
       // A lost device may return valid-looking zeros for the heat buffer.
       if (!Number.isFinite(net) || Math.abs(net)>0.0002*Math.max(1,water.source+water.carried))
         throw Error('Invalid cloud exchange');
+      if (flow.heatInput) {
+        validateHeat(sky,flow,surface,result.state,result.mixed);
+        flow.mixed=result.mixed;
+      }
       run.backend='WebGPU · '+result.name;
       return {state:result.state,water};
     } catch (error) {
@@ -56,10 +66,15 @@ function fields(n) {
 }
 
 function recordHalf(day,run,flow,state,light) {
-  const {sky,ocean}=run;
+  const {sky,ocean,land,thermal,ground,marine}=run;
   const {rain,snow}=precipitation(sky,state);
   (light ? day.daylight : day.night).set(sky.temperature);
   for (let k=0;k<rain.length;k++) {
+    if (ground.z[k]<0) {
+      marine.drawn+=sky.evaporation[k];
+      marine.direct+=state[4*k+3];
+      thermal.supply[k]+=state[4*k+3];
+    }
     day.rain[k]+=rain[k];
     day.snow[k]+=snow[k];
     day.temperature[k]+=0.5*sky.temperature[k];
@@ -68,6 +83,7 @@ function recordHalf(day,run,flow,state,light) {
     day.evaporation[k]+=sky.evaporation[k];
     day.heat[k]+=0.5*ocean.heat[k];
   }
+  landStep(land,ground,thermal.supply,rain,snow,sky.temperature);
 }
 
 // Each geological snapshot starts cold and dry. Within a run only surface
@@ -75,16 +91,22 @@ function recordHalf(day,run,flow,state,light) {
 export async function runWeather({s,ground,sky,flow},accelerator,progress) {
   const n=ground.z.length, ocean=oceanStart(ground,sky);
   const thermal=thermalStart(ground,sky,ocean);
-  const run={s,ground,sky,ocean,backend:'CPU',fallback:''};
+  const land=landStart(ground,s.width);
+  const marine={drawn:0,direct:0};
+  const snowFraction=new Float32Array(n);
+  const run={s,ground,sky,ocean,land,marine,thermal,backend:'CPU',fallback:''};
   const mean=fields(n), day=fields(n);
   const daily=new Float32Array(n*s.days);
   const totals={source:0,precipitation:0,maxWaterError:0,maxEnergyError:0};
+  const work={};
   let state,water,energy;
   // A dark, airless surface is at basal equilibrium. Further days have
   // identical temperatures and zero precipitation in every cell.
   const iterations=!sky.pressure && sky.incident.every(q=>q===0) ? 1 : s.days;
   const boiling=new Uint8Array(n);
   for (let d=0;d<iterations;d++) {
+    land.flow.fill(0);
+    land.lastReturn=0;
     for (const key of metrics) day[key].fill(0);
     let source=0, deposited=0, carried=0;
     energy={};
@@ -94,9 +116,13 @@ export async function runWeather({s,ground,sky,flow},accelerator,progress) {
         flow=circulation(s,ground,sky,flow);
         flow.initial=state;
       }
-      const surface=surfaceStep(ground,sky,ocean,flow,thermal,light);
+      flow.work=work;
+      const surface=surfaceStep(ground,sky,ocean,flow,thermal,light,land);
+      for (const k of land.network.land)
+        snowFraction[k]=Math.max(0,Math.min(1,(275.15-sky.temperature[k])/3));
+      flow.snowFraction=snowFraction;
       Object.assign(flow,moistureRates(flow,ground,sky));
-      const result=await moveWater(run,flow,accelerator);
+      const result=await moveWater(run,flow,accelerator,surface);
       state=result.state;
       const heat=finishStep(sky,flow,state,surface);
       for (const key of Object.keys(heat))
@@ -130,7 +156,8 @@ export async function runWeather({s,ground,sky,flow},accelerator,progress) {
   const {heat,...summary}=day;
   Object.assign(sky,summary,{boiling});
   const {velocity,dominance,steps,vertical}=flow;
-  return {s,ground,sky,velocity,dominance,steps,vertical,state,water,energy,
+  const hydrology=landSummary(land,s.days,{...marine,airborne:water.airborne});
+  return {s,ground,sky,velocity,dominance,steps,vertical,state,water,energy,hydrology,
     weather:{mean,daily,totals}, ocean:{velocity:ocean.velocity,heat},
     backend:run.backend,fallback:run.fallback};
 }
