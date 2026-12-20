@@ -1,7 +1,7 @@
 // Water equivalents in mm. Each pixel holds lower vapor, upper vapor,
 // suspended condensate, and accumulated surface precipitation.
-export function transportCPU({ width, height, faces, params, steps, fallout, initial, condensation }) {
-  const row = width * 4;
+export function transportCPU({ width, height, faces, params, steps, fallout, initial, sink, hours, exchange }) {
+  const row = width * 4, dt=(hours ?? 24)/steps;
   let current = new Float32Array(width * height * 4), next = current.slice();
   if (initial) current.set(initial);
   function advect(i, channel) {
@@ -20,17 +20,29 @@ export function transportCPU({ width, height, faces, params, steps, fallout, ini
   for (let step = 0; step < steps; step++) {
     for (let i = 0; i < current.length; i += 4) {
       const low = advect(i, 0) + params[i];
-      const lifted = low * params[i+3];
-      const upper = advect(i, 1) + lifted;
+      const aloft = advect(i, 1);
+      const lifted = low*params[i+3] - aloft*(sink?.[i/4] ?? 0);
+      const upper = aloft + lifted;
       const lowExcess = Math.max(0, low - lifted - params[i+1]);
       const upperExcess = Math.max(0, upper - params[i+2]);
-      if (condensation) condensation[i/4] += lowExcess + upperExcess;
-      const cloud = advect(i, 2) + upperExcess + lowExcess;
-      const rain = fallout * cloud;
-      next[i] = low - lifted - lowExcess;
+      const condensed = upperExcess + lowExcess;
+      const cloud = advect(i, 2) + condensed;
+      const falling = fallout * cloud;
+      const vapor = low - lifted - lowExcess;
+      // A dry subcloud layer intercepts small drops first. Heavier
+      // showers can outlast that deficit. Virga returns vapor and cools air.
+      const missing = Math.max(0, params[i+1] - vapor);
+      const dry = missing / Math.max(0.001, params[i+1]);
+      const virga = Math.min(falling, missing, dry*0.55*falling + missing*0.0006*dt);
+      if (exchange) {
+        exchange[i+1] += condensed;
+        exchange[i+2] += virga;
+        exchange[i+3] += cloud/(cloud+0.2);
+      }
+      next[i] = vapor + virga;
       next[i+1] = upper - upperExcess;
-      next[i+2] = cloud - rain;
-      next[i+3] = current[i+3] + rain;
+      next[i+2] = cloud - falling;
+      next[i+3] = current[i+3] + (falling - virga);
     }
     [current, next] = [next, current];
   }

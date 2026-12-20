@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { defaults, coordinates, evolve, weather, tension, waterLevel } from '../src/origins/geology.mjs';
-import { mixHeat } from '../src/origins/energy.mjs';
+import { circulation, moistureRates } from '../src/origins/winds.mjs';
+import { mixHeat, cloudFlux } from '../src/origins/energy.mjs';
 import { advanceOcean, oceanContent, oceanStart } from '../src/origins/ocean.mjs';
 import { dryPressure, saturation, precipitation, waterBalance, carbonFraction, boilingPoint } from '../src/origins/atmosphere.mjs';
 import { checkState, prepare, simulate, validate } from '../src/origins/model.mjs';
@@ -14,7 +15,10 @@ function near(x, y, tol = 1e-5) {
 const sum = a => a.reduce((x,y) => x+y,0);
 
 test('origin has buried liquid everywhere, all carbon frozen, no wind or exposed land', async () => {
-  const m = await simulate({ age: 0 });
+  const m = await simulate({ age: 0, days:90 });
+  assert.equal(m.weather.daily.length,90*m.ground.z.length);
+  assert.equal(sum(m.weather.daily),0);
+  assert.deepEqual(m.sky.temperature,m.weather.mean.temperature);
   assert(m.ground.depth.every((d,k) => d > 0.917*m.sky.ice[k]));
   assert(m.sky.ice.every(i => i>2000 && i<2200));
   assert(m.sky.frost.every(x=>x===9000));
@@ -93,7 +97,7 @@ test('moisture persists aloft, precipitates inland and balances at the closed ed
   assert(m.energy.released>0 && m.energy.stored!==0);
   assert(m.energy.relativeError<1e-5);
   near(m.energy.oceanDrift,0);
-  near(m.energy.airStorage,m.energy.released+m.energy.sensible);
+  near(m.energy.airStorage+m.energy.airEmission,m.energy.released+m.energy.sensible);
   near(m.energy.evaporated,m.energy.released+m.energy.vaporStorage,0.0001);
   near(sum(m.sky.dry)/m.sky.dry.length,m.sky.pressure);
   near(sum(m.sky.local)/m.sky.local.length,m.sky.totalPressure);
@@ -116,7 +120,11 @@ test('moisture persists aloft, precipitates inland and balances at the closed ed
   assert(land.filter(p=>p.t>=36 && p.rain>0.01).length>40);
   assert(land.filter(p=>p.t<30 && p.snow>0.01).length>15);
   assert(land.some(p=>p.snow>0 && p.rain>0));
+  assert(m.sky.virga.some(x=>x>0));
+  assert(m.sky.cloud.some(x=>x>0) && m.sky.cloud.every(x=>x>=0 && x<=1));
+  assert(m.weather.totals.maxEnergyError<1e-5 && m.weather.totals.maxWaterError<1e-5);
   const shore=28*m.s.width+35;
+  assert(m.sky.daylight[shore]>m.sky.night[shore]);
   assert(m.sky.rain[shore]>0.1 && !m.sky.snow[shore]);
   assert(m.ocean.heat.some(q=>q>0) && m.ocean.heat.some(q=>q<0));
   assert(m.ocean.velocity.every((v,i)=>!v||m.ground.z[i>>1]<0));
@@ -197,4 +205,132 @@ test('unavailable or corrupt GPU output falls back to the same reference solver'
   assert.throws(()=>checkState(Float32Array.of(-1,0,0,0),[1]));
   assert.throws(()=>validate({age:19}));
   assert.throws(()=>validate({ratio:NaN}));
+  for (const days of [0,1.5,91,Infinity]) assert.throws(()=>validate({days}));
+});
+
+test('winds follow pressure even when well strengths stay fixed, with a slower near-surface flow over ridges',()=>{
+  const {s,sky,ground}=prepare(small);
+  ground.z.fill(0);
+  const center=15*s.width+24;
+  function gradient(direction) {
+    for (let k=0;k<ground.z.length;k++)
+      sky.temperature[k]=280+direction*(k%s.width-24);
+    return circulation(s,ground,sky);
+  }
+  const a=gradient(1);
+  assert(a.wind[center*4]>0 && a.wind[center*4+2]<0);
+  assert(sky.anomaly[center]>sky.anomaly[center+1]);
+  const b=gradient(-1);
+  near(a.wind[center*4],-b.wind[center*4],0.02);
+  const lag=circulation(s,ground,sky,a,1);
+  assert(lag.wind[center*4]>0 && lag.wind[center*4]<a.wind[center*4]);
+  ground.z[center+1]=2500;
+  const ridge=gradient(-1);
+  assert(Math.abs(ridge.wind[center*4])<0.1*Math.abs(b.wind[center*4]));
+  assert(Math.abs(ridge.wind[center*4+2])>0.6*Math.abs(b.wind[center*4+2]));
+  near(sum(sky.dry)/ground.z.length,sky.pressure);
+  sky.temperature.fill(260);
+  assert(circulation(s,ground,sky).wind.every(x=>Math.abs(x)<1e-8));
+});
+
+test('clouds shade the day, reduce nighttime emission and leave basal heat intact',()=>{
+  const clear=cloudFlux(1,300,0.85,0,2), cloudy=cloudFlux(1,300,0.85,1,2);
+  assert(cloudy.incoming<clear.incoming);
+  const night=cloudFlux(1,300,0.85,1,0);
+  assert.equal(night.incoming,1);
+  assert(night.outgoing<cloudFlux(1,300,0.85,0,0).outgoing);
+  near((clear.incoming+night.incoming)/2,301);
+});
+
+test('falling water evaporates in dry lower air and reaches a saturated surface',()=>{
+  function fall(vapor) {
+    const exchange=new Float32Array(4);
+    const out=transportCPU({width:1,height:1,steps:1,hours:1,
+      initial:Float32Array.of(vapor,0,0.01,0),params:Float32Array.of(0,20,5,0),
+      faces:new Float32Array(4),fallout:1,exchange});
+    near(sum(out),vapor+0.01);
+    near(exchange[2]+out[3],0.01);
+    return out;
+  }
+  near(fall(0)[3],0);
+  near(fall(20)[3],0.01);
+});
+
+// Send identical moist air into a flat control and a 2,600 m ridge.
+function ridgeRain(mountain) {
+  const width=56, n=width*3;
+  const wind=new Float32Array(4*n), steps=96, hours=12;
+  const z=new Float32Array(n), initial=new Float32Array(4*n);
+  for (let k=0;k<n;k++) {
+    const x=k%width;
+    if (x<width-1) {
+      wind[4*k]=12;
+      wind[4*k+2]=-15;
+    }
+    if (x<24) initial[4*k]=9;
+    z[k]=mountain*Math.max(0,1-Math.abs(x-27)/5);
+  }
+  const flow={width,height:3,steps,hours,wind,initial,
+    faces:Float32Array.from(wind,v=>v*hours/(steps*6))};
+  const sky={temperature:new Float32Array(n).fill(292),local:new Float32Array(n).fill(50000),
+    evaporation:new Float32Array(n),airWarming:new Float32Array(n)};
+  Object.assign(flow,moistureRates(flow,{z},sky));
+  const state=transportCPU(flow);
+  function amount(lo,hi) {
+    let total=0;
+    for(let x=lo;x<hi;x++) total+=state[(width+x)*4+3];
+    return total;
+  }
+  return {windward:amount(16,27),lee:amount(28,39),
+    rising:flow.vertical[width+24], sinking:flow.vertical[width+29]};
+}
+
+test('windward uplift produces a measurable rain shadow relative to a flat control',()=>{
+  const flat=ridgeRain(0), ridge=ridgeRain(2600);
+  assert(ridge.rising>0 && ridge.sinking<0);
+  assert(ridge.windward>flat.windward && ridge.lee<flat.lee);
+});
+
+test('each longer run preserves its shorter prefix and the daily record closes the water budget',async()=>{
+  const short=await simulate({...small,days:2});
+  const seen=[];
+  const week=await simulate({...small,days:7},null,(day,days)=>seen.push([day,days]));
+  assert.deepEqual(seen,Array.from({length:7},(_,i)=>[i+1,7]));
+  const {daily,mean,totals}=week.weather, n=week.ground.z.length;
+  assert.deepEqual(short.weather.daily,daily.slice(0,2*n));
+  assert(totals.relativeError<1e-5 && totals.maxEnergyError<1e-5);
+  near(sum(daily),totals.precipitation,0.001);
+  for(let k=0;k<n;k++) {
+    let p=0;
+    for(let d=0;d<7;d++) p+=daily[d*n+k];
+    near(p/7,mean.rain[k]+mean.snow[k]);
+    near(daily[6*n+k],week.state[k*4+3]);
+  }
+  assert(week.water.carried>0);
+  assert(week.sky.airWarming.some(v=>v>0));
+  assert(week.sky.temperature.some((v,k)=>Math.abs(v-short.sky.temperature[k])>0.5));
+});
+
+test('an interrupted accelerator resumes on the CPU without losing the preceding days', async()=>{
+  let calls=0;
+  const recovered=await simulate({...small,days:4},async flow=>{
+    if (++calls===4) {
+      flow.exchange.fill(NaN);
+      throw Error('device lost mid-run');
+    }
+    return {state:transportCPU(flow),name:'reference'};
+  });
+  assert.equal(calls,4);
+  assert.equal(recovered.backend,'CPU');
+  assert.equal(recovered.fallback,'device lost mid-run');
+  const cpu=await simulate({...small,days:4});
+  assert.deepEqual(recovered.weather.daily,cpu.weather.daily);
+});
+
+test('a long run remains finite and conservative at the limits of power and spacing',async()=>{
+  const m=await simulate({...small,width:32,height:20,ratio:2,separation:60,days:90});
+  assert(m.state.every(Number.isFinite));
+  assert(m.sky.temperature.every(x=>Number.isFinite(x)&&x>0));
+  assert(m.weather.totals.maxWaterError<0.00002);
+  assert(m.weather.totals.maxEnergyError<0.00002);
 });

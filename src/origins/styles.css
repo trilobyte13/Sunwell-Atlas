@@ -30,6 +30,18 @@ small{color:var(--soft);font-size:11px;letter-spacing:1.05px;text-transform:uppe
 #play{flex:0 0 68px;font-size:13px;padding:5px;color:var(--gold);border-color:#926f42}
 .scrub input{min-width:0;flex:1}
 input[type=range]{width:100%;margin:4px 0}
+.weatherBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:10px 15px;border-bottom:1px solid var(--rule)}
+.weatherBar label{margin:0;gap:10px}
+.weatherBar select{cursor:pointer;color:var(--gold);background:#142c3a;border:1px solid #40616e;border-radius:6px;padding:6px 9px;font:inherit}
+.weatherBar button{padding:5px 9px;font-size:12px}
+#periodLabel{margin-left:auto;color:var(--soft);font-size:12px}
+#record{border-top:1px solid var(--rule);padding:14px 18px}
+#record .row{flex-wrap:wrap;font:12px system-ui}
+#record output{font-variant-numeric:tabular-nums}
+#total{color:var(--aqua)}
+.plot{margin:10px 0 5px;background:repeating-linear-gradient(to top,#31516466 0 1px,transparent 1px 25%);border-bottom:1px solid var(--rule)}
+#bars{width:100%;height:84px;display:block;cursor:crosshair}
+#recordDay{display:block}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:16px;align-items:start}
 .modes,.key{gap:5px;flex-wrap:wrap;padding:10px 14px}
 .modes button{padding:7px 9px}
@@ -51,9 +63,9 @@ h2{margin:0;font-size:19px}
 .metrics b{display:block;color:var(--aqua);font:21px Georgia,serif}
 .row,label{justify-content:space-between;gap:5px}
 .row small{font-size:10px}
-dl{display:grid;grid-template-columns:1fr auto;margin:10px 0 0;font-size:13px;row-gap:4px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);column-gap:6px;margin:10px 0 0;font-size:13px;row-gap:4px}
 dt{color:var(--soft)}
-dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+dd{overflow-wrap:anywhere;margin:0;text-align:right;font-variant-numeric:tabular-nums}
 label{font-size:13px;margin-top:9px}
 #reset{padding:2px}
 input[type=number]{width:90px;font-size:13px;padding:4px 7px}
@@ -69,6 +81,7 @@ dialog::backdrop{background:#030b12bc}
  aside section{border:0}.timeline{gap:10px}.era{min-width:138px}
 }
 @media(max-width:760px){
+ .weatherBar{padding:8px 11px;gap:7px}#periodLabel{margin-left:0}#record{padding:10px}#record small{font-size:9px}
  aside{grid-template-columns:1fr}aside section{border-bottom:1px solid var(--rule)}
  .timeline{display:block;padding:12px}.era{display:flex;justify-content:space-between;align-items:center}
  .stops button{font-size:12px;padding:6px}.modes{padding:7px}.modes button{flex:1 1 28%;padding:6px;font-size:12px}

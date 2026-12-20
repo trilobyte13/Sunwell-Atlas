@@ -30,7 +30,7 @@ export function advanceOcean(ocean, flow, hours=24) {
   const dUpper=new Float64Array(n), dLower=new Float64Array(n), net=new Float64Array(n);
   const start=upper.slice();
   const targetX=new Float64Array(n), targetY=new Float64Array(n);
-  const speedScale=drift*dx*steps/24;
+  const speedScale=drift*dx*steps/(flow.hours ?? 24);
   let maxSpeed=0;
   for(let k=0;k<n;k++){
     if(!layer[k]) continue;

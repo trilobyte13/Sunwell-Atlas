@@ -11,11 +11,13 @@ const fmt = (n, digits=0) => n.toLocaleString('en-US',{ maximumFractionDigits: d
 const pct = n => fmt(n*100,1) + '%';
 const f = t => fmt(1.8*t-459.67,1) + '°F';
 const waterText = mm => (mm>0 && mm<0.001 ? '&lt;0.001' : fmt(mm,3))+' mm';
-let playing=false, playTimer;
+let playing=false, playTimer, period='last';
+const hasRecord=()=>mode==='rain' || mode==='cloud';
+const useAverage=()=>hasRecord() && period==='mean';
 let model, selected, worker, busy=false, serial=0, timer, mode='surface';
 
 function config() {
-  return { ...defaults, age: +el('age').value, ratio: +el('ratio').value,
+  return { ...defaults, age: +el('age').value, days: +el('days').value, ratio: +el('ratio').value,
     separation: +el('separation').value, seed: +el('seed').value };
 }
 function showSettings() {
@@ -65,8 +67,12 @@ function request(delay=150,automatic=false) {
     if (!worker) {
       worker=new Worker(workerURL);
       worker.onmessage=({ data }) => {
-        busy=false;
         if (data.id!==serial) return;
+        if (data.progress) {
+          el('busy').textContent='Weather day '+data.progress.day+' of '+data.progress.days+'…';
+          return;
+        }
+        busy=false;
         if (data.error) { showError(data.error); return; }
         model=data.model;
         el('busy').hidden=true;
@@ -112,6 +118,9 @@ function showResults() {
     ['Exposed land',pct(land/count)],['Open water',pct(open/count)],
     ['Ice over liquid',pct(under/count)],['Boil at mean',a.totalPressure>611.66?f(a.boilingK):'—'],
   ].map(([label,value])=>'<span><b>'+value+'</b>'+label+'</span>').join('');
+  el('recordDay').max=s.days;
+  el('recordDay').value=s.days;
+  el('lastDay').textContent='Day '+s.days;
   selected ??= Math.floor(s.height/2)*s.width+Math.floor(s.width/2);
   draw();
 }
@@ -120,11 +129,15 @@ function draw() {
   const [,colors,hint]=maps[mode];
   el('key').innerHTML=colors.map(([color,label])=>
     '<span><i style="background:'+color+'"></i>'+label+'</span>').join('');
-  el('caption').textContent=model && !model.sky.gasFraction && ['high','low','rain','ocean'].includes(mode)
+  el('caption').textContent=model && !model.sky.gasFraction && ['high','low','rain','ocean','pressure','cloud'].includes(mode)
     ? 'All CO₂ is frozen. Advance to First thaw to see air and moisture move.' : hint;
+  el('summaryMode').hidden=!hasRecord();
+  for (const b of el('summaryMode').children)
+    b.setAttribute('aria-pressed',String(b.dataset.period===period));
   if(!model)return;
-  raster(base,model,mode);
-  inspect(selected);
+  el('periodLabel').textContent=useAverage() ? 'Mean of '+model.s.days+' days' : 'Day '+model.s.days+' of '+model.s.days;
+  raster(base,model,mode,useAverage());
+  inspect(selected ?? Math.floor(model.s.height/2)*model.s.width+Math.floor(model.s.width/2));
 }
 function inspect(k) {
   if (!model)return;
@@ -135,9 +148,12 @@ function inspect(k) {
   el('coords').textContent=fmt(Math.abs(x))+(x<0?' W':' E')+' · '+fmt(Math.abs(y))+(y<0?' N':' S')+' mi';
   const speed=i=>fmt(Math.hypot(v[i],v[i+1]),1)+' mph';
   const liquid=Math.max(0,g.depth[k]-0.917*a.ice[k]);
+  const daily=useAverage()?model.weather.mean:a;
+  const interval=useAverage()?'daily mean':'24 h';
   const rows=[
-    ['Temperature',f(a.temperature[k])],
-    ['Local pressure',fmt(a.local[k]/1000,2)+' kPa'],
+    ['Mean temperature',f(daily.temperature[k])],
+    ['Day / night',f(daily.daylight[k])+' / '+f(daily.night[k])],
+    ['Final pressure',fmt(a.local[k]/1000,2)+' kPa'],
     ['Bed elevation',fmt(g.z[k])+' m'],
     ['Water ice',fmt(a.ice[k])+' m'],
     ['Liquid equivalent',fmt(liquid)+' m'],
@@ -148,13 +164,47 @@ function inspect(k) {
   else if(mode==='ocean')rows.push(
     ['Surface current',fmt(Math.hypot(model.ocean.velocity[2*k],model.ocean.velocity[2*k+1]),3)+' mph'],
     ['Heat from currents',fmt(model.ocean.heat[k],1)+' W/m²']);
-  else if(mode==='low'||mode==='high')rows.push(['Lower air',speed(4*k)],['Upper air',speed(4*k+2)],
+  else if(mode==='low'||mode==='high'||mode==='pressure')rows.push(
+    ['Thermal anomaly',fmt(a.anomaly[k]/100,2)+' hPa'],
+    ['Vertical exchange',model.vertical[k]>0.01?'Rising':model.vertical[k]<-0.01?'Sinking':'Weak'],
+    ['Lower air',speed(4*k)],['Upper air',speed(4*k+2)],
     ['Airborne water',fmt(state[4*k]+state[4*k+1]+state[4*k+2],3)+' mm']);
-  else rows.push(['Evaporation',waterText(a.evaporation[k])],
-    ['Rain · 24 h',waterText(a.rain[k])],['Snow · water equivalent',waterText(a.snow[k])],
-    ['Total · 24 h',waterText(state[4*k+3])]);
+  else rows.push(['Cloud cover',pct(daily.cloud[k])],
+    ['Evaporation',waterText(daily.evaporation[k])],
+    ['Virga',waterText(daily.virga[k])],
+    ['Rain · '+interval,waterText(daily.rain[k])],['Snow · water equivalent',waterText(daily.snow[k])],
+    ['Total · '+interval,waterText(daily.rain[k]+daily.snow[k])]);
+  el('record').hidden=!hasRecord();
+  if(hasRecord()) drawRecord();
   el('sample').innerHTML=rows.map(([name,value])=>'<dt>'+name+'</dt><dd>'+value+'</dd>').join('');
 }
+
+function drawRecord() {
+  if (!model) return;
+  const {days}=model.s, count=model.ground.z.length;
+  const values=Array.from({length:days},(_,d)=>model.weather.daily[d*count+selected]);
+  const peak=Math.max(...values), sum=values.reduce((a,b)=>a+b,0);
+  const index=+el('recordDay').value-1;
+  el('total').innerHTML=waterText(sum)+' total · '+waterText(peak)+' peak';
+  el('reading').innerHTML='Day '+(index+1)+' · '+waterText(values[index]);
+  el('recordDay').setAttribute('aria-valuetext',el('reading').textContent);
+  const graph=el('bars'), ctx=graph.getContext('2d');
+  const step=graph.width/days, bar=Math.min(65,0.82*step);
+  ctx.clearRect(0,0,graph.width,graph.height);
+  for (let i=0;i<days;i++) {
+    const h=peak ? (graph.height-3)*values[i]/peak : 0;
+    ctx.fillStyle=i===index?'#f5ca82':'#69c8be';
+    ctx.fillRect((i+0.5)*step-bar/2,graph.height-h,bar,h);
+  }
+}
+el('bars').onclick=e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  el('recordDay').value=1+Math.floor((e.clientX-r.left)*model.s.days/r.width);
+  drawRecord();
+};
+el('recordDay').oninput=drawRecord;
+el('days').onchange=()=>request(0);
+for (const b of el('summaryMode').children) b.onclick=()=>{period=b.dataset.period;draw();};
 
 for(const [key,[name]] of Object.entries(maps)){
   const button=document.createElement('button');
@@ -170,7 +220,8 @@ el('seed').onchange=()=>{
 };
 el('gpu').onchange=()=>request(0);
 el('reset').onclick=()=>{
-  for(const id of ['seed','separation','ratio'])el(id).value=defaults[id];
+  for(const id of ['seed','separation','ratio','days'])el(id).value=defaults[id];
+  period='last';
   selected=undefined;
   mode='surface';
   setAge(0);

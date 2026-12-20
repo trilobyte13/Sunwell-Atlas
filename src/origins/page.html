@@ -34,6 +34,19 @@
   </section>
   <div class="workspace">
     <section class="chart" aria-label="Survey map">
+      <div class="weatherBar">
+        <label for="days">Weather run
+          <select id="days">
+            <option value="2">2 days</option><option value="7">7 days</option>
+            <option value="30">30 days</option><option value="90">90 days</option>
+          </select>
+        </label>
+        <div id="summaryMode" role="group" aria-label="Weather display" hidden>
+          <button data-period="last" aria-pressed="true">Last day</button>
+          <button data-period="mean" aria-pressed="false">Daily average</button>
+        </div>
+        <span id="periodLabel"></span>
+      </div>
       <div class="modes" id="modes" role="group" aria-label="Map layer"></div>
       <div class="sheet">
         <canvas id="map" tabindex="0" width="1344" height="840" aria-label="Two-well survey. Click or use arrow keys to inspect the surface."></canvas>
@@ -41,6 +54,12 @@
       </div>
       <div class="key" id="key"></div>
       <p id="caption"></p>
+      <section id="record" aria-label="Daily precipitation at the selected point" hidden>
+        <div class="row"><h2>Daily precipitation</h2><span id="total"></span></div>
+        <div class="plot"><canvas id="bars" width="1200" height="108" aria-label="Daily rain and snow as liquid water"></canvas></div>
+        <div class="row"><small>Day 1</small><output id="reading" for="recordDay"></output><small id="lastDay"></small></div>
+        <input id="recordDay" type="range" min="1" value="1" max="2" aria-label="Inspect a weather day">
+      </section>
     </section>
     <aside>
       <section class="summary">
@@ -77,11 +96,14 @@
   <p>At year zero, 0.5 W/m² of engineered basal heat sustains liquid under about 2.1 km of water ice. Frozen CO₂ lies on top. Each column releases a share of its dry ice as it warms. Gas pressure decreases on higher ground. Water vapor and clouds add to the pressure. The survey gives mean pressure and the corresponding boiling point. This is a CO₂ atmosphere without breathable oxygen.</p>
   <h3>Rock and relief</h3>
   <p>The western plume starts at 5,000 years and the eastern one at 65,000. Both can start underwater. Heat lifts the crust while volcanic rock accumulates on the flanks. Bending can stretch the surface. A high extension index shows where cracking might be possible. No plate boundary is prescribed. After cooling, loss of thermal support lowers the seafloor.</p>
+  <h3>Weather runs</h3>
+  <p>Each year starts with dry air. Choose 2, 7, 30 or 90 days. The two wells share an idealized 12-hour day and 12-hour night. The sample shows the temperature at the end of each half and their mean. Boiling marks water that reached its boiling point during either half of the last day. Wind, ocean currents, heat, vapor and clouds persist through the run. Clouds reflect some sunlight and slow heat loss at night.</p>
+  <p>On Rain &amp; snow or Clouds, compare the final day with the average of every day, including startup. Click a point to inspect daily precipitation there. The chart slider reads a single day without changing the map. Snow is measured as millimeters of liquid water.</p>
   <h3>Winds and precipitation</h3>
-  <p>Surface air moves inward and upper plumes spread outward. The dashed line marks equal plume influence. It can cross a wet zone or a dry divide. Air cools as it rises. Excess vapor condenses and clouds drift before releasing precipitation. The map shows the second 24 hours of weather. Select a point for separate rain and snow totals, both in millimeters of liquid water. A narrow band around freezing gets a mix of both.</p>
+  <p>Surface air accelerates toward warm thermal lows. Upper winds return in the opposite direction. The dashed line compares the two sources. It does not determine wind or rainfall. Air rises over slopes and converging winds. Air descending on the lee side can dry out. Virga is precipitation that evaporates on its way down and cools the air.</p>
   <h3>Ocean currents</h3>
   <p>Surface winds drive water through open channels. A deeper return flow carries heat back. The sample shows how much heat currents added to or removed from the upper layer, averaged over the day. Ice, boiling water and shoals under two meters deep block this simplified flow.</p>
-  <p>Rock evolves in 5,000-year steps. Water depth uses a fixed inventory across a common sea level. Ice and CO₂ partition are equilibrium estimates. Each date starts a fresh two-day weather calculation. Ocean momentum, vapor and clouds persist between weather days. The model omits long-term runoff, seasons and vegetation. The full atlas retains those existing maps and saves.</p>
+  <p>Rock evolves in 5,000-year steps. Water depth uses a fixed inventory across a common sea level. Ice and CO₂ partition are equilibrium estimates. The short weather run keeps the initial ice and current boundaries fixed. The model omits long-term runoff, seasons and vegetation. The full atlas retains those existing maps and saves.</p>
 </dialog>
 <script>/* SCRIPT */</script>
 </body>

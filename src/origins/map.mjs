@@ -8,12 +8,16 @@ export const maps = {
     'Gold marks where estimated bending exceeds the local strength threshold. Purple shows lost thermal support.'],
   frost: ['CO₂ frost', [['#122635','Gas released'], ['#526d9a','Partial frost'], ['#efe5fd','Full frost']],
     'The initial carbon stock is 9,000 kg/m². Sublimation adds gas to the shared atmosphere.'],
-  low: ['Surface wind', [], 'Lower air flows toward warm wells. Steep slopes slow its progress.'],
-  high: ['Upper wind', [], 'Upper air spreads away from the plumes. The dashed line marks equal influence.'],
+  low: ['Surface wind', [], 'Near-surface winds respond to pressure differences. Steep slopes impede the flow.'],
+  high: ['Upper wind', [], 'The return flow rises above terrain. The dashed line compares the two sources.'],
   ocean: ['Ocean currents', [['#102435','Still'],['#22788d','0.1 mph'],['#46c7b6','0.2 mph'],['#efd782','0.3+ mph'],[ice,'Ice'],[land,'Land'],[steam,'Boiling']],
     'Arrows show surface drift. Select open sea to see the daily heat gain or loss from currents.'],
+  pressure: ['Pressure', [['#8e5680','−5 hPa'],['#182f45','Mean'],['#63bbd0','+5 hPa']],
+    'Thermal pressure differences at a common elevation drive the winds. Local readings also include terrain and airborne water.'],
+  cloud: ['Clouds', [['#102236','Clear'],['#39637d','33%'],['#86adbf','67%'],['#f4f9fa','Overcast']],
+    'Estimated cloud cover. Clouds reflect sunlight, slow cooling and can drift away from where the water condensed.'],
   rain: ['Rain & snow', [['#102236','Dry'],['#2d6786','0.1 mm'],['#44c7bc','1 mm'], ['#ffe094','10+ mm']],
-    'Rain and snow in the second 24 hours, as liquid water. Select a point for separate totals.'],
+    'Daily rain and snow as liquid water. Select a point to inspect the full weather run.'],
 };
 for (const mode of ['low', 'high']) maps[mode][1] = [
   ['#102435','Calm'],['#205a70','5 mph'],['#36988d','12 mph'],['#efd782','25+ mph'],
@@ -34,14 +38,17 @@ const ramps = {
   sinking: palette(['#173553','#9279bd']),
   frost: palette(['#122635','#526d9a','#efe5fd']),
   ocean: palette(maps.ocean[1].slice(0,4).map(c => c[0])),
+  cloud: palette(maps.cloud[1].map(c => c[0])),
+  pressure: palette(maps.pressure[1].map(c => c[0])),
   rain: palette(maps.rain[1].map(c => c[0])),
   wind: palette(maps.low[1].map(c => c[0])),
 };
 const pick = (ramp, x) => ramp[Math.round(clamp(x) * 255)];
 
-export function raster(canvas, m, mode) {
+export function raster(canvas, m, mode, average=false) {
   const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-  const { ground: g, sky: a, s, velocity, state } = m;
+  const { ground: g, sky: a, s, velocity } = m;
+  const daily=average ? m.weather.mean : a;
   const img = ctx.createImageData(w, h);
   const off = mode === 'high' ? 2 : 0;
   const value = Float32Array.from(g.z, (_, k) => {
@@ -50,7 +57,9 @@ export function raster(canvas, m, mode) {
       case 'frost': return a.frost[k] / 9000;
       case 'low': case 'high': return Math.hypot(velocity[4*k+off], velocity[4*k+off+1]) / 25;
       case 'ocean': return Math.hypot(m.ocean.velocity[2*k], m.ocean.velocity[2*k+1]) / 0.3;
-      case 'rain': return Math.log10(1 + 100 * state[4*k+3]) / 3;
+      case 'pressure': return 0.5 + a.anomaly[k]/1000;
+      case 'cloud': return daily.cloud[k];
+      case 'rain': return Math.log10(1 + 100 * (daily.rain[k]+daily.snow[k])) / 3;
       default: return a.ice[k];
     }
   });
@@ -79,7 +88,7 @@ export function raster(canvas, m, mode) {
         rgb = mix(g.extension) >= 1 ? [243,205,129] :
           v < 0 ? pick(ramps.sinking, -v) : pick(ramps.rock,v);
       } else if (mode === 'frost') rgb = pick(ramps.frost,v);
-      else if (mode === 'rain') rgb = pick(ramps.rain,v);
+      else if (mode === 'rain' || mode === 'cloud' || mode === 'pressure') rgb = pick(ramps[mode],v);
       else rgb = pick(ramps.wind,v);
       const relief = mode === 'surface' || mode === 'rock';
       const contour = relief && Math.abs(z/400-Math.round(z/400)) < 0.023;

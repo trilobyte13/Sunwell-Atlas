@@ -20,7 +20,8 @@ async function test() {
         constructor(...args) {
           super(...args);
           this.addEventListener('message', ({ data }) => {
-            window.lastFrame = data;
+            if (data.progress) window.lastProgress=data.progress;
+            else window.lastFrame=data;
           });
         }
       };
@@ -65,12 +66,58 @@ async function test() {
       canvas.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*35.5/112,clientY:r.top+r.height*28.5/70}));
     });
     const sample=await page.innerText('#sample');
-    assert.match(sample,/74\.5°F/);
+    assert.match(sample,/Mean temperature\s*\d+.*°F/);
     const rain=await page.evaluate(()=>window.lastFrame.model.sky.rain[28*112+35]);
     assert(rain>0.1 && sample.includes(rain.toFixed(3)+' mm'));
     assert.match(sample,/Snow · water equivalent\s*0 mm/);
+    assert.match(sample,/Virga/);
+    await page.click('[data-mode="cloud"]');
+    assert(await page.isVisible('#record'));
+    await page.click('[data-period="mean"]');
+    assert.match(await page.innerText('#periodLabel'),/Mean of 2 days/);
+    await page.click('[data-mode="pressure"]');
+    assert.match(await page.innerText('#sample'),/Thermal anomaly/);
     await page.click('[data-mode="ocean"]');
     assert.match(await page.innerText('#sample'),/Heat from currents/);
+    await page.check('#gpu');
+    await ready(160);
+    await page.click('[data-mode="rain"]');
+    await page.selectOption('#days','7');
+    await ready(160);
+    const week=await page.evaluate(()=>{
+      const {weather,s,backend}=window.lastFrame.model;
+      const k=28*112+35;
+      return {days:s.days,backend,progress:window.lastProgress?.day,
+        first:weather.daily[k],totalError:weather.totals.relativeError};
+    });
+    console.log('Week',week);
+    assert.equal(week.days,7);
+    assert.equal(week.progress,6);
+    assert(week.totalError<0.00002);
+    if (process.argv.includes('--require-gpu')) assert.match(week.backend,/^WebGPU/);
+    await page.evaluate(()=>{window.gpuWeek=window.lastFrame.model.weather.daily;});
+    await page.uncheck('#gpu');
+    assert.equal((await ready(160)).backend,'CPU');
+    const peakWeek=await page.evaluate(()=>{
+      const field=window.lastFrame.model.weather.daily;
+      let peak=0;
+      for(let k=0;k<field.length;k++) peak=Math.max(peak,Math.abs(field[k]-window.gpuWeek[k]));
+      return peak;
+    });
+    console.log('Peak seven-day precipitation difference (mm)',peakWeek);
+    assert(peakWeek<0.001);
+    await page.focus('#recordDay');
+    await page.keyboard.press('Home');
+    assert.match(await page.innerText('#reading'),/Day 1 ·/);
+    assert((await page.innerText('#reading')).includes(week.first.toFixed(3)));
+    for (const width of [320,768,1280]) {
+      await page.setViewportSize({width,height:920});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await page.selectOption('#days','90');
+    await page.selectOption('#days','2');
+    await ready(160);
+    assert.equal(await page.evaluate(()=>window.lastFrame.model.s.days),2);
     await page.check('#gpu');
     await ready(160);
     await page.click('#play');

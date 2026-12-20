@@ -1,7 +1,7 @@
 // Distances in miles on the map, elevations in metres, time in kyr.
 // The two sites are independent of water depth, crust height and each other.
 export const defaults = Object.freeze({
-  age: 160, separation: 110, ratio: 1, seed: 48, width: 112, height: 70,
+  age: 160, days: 2, separation: 110, ratio: 1, seed: 48, width: 112, height: 70,
 });
 export const span = 336;
 export const stepKyr = 5;
