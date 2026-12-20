@@ -1,4 +1,4 @@
-import { boilingPoint, gravity, latent, sigma, evaporationDemand, wetRoot } from './atmosphere.mjs';
+import { boilingPoint, gravity, latent, sigma, evaporationDemand, wetRoot, triplePressure } from './atmosphere.mjs';
 import { extractLiquid, fusion } from './hydrology.mjs';
 import { advanceOcean, oceanContent, heatCapacity } from './ocean.mjs';
 
@@ -19,7 +19,7 @@ export function thermalStart(ground,sky,ocean) {
   const supply=new Float64Array(n);
   for (let k=0;k<n;k++) {
     supply[k]=ground.depth[k]*1000;
-    capacity[k]=ground.depth[k] && !sky.ice[k]
+    capacity[k]=ground.depth[k] && !sky.ice[k] && !sky.sublimating?.[k]
       ? heatCapacity*(ocean.layer[k] || Math.min(12,ground.depth[k]))
       : 2.4e6;
     if (ground.z[k]>0)
@@ -61,9 +61,18 @@ function dryRoot(available,rad,store,t) {
 
 // A finite land slab first spends heat on existing snow. The remaining
 // heat supports evaporation from a limited wet fraction of the surface.
-function landSlab(h,k,flux,rad,store,prior,seconds) {
+function landSlab(h,k,flux,rad,store,prior,seconds,lowPressure) {
   const available=flux+prior*store;
   const surplus=Math.max(0,available-store*melting-rad*melting**4);
+  if (lowPressure) {
+    const demand=surplus*seconds/(fusion+latent);
+    const mass=Math.min(h.snow[k],demand);
+    h.snow[k]-=mass;
+    h.evaporated+=mass;
+    h.meltDemand[k]+=demand;
+    const evap=mass*latent/seconds, meltingHeat=mass*fusion/seconds;
+    return {t:dryRoot(available-evap-meltingHeat,rad,store,prior),evap,meltingHeat,phase:0,boiling:false};
+  }
   const potential=surplus*seconds/fusion;
   h.meltDemand[k]+=potential;
   const melt=Math.min(potential,h.snow[k]);
@@ -91,13 +100,19 @@ export function surfaceStep(ground,sky,ocean,flow,thermal,light,land,previousOce
     const base=sky.geothermal[k];
     const {incoming,outgoing}=cloudFlux(base,sky.incidentHeat[k]-base,sky.emissivity,sky.cloud[k],light);
     const prior=ocean.layer[k]?ocean.upper[k]:sky.temperature[k];
+    const sublimating=sky.sublimating?.[k] && supply[k]>0;
     const ice=sky.ice[k]>0, wet=!ice && supply[k]>0;
     const heat=incoming*sensibleShare[k];
     const terrestrial=land && ground.z[k]>=0;
     const result=terrestrial
-      ? landSlab(land,k,incoming-heat,outgoing,capacity[k]/seconds,prior,seconds)
+      ? landSlab(land,k,incoming-heat,outgoing,capacity[k]/seconds,prior,seconds,sky.hydrostatic?.[k]<=triplePressure)
       : slab(incoming-heat,outgoing,capacity[k]/seconds,prior,phase[k]/seconds,
-      ice,wet,wet?boilingPoint(sky.local[k]):0,supply[k]*latent/seconds);
+      ice,wet,sublimating?melting:wet?boilingPoint(sky.local[k]):0,
+      supply[k]*(sublimating?latent+fusion:latent)/seconds);
+    if (sublimating) {
+      result.meltingHeat=result.evap*fusion/(latent+fusion);
+      result.evap-=result.meltingHeat;
+    }
     const {t,evap}=result;
     stored+=capacity[k]*(t-prior)/seconds + result.phase-phase[k]/seconds+(result.meltingHeat??0);
     phase[k]=result.phase*seconds;

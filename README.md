@@ -4,6 +4,12 @@ An offline worldbuilding atlas for a flat, hexagonal world whose small, isotropi
 
 Open [index.html](index.html) in a modern desktop browser. No installation, server, account or network connection is required. The **Field guide** explains the maps. Open the [14 earlier design studies](studies/index.html) for the original concepts and experiments. Those studies retain their own historical assumptions and units.
 
+## Geological history
+
+Open [Geological history](origins.html#history) or choose **Geological history** in Origins. Set 1–7 wells and 300–3,000 miles between them. The default study starts at year 160,000. Choose **West** under **Area**, advance to **350 kyr** and switch to **Emergence**. Purple marks former islands or portions of islands that have gone underwater. Select a point to see when it first emerged and how long it has remained above water.
+
+The slider covers two million years in 5,000-year increments. **Weather at this date** samples the current terrain without changing its history. Read the [model notes](docs/origins.md#geological-history) for calibration limits, the low-pressure treatment and resolution checks.
+
 ## Origins study
 
 Open [Origins](origins.html) for a 350,000-year experiment with 1–400 wells. The default region follows West and East. Start on the frozen sea, advance to **Twin suns**, select **Upper wind** and vary **Eastern power**. The dashed boundary shifts toward the weaker plume. Use **West cools** to see the loss of thermal support after shutdown. The study has its own controls and leaves v8 worlds and saves untouched.

@@ -2,6 +2,15 @@ import { defaults, coordinates, clamp, nearestWell } from './region.mjs';
 import { waterLayers, waterView, sampleWater, paintWater, waterOverlay } from './rivermap.mjs';
 import { maps, raster, overlay } from './map.mjs';
 
+import { historyDefaults } from './generations.mjs';
+import { historyMaps, setupHistory, historySummary, historySample } from './history-map.mjs';
+
+const deep=location.hash==='#history';
+window.addEventListener('hashchange',()=>{
+  if ((location.hash==='#history')!==deep) location.reload();
+});
+if (deep) setupHistory();
+const layers=deep?{...historyMaps,...Object.fromEntries(Object.entries(maps).filter(([key])=>key!=='rock'))}:maps;
 const el = id => document.getElementById(id);
 const canvas = el('map');
 const base = document.createElement('canvas');
@@ -16,25 +25,30 @@ let playing=false, playTimer, period='last';
 const hasRecord=()=>mode==='rain' || mode==='cloud';
 const useAverage=()=>hasRecord() && period==='mean';
 let waterWindow;
-let model, selected, worker, busy=false, serial=0, timer, mode='surface';
+let model, selected, worker, busy=false, serial=0, timer, mode=deep?'relief':'surface';
 
 function config() {
-  return { count: +el('count').value, age: +el('age').value, days: +el('days').value, ratio: +el('ratio').value,
+  return { ...(deep?{history:true,detail:+el('detail').value,weather:el('weather').checked}:{}), count: +el('count').value, age: +el('age').value, days: +el('days').value, ratio: +el('ratio').value,
     separation: +el('separation').value, seed: +el('seed').value };
 }
 function showSettings() {
   const s=config();
   el('pairControls').hidden=s.count!==2;
-  el('separation').disabled=s.count===1;
+  el('separation').disabled=!deep && s.count===1;
+  el('spacingLabel').textContent=deep && s.count===1?'Nominal spacing':'Well spacing';
+  el('runDays').hidden=deep && !s.weather;
+  el('gpu').parentElement.hidden=deep && !s.weather;
   document.querySelectorAll('[data-count]').forEach(b=>
     b.setAttribute('aria-pressed',String(+b.dataset.count===s.count)));
-  document.querySelector('[data-age="160"]').textContent=s.count===2?'Twin suns':'Full light';
-  document.querySelector('[data-age="295"]').textContent=s.count===2?'West cools':'Late era';
+  if (!deep) {
+    document.querySelector('[data-age="160"]').textContent=s.count===2?'Twin suns':'Full light';
+    document.querySelector('[data-age="295"]').textContent=s.count===2?'West cools':'Late era';
+  }
   el('year').value=fmt(s.age*1000);
-  el('distance').value=s.count===1?'—':s.separation+' mi';
+  el('distance').value=!deep && s.count===1?'—':fmt(s.separation)+' mi';
   el('power').value=s.ratio.toFixed(2)+'×';
   el('back').disabled=!s.age;
-  el('next').disabled=s.age===350;
+  el('next').disabled=s.age===+el('age').max;
   document.querySelectorAll('[data-age]').forEach(b =>
     b.setAttribute('aria-pressed', String(+b.dataset.age===s.age)));
 }
@@ -77,7 +91,7 @@ function request(delay=150,automatic=false) {
       worker.onmessage=({ data }) => {
         if (data.id!==serial) return;
         if (data.progress) {
-          el('busy').textContent='Weather day '+data.progress.day+' of '+data.progress.days+'…';
+          el('busy').textContent=data.progress.stage==='geology'?'Year '+fmt(1000*data.progress.day)+'…':'Weather day '+data.progress.day+' of '+data.progress.days+'…';
           return;
         }
         busy=false;
@@ -90,7 +104,7 @@ function request(delay=150,automatic=false) {
         el('busy').hidden=true;
         const {geology,ocean,atmosphere}=model.engines;
         const air=model.sky.gasFraction?atmosphere.split(' · ')[0]:'Inactive';
-        el('compute').textContent='Rock '+geology+' · Sea '+ocean+' · Air '+air+
+        el('compute').textContent=deep && !model.s.weather?'Geological history · CPU · '+fmt(data.ms)+' ms':'Rock '+geology+' · Sea '+ocean+' · Air '+air+
           ' · '+fmt(data.ms)+' ms'+(model.fallback?' · CPU fallback':'');
         el('compute').title=model.fallback || Object.entries(model.timings)
           .map(([name,duration])=>name+' '+fmt(duration)+' ms').join(' · ');
@@ -115,22 +129,31 @@ function showError(message) {
 function setAreas(m) {
   const select=el('focusWater');
   select.replaceChildren();
-  if (m.s.count!==2) select.add(new Option('Full region','all'));
+  if (deep || m.s.count!==2) select.add(new Option('Full region','all'));
   for (const w of m.sky.wells) {
-    select.add(m.s.count===2?new Option(w.name+' · 3×',w.name.toLowerCase()):new Option(w.name,w.id));
+    select.add(!deep && m.s.count===2?new Option(w.name+' · 3×',w.name.toLowerCase()):new Option(w.name,w.id));
   }
-  if (m.s.count===2) select.add(new Option('Both wells','all'));
+  if (!deep && m.s.count===2) select.add(new Option('Both wells','all'));
   select.selectedIndex=0;
 }
 
 function showResults() {
   const { s,ground:g,sky:a }=model;
+  if (deep) {
+    if (!s.weather && !historyMaps[mode]) mode='relief';
+    el('survey').textContent=fmt(s.miles)+' × '+fmt(s.miles*s.height/s.width)+' mi · '+fmt(s.miles/s.width,2)+' mi/cell';
+    historySummary(model);
+    el('recordDay').max=s.days;
+    el('recordDay').value=s.days;
+    el('lastDay').textContent='Day '+s.days;
+    return draw();
+  }
   const count=g.z.length;
   let land=0,open=0,under=0;
   for(let k=0;k<count;k++) {
     if (g.z[k]>=0) land++;
     else if (a.ice[k]>0 && a.ice[k]*0.917<g.depth[k]-0.01) under++;
-    else if (!a.ice[k] && !a.boiling[k]) open++;
+    else if (!a.ice[k] && !a.boiling[k] && !a.sublimating[k]) open++;
   }
   const active=a.wells.filter(w=>w.power>0).length;
   const extinct=a.wells.filter(w=>w.death<=s.age).length;
@@ -157,23 +180,26 @@ function showResults() {
   draw();
 }
 function draw() {
-  for(const b of el('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  for(const b of el('modes').children) {
+    b.hidden=deep && !historyMaps[b.dataset.mode] && !model?.s.weather;
+    b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  }
   const hydro=mode==='water', layer=el('waterLayer').value;
-  const regional=model && model.s.count!==2;
+  const regional=deep || model && model.s.count!==2;
   el('waterBar').hidden=!hydro && !regional;
   el('waterType').hidden=!hydro;
   el('near').hidden=!regional;
   el('waterReport').hidden=!hydro;
-  const [colors,hint]=hydro?waterLayers[layer]:maps[mode].slice(1);
+  const [colors,hint]=hydro?waterLayers[layer]:layers[mode].slice(1);
   el('key').innerHTML=colors.map(([color,label])=>
     '<span><i style="background:'+color+'"></i>'+label+'</span>').join('');
   el('caption').textContent=model && !model.sky.gasFraction && ['high','low','rain','ocean','pressure','cloud'].includes(mode)
-    ? 'All CO₂ is frozen. Advance to First thaw to see air and moisture move.' : hint;
+    ? 'All CO₂ is frozen. Advance the timeline to see air and moisture move.' : hint;
   el('summaryMode').hidden=!hasRecord();
   for (const b of el('summaryMode').children)
     b.setAttribute('aria-pressed',String(b.dataset.period===period));
   if(!model)return;
-  el('periodLabel').textContent=useAverage() ? 'Mean of '+model.s.days+' days' : 'Day '+model.s.days+' of '+model.s.days;
+  el('periodLabel').textContent=deep && !model.s.weather?'':useAverage() ? 'Mean of '+model.s.days+' days' : 'Day '+model.s.days+' of '+model.s.days;
   const area=(hydro||regional)?el('focusWater').value:'all';
   waterWindow=waterView(model,area);
   el('near').textContent=area==='all'?'Nearest well':'Full region';
@@ -203,6 +229,15 @@ function inspect(k) {
   el('wellReadout').title='Nearest well · relative power · lifetime in thousands of years';
   const [x,y]=coordinates(s,k);
   el('coords').textContent=fmt(Math.abs(x))+(x<0?' W':' E')+' · '+fmt(Math.abs(y))+(y<0?' N':' S')+' mi';
+  if (deep) {
+    el('life').textContent='Generation '+w.generation+' · '+
+      (s.age<=w.birth?'Ignition at year '+fmt(w.birth*1000):w.nextBirth?'Next ignition at year '+fmt(w.nextBirth*1000):'Last cycle in this study');
+    if (historyMaps[mode]) {
+      el('record').hidden=true;
+      el('sample').innerHTML=historySample(model,k).map(([name,value])=>'<dt>'+name+'</dt><dd>'+value+'</dd>').join('');
+      return;
+    }
+  }
   const speed=i=>fmt(Math.hypot(v[i],v[i+1]),1)+' mph';
   const liquid=Math.max(0,g.depth[k]-0.917*a.ice[k]);
   const daily=useAverage()?model.weather.mean:a;
@@ -246,6 +281,7 @@ function inspect(k) {
     ['Virga',waterText(daily.virga[k])],
     ['Rain · '+interval,waterText(daily.rain[k])],['Snow · water equivalent',waterText(daily.snow[k])],
     ['Total · '+interval,waterText(daily.rain[k]+daily.snow[k])]);
+  if (a.sublimating[k]) rows.push(['Surface phase','Sublimating ice']);
   el('record').hidden=!hasRecord();
   if(hasRecord()) drawRecord();
   el('sample').innerHTML=rows.map(([name,value])=>'<dt>'+name+'</dt><dd>'+value+'</dd>').join('');
@@ -275,7 +311,7 @@ el('bars').onclick=e=>{
   drawRecord();
 };
 el('recordDay').oninput=drawRecord;
-el('days').onchange=()=>request(0);
+for(const id of ['days','weather','detail']) el(id).onchange=()=>request(0);
 el('focusWater').onchange=()=>{selected=undefined; draw();};
 el('near').onclick=()=>{
   const select=el('focusWater');
@@ -285,7 +321,7 @@ el('near').onclick=()=>{
 el('waterLayer').onchange=draw;
 for (const b of el('summaryMode').children) b.onclick=()=>{period=b.dataset.period;draw();};
 
-for(const [key,[name]] of Object.entries(maps)){
+for(const [key,[name]] of Object.entries(layers)){
   const button=document.createElement('button');
   button.dataset.mode=key;
   button.textContent=name;
@@ -294,7 +330,7 @@ for(const [key,[name]] of Object.entries(maps)){
 }
 for(const id of ['age','ratio','separation'])el(id).oninput=()=>request();
 for(const key of ['seed','count']) el(key).onchange=()=>{
-  if (!el(key).value || !el(key).validity.valid) el(key).value=model?.s[key]??defaults[key];
+  if (!el(key).value || !el(key).validity.valid) el(key).value=model?.s[key]??(deep?historyDefaults:defaults)[key];
   request(0);
 };
 document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{
@@ -303,12 +339,14 @@ document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{
 });
 el('gpu').onchange=()=>request(0);
 el('reset').onclick=()=>{
-  for(const id of ['seed','count','separation','ratio','days'])el(id).value=defaults[id];
+  for(const id of ['seed','count','separation','ratio','days','detail'])
+    el(id).value=(deep?historyDefaults:defaults)[id]??384;
+  el('weather').checked=false;
   period='last';
-  el('focusWater').value='west';
+  el('focusWater').value=deep?'all':'west';
   el('waterLayer').value='rivers';
   selected=undefined;
-  mode='surface';
+  mode=deep?'relief':'surface';
   setAge(0);
 };
 el('play').onclick=()=>play(!playing);

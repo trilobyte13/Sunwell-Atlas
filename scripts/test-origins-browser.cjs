@@ -260,6 +260,63 @@ async function test() {
     await ready(0);
     assert.equal(await page.inputValue('#count'),'2');
     assert(await page.isVisible('#ratio'));
+    // Deep time reuses the current landscape for optional short weather.
+    await page.click('#study');
+    await page.waitForFunction(()=>document.body.classList.contains('history'));
+    await ready(160);
+    assert.equal(await page.inputValue('#separation'),'500');
+    assert.equal(await page.inputValue('#count'),'2');
+    assert(await page.isHidden('[data-mode="rain"]'));
+    await page.selectOption('#detail','192');
+    await ready(160);
+    assert.equal(await page.evaluate(()=>window.lastFrame.model.s.width),192);
+    await page.selectOption('#focusWater','0');
+    await page.click('[data-mode="exposure"]');
+    await page.click('[data-age="350"]');
+    await ready(350);
+    assert(await page.evaluate(()=>window.lastFrame.model.history.former>0));
+    assert.match(await page.innerText('#sample'),/First emergence/);
+    assert.match(await page.innerText('#wellReadout'),/West.*Cooled/);
+    await page.evaluate(()=>{ window.geologicalBed=window.lastFrame.model.ground.z; });
+    await page.check('#weather');
+    const forecast=await ready(350);
+    if (process.argv.includes('--require-gpu')) assert.match(forecast.backend,/WebGPU/);
+    assert(await page.evaluate(()=>window.geologicalBed.every((z,k)=>z===window.lastFrame.model.ground.z[k])));
+    await page.click('[data-mode="rain"]');
+    assert(await page.isVisible('#record'));
+    await page.uncheck('#weather');
+    await ready(350);
+    assert(await page.isHidden('#record'));
+    assert.equal(await page.getAttribute('[data-mode="relief"]','aria-pressed'),'true');
+    await page.click('[data-age="2000"]');
+    await ready(2000);
+    assert.match(await page.innerText('#life'),/Generation [2-9]/);
+    await page.click('[data-age="500"]');
+    await ready(500);
+    await page.focus('#separation');
+    await page.keyboard.press('End');
+    await ready(500);
+    assert.equal(await page.evaluate(()=>window.lastFrame.model.s.separation),3000);
+    await page.click('[data-count="7"]');
+    await ready(500);
+    await page.selectOption('#focusWater','6');
+    assert.match(await page.innerText('#wellReadout'),/Well 7/);
+    for (const mode of ['rock','drift','load','lava','relief']) {
+      await page.click('[data-mode="'+mode+'"]');
+      assert(await page.innerText('#caption'));
+    }
+    for (const width of [320,768,1280]) {
+      await page.setViewportSize({width,height:880});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await page.click('#reset');
+    await ready(0);
+    assert.equal(await page.inputValue('#count'),'2');
+    assert.equal(await page.inputValue('#detail'),'384');
+    await page.click('#study');
+    await page.waitForFunction(()=>!document.body.classList.contains('history') && document.getElementById('age')?.max==='350');
+    await ready(0);
+    console.log('Geological history, cell inspection, weather replay and spacing checks passed');
     // The full atlas advances by the same increment as the + button.
     await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
     await page.selectOption('#sample','fading');

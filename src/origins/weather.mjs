@@ -1,4 +1,4 @@
-import { precipitation } from './atmosphere.mjs';
+import { precipitation, triplePressure } from './atmosphere.mjs';
 import { surfaceStep, finishStep, thermalStart, heatInput, validateHeat } from './energy.mjs';
 import { circulation, moistureRates } from './winds.mjs';
 import { landStart, landStep, landSummary } from './hydrology.mjs';
@@ -135,7 +135,7 @@ export async function runWeather({s,ground,sky,flow},accelerator,progress) {
       timings.ocean+=performance.now()-before;
       const surface=surfaceStep(ground,sky,ocean,flow,thermal,light,land,previous);
       for (const k of land.network.land)
-        snowFraction[k]=Math.max(0,Math.min(1,(275.15-sky.temperature[k])/3));
+        snowFraction[k]=sky.hydrostatic[k]<=triplePressure?1:Math.max(0,Math.min(1,(275.15-sky.temperature[k])/3));
       flow.snowFraction=snowFraction;
       Object.assign(flow,moistureRates(flow,ground,sky));
       const airStart=performance.now();

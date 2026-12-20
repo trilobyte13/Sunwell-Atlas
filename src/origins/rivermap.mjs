@@ -15,7 +15,7 @@ export function waterView(model,focus) {
   const {width,height,separation,miles,count}=model.s;
   const id=focus==='west'?0:focus==='east'?1:Number(focus);
   const well=model.sky.wells[id];
-  const scale=!well?1:count<=2?3:Math.max(2,miles/Math.max(1.6*separation,140));
+  const scale=!well?1:model.s.history?miles/240:count<=2?3:Math.max(2,miles/Math.max(1.6*separation,140));
   const cx=width*(0.5+(well?.x??0)/miles);
   const cy=height/2+width*(well?.y??0)/miles;
   const left=clamp(cx-width/(2*scale),0,width-width/scale);

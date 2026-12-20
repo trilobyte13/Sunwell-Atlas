@@ -5,7 +5,9 @@ export const sigma = 5.670374419e-8;
 const freezing = 273.15;
 export const gravity = 9.81;
 const carbonLoad = 9000; // kg of dry ice per square metre at the dark origin
-const pressureStock = gravity * carbonLoad; // Pa if the entire stock sublimes
+export const triplePressure=611.66;
+export const pressureStock = gravity * carbonLoad; // Pa if the entire stock sublimes
+export const fusion=334000; // J/kg, water freezing or thawing
 export const latent = 2.45e6; // J per kg of water
 export const basal = 0.5; // W/m² engineered background flux
 
@@ -28,7 +30,7 @@ export function carbonFraction(kelvin) {
 
 export function boilingPoint(pressure) {
   // Below the triple point there is no stable exposed liquid.
-  if (pressure <= 611.66) return freezing;
+  if (pressure <= triplePressure) return freezing;
   return 1 / (1 / 373.15 - Math.log(pressure / 101325) / 4890);
 }
 
@@ -67,18 +69,19 @@ export function waterBalance(flux, emissivity, pressure, depth, storage=0, previ
   const residual = t => flux - rad * t ** 4 - storage * (t-previous);
   const demand = evaporationDemand;
   let hi = Math.min(boil, Math.max(dry, previous));
-  const boiling = residual(hi) >= demand(hi) && pressure > 611.66;
-  if (!boiling && pressure > 611.66) {
+  const boiling = residual(hi) >= demand(hi) && pressure > triplePressure;
+  if (!boiling && pressure > triplePressure) {
     hi=wetRoot(flux+storage*previous,rad,storage,hi,Infinity,previous);
   }
   // Below triple pressure allocate excess energy to sublimation.
-  const evaporation = clamp(residual(hi) * 86400 / latent, 0, depth * 1000);
+  const changeHeat=pressure<=triplePressure?latent+fusion:latent;
+  const evaporation = clamp(residual(hi) * 86400 / changeHeat, 0, depth * 1000);
   let t = hi;
   if (evaporation >= depth*1000 || !storage) {
-    if (!storage) t = (Math.max(0, flux - evaporation * latent / 86400) / rad) ** 0.25;
+    if (!storage) t = (Math.max(0, flux - evaporation * changeHeat / 86400) / rad) ** 0.25;
     else {
       t = previous;
-      for (let i=0;i<6;i++) t += (residual(t)-evaporation*latent/86400)/(storage+4*rad*t**3);
+      for (let i=0;i<6;i++) t += (residual(t)-evaporation*changeHeat/86400)/(storage+4*rad*t**3);
     }
   }
   return { t, evaporation, boiling };
@@ -112,21 +115,23 @@ export function precipitation(sky, state) {
   const snow = new Float32Array(rain.length);
   for (let k=0; k<rain.length; k++) {
     const amount = state[4*k+3];
-    rain[k] = amount * clamp((sky.temperature[k] - (freezing-1))/3);
+    rain[k] = sky.hydrostatic?.[k]<=triplePressure ? 0 : amount * clamp((sky.temperature[k] - (freezing-1))/3);
     snow[k] = amount - rain[k];
   }
   return { rain, snow };
 }
 
-export function surface(config, ground) {
-  const wells = sites(config), count = ground.z.length;
+export const emitterHeight=16*1.5*Math.SQRT1_2*(3000/1500)**2;
+export const luminosity=Math.PI*1.5**2*sigma*3000**4;
+
+export function surface(config, ground, wells=sites(config), background) {
+  const count = ground.z.length;
   const field = () => new Float32Array(count);
   const geothermal = field(), frost = field(), ice = field();
   const temperature = new Float64Array(count), evaporation = field(), boiling = new Uint8Array(count);
   // Same isotropic, day-averaged geometric dilution as the Atlas direct
   // component. The red emitters have a 1.5 mi diameter and 3000 K.
-  const h = 16 * 1.5 * Math.SQRT1_2 * (3000 / 1500) ** 2;
-  const luminosity = Math.PI * 1.5 ** 2 * sigma * 3000 ** 4;
+  const h=emitterHeight;
   const incident = radiation(config.width,config.height,(config.miles??span)/config.width,wells,h,luminosity);
   let released = 0;
   for (let k = 0; k < count; k++) {
@@ -138,10 +143,10 @@ export function surface(config, ground) {
     frost[k] = carbonLoad * (1 - carbonFraction(reference));
     released += carbonLoad - frost[k];
   }
-  const pressure = released * gravity / count;
+  const pressure = background ?? released * gravity / count;
   const emissivity = 1 - 0.30 * pressure / pressureStock;
   const local = dryPressure(ground.z, temperature, pressure);
-  const incidentHeat = new Float64Array(count);
+  const incidentHeat = new Float64Array(count), sublimating=new Uint8Array(count);
   for (let k = 0; k < count; k++) {
     const depth = ground.depth[k], height = Math.max(0, ground.z[k]);
     const flux = incidentHeat[k] = geothermal[k] + (depth ? 0.71 : 0.68) * incident[k];
@@ -150,8 +155,11 @@ export function surface(config, ground) {
     boiling[k] = Number(balance.boiling);
     evaporation[k] = balance.evaporation;
     ice[k] = iceThickness(temperature[k], geothermal[k], depth);
+    // The current mask is fixed for one weather run. A warm, exposed
+    // low-pressure column can sublime even if its ice skin is unresolved.
+    sublimating[k]=Number(depth>0 && local[k]<=triplePressure && !ice[k]);
   }
-  return { wells, incident, temperature, evaporation, pressure, frost, ice, boiling,
+  return { wells, incident, sublimating, temperature, evaporation, pressure, frost, ice, boiling,
     incidentHeat, geothermal, emissivity, hydrostatic:local, dry:local.slice(), local:local.slice(),
     anomaly:field(), cloud:field(), airWarming:field(), airEnergy:new Float64Array(count),
     gasFraction: pressure / pressureStock, boilingK: boilingPoint(pressure) };

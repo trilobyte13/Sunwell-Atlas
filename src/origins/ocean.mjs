@@ -1,3 +1,4 @@
+import { triplePressure } from './atmosphere.mjs';
 import { clamp, span } from './geology.mjs';
 
 // Finite-volume exchange between a wind-driven surface layer and an equal
@@ -14,7 +15,8 @@ export function oceanStart(ground, sky) {
   const layer = f(), upper = f(), lower = f();
   for (let k=0; k<n; k++) {
     const depth = ground.depth[k];
-    if (depth < 2 || sky.ice[k] > 0 || sky.boiling[k]) continue;
+    if (depth < 2 || sky.ice[k] > 0 || sky.boiling[k] || sky.sublimating?.[k] ||
+        sky.hydrostatic?.[k]<=triplePressure) continue;
     layer[k] = Math.min(oceanDepth,depth / 2);
     upper[k] = lower[k] = sky.temperature[k];
   }

@@ -1,7 +1,7 @@
 import { clamp, span } from './geology.mjs';
 import { drainage, fillLake } from './drainage.mjs';
 
-export const fusion=334000; // J/kg, water freezing or thawing
+export { fusion } from './atmosphere.mjs';
 const secondsDay=86400;
 const freezePoint=273.15;
 

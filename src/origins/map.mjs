@@ -1,3 +1,4 @@
+import { historyMaps } from './history-map.mjs';
 import { clamp, nearestWell } from './region.mjs';
 
 const sea = '#0c4866', ice = '#a2d1e2', land = '#ae9667', steam = '#ee9858';
@@ -32,6 +33,11 @@ function palette(stops) {
   });
 }
 const ramps = {
+  lava: palette(historyMaps.lava[1].map(c=>c[0])),
+  load: palette(historyMaps.load[1].map(c=>c[0])),
+  drift: palette(historyMaps.drift[1].map(c=>c[0])),
+  altitude: palette(['#b0c896','#88a97e','#cbab6e','#bc774d','#b6a393','#f5ebd9']),
+  exposure: palette(['#f6ce87','#70ccbd']),
   sea: palette(['#09304a',sea,'#19839a']),
   ice: palette(['#426580', '#78a8c2', ice, '#d9f2f6']),
   land: palette(['#7e8665',land,'#d9bf85','#fbedd3']),
@@ -54,6 +60,11 @@ export function raster(canvas, m, mode, average, view) {
   const off = mode === 'high' ? 2 : 0;
   const value = Float32Array.from(g.z, (_, k) => {
     switch (mode) {
+      case 'relief': return g.z[k];
+      case 'lava': return g.crust[k]/9000;
+      case 'load': return g.sag[k]<0?(1+g.sag[k]/150)/3:(1+g.sag[k]/1000)/3;
+      case 'drift': return 0.5+g.sediment[k]/1000;
+      case 'exposure': return g.duration[k]/500;
       case 'rock': return g.sinking[k] > 50 ? -g.sinking[k] / 1800 : g.heat[k];
       case 'frost': return a.frost[k] / 9000;
       case 'low': case 'high': return Math.hypot(velocity[4*k+off], velocity[4*k+off+1]) / 25;
@@ -77,13 +88,18 @@ export function raster(canvas, m, mode, average, view) {
       const z = mix(g.z), v = mix(value);
       const slope = mix(gradient);
       let rgb;
-      if (mode === 'surface') {
+      if (mode==='relief') {
+        rgb=z<0?pick(ramps.sea,(z+5700)/5700):pick(ramps.altitude,z/5400);
+      } else if(mode==='exposure') {
+        rgb=z<0?(mix(g.highest)>=0?[182,139,201]:[16,53,81]):pick(ramps.exposure,v);
+      } else if (mode==='lava'||mode==='load'||mode==='drift') rgb=pick(ramps[mode],v);
+      else if (mode === 'surface') {
         if (z >= 0) rgb = pick(ramps.land, z/4200);
-        else if (v > 0.5) rgb = pick(ramps.ice, 0.57+(z+3900)/2800);
+        else if (v > 0.5 || mix(a.sublimating)>=0.5) rgb = pick(ramps.ice, 0.57+(z+3900)/2800);
         else if (mix(a.boiling) >= 0.5) rgb = [238,152,88];
         else rgb = pick(ramps.sea, (z+6000)/6000);
       } else if (mode === 'ocean') {
-        rgb = z>=0 ? [174,150,103] : mix(a.ice)>0.5 ? [162,209,226] :
+        rgb = z>=0 ? [174,150,103] : mix(a.ice)>0.5 || mix(a.sublimating)>=0.5 ? [162,209,226] :
           mix(a.boiling)>=0.5 ? [238,152,88] : pick(ramps.ocean,v);
       } else if (mode === 'rock') {
         rgb = mix(g.extension) >= 1 ? [243,205,129] :
@@ -91,7 +107,7 @@ export function raster(canvas, m, mode, average, view) {
       } else if (mode === 'frost') rgb = pick(ramps.frost,v);
       else if (mode === 'rain' || mode === 'cloud' || mode === 'pressure') rgb = pick(ramps[mode],v);
       else rgb = pick(ramps.wind,v);
-      const relief = mode === 'surface' || mode === 'rock';
+      const relief = mode === 'surface' || mode === 'rock' || mode==='relief';
       const contour = relief && Math.abs(z/400-Math.round(z/400)) < 0.023;
       const shade = 1 + (relief ? 0.27 : 0.10)*Math.tanh(slope/275) - (contour ? 0.12 : 0);
       const i = 4*(w*y+x);
@@ -165,7 +181,7 @@ export function drawSites(ctx,m,view,k) {
   const {width,height,miles,separation}=m.s, {wells}=m.sky;
   const dx=ctx.canvas.width*view.scale/width, dy=ctx.canvas.height*view.scale/height;
   const pitch=separation*width*dx/miles;
-  const r=clamp(pitch/13,3.5,15);
+  const r=m.s.history?clamp(4*width*dx/miles,4,11):clamp(pitch/13,3.5,15);
   const nearest=nearestWell(m.s,wells,k);
   ctx.font='600 20px system-ui';ctx.textAlign='center';ctx.lineJoin='round';
   for (const well of wells) {

@@ -14,7 +14,7 @@
       <circle cx="19" cy="17" r="6" fill="currentColor"/><path d="M19 6v2m-9 1 2 2m16-2-2 2M6 17h4m18 0h4"/>
     </svg>Sunwell Atlas</a>
   <span class="title">Origins</span>
-  <nav><a href="index.html">Full atlas</a><button id="guide">Model notes</button></nav>
+  <nav><a id="study" href="#history">Geological history</a><a href="index.html">Full atlas</a><button id="guide">Model notes</button></nav>
 </header>
 <main>
   <section class="timeline" aria-label="Geological time">
@@ -40,7 +40,15 @@
           <button data-count="2">2</button><button data-count="19">19</button>
           <button data-count="100">100</button><button data-count="400">400</button>
         </div>
-        <label for="days">Weather run
+        <label id="mesh" hidden>Grid
+          <select id="detail" aria-label="Uniform grid width">
+            <option value="192">Quick · 192</option>
+            <option value="384" selected>Standard · 384</option>
+            <option value="768">Fine · 768 max</option>
+          </select>
+        </label>
+        <label id="withWeather" hidden><input type="checkbox" id="weather"> Weather at this date</label>
+        <label id="runDays" for="days">Weather run
           <select id="days">
             <option value="2">2 days</option><option value="7">7 days</option>
             <option value="30">30 days</option><option value="90">90 days</option>
@@ -75,6 +83,11 @@
       </div>
       <div class="key" id="key"></div>
       <p id="caption"></p>
+      <section id="landRecord" hidden>
+        <div class="row"><h2>Land above sea level</h2><span id="landPeak"></span></div>
+        <canvas width="1200" height="104" id="landChart" aria-label="Exposed area from year zero to the displayed year"></canvas>
+        <div class="row"><small>Year 0</small><small id="recordEnd"></small></div>
+      </section>
       <section id="waterReport" hidden>
         <div class="row"><h2>Land water balance</h2><small id="waterSpan"></small></div>
         <div class="metrics" id="waterTotals"></div>
@@ -98,10 +111,11 @@
         <div class="row"><h2>Surface sample</h2><small id="coords"></small></div>
         <p id="wellReadout"></p>
         <dl id="sample"></dl>
+        <p id="life" hidden></p>
       </section>
       <section class="tuning">
         <div class="row"><h2>Region</h2><button id="reset">Reset</button></div>
-        <label for="separation">Well spacing <output id="distance"></output></label>
+        <label for="separation"><span id="spacingLabel">Well spacing</span> <output id="distance"></output></label>
         <input type="range" id="separation" min="60" max="180" step="5" value="110">
         <div id="pairControls">
         <label for="ratio">Eastern power <output id="power"></output></label>
@@ -120,6 +134,14 @@
 <dialog id="notes">
   <form method="dialog"><button>Close</button></form>
   <h2>Reading this experiment</h2>
+  <section id="historyNotes" hidden>
+    <h3>Geological history</h3>
+    <p>Follow 1–7 wells up to two million years in 5,000-year steps. Each site can erupt again with a new set of vents. Use Area to magnify a site. Grid changes the resolution of the entire survey. The broadest surveys can miss small islands.</p>
+    <p>Basalt builds up around vents as the mantle heats. The load bends the crust down over a wider area. Cooling removes the thermal uplift. Some islands survive, others become submerged banks. Select any point to read its first emergence, latest submersion and current time above water.</p>
+    <p>Erosion uses an estimate of runoff, ice abrasion and wave exposure based on local heating. Water and sediment stay in the basin. Weather at this date runs a separate two- or seven-day sample over this terrain. It does not change earlier erosion. Atmospheric CO₂ is estimated over the area per site, including the frozen hinterland. Spacing sets that area even for a single well.</p>
+    <p>Below the pressure needed for liquid water, exposed ice can sublime. Volcanic rates, compensation and erosion are experimental. The model omits plate motion, vegetation, ice flow and long-term atmospheric chemistry.</p>
+    <h3>Reference study</h3>
+  </section>
   <p>Set 1–400 wells, then use Play to advance in 5,000-year steps or jump to year 160,000. Play at the final year returns to the start. Two wells recreate the West and East study. With three or more, the seed sets the crust, birth dates, lifetimes and peak powers of wells on a hexagonal lattice. Gold centers mark shining wells. Pale rings mark dark sites.</p>
   <p>Larger regions use coarser cells once the map reaches 320 × 200. Small islands, channels and steep slopes can disappear. Select a point and choose Nearest well to zoom. Magnifying the image preserves the same simulation grid. The area and water totals always cover the whole region.</p>
   <h3>A buried ocean</h3>

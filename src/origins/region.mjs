@@ -28,7 +28,7 @@ export function siteStrength(well,time) {
   return well.peak*clamp((time-well.birth)/15)*clamp((well.death-time)/20);
 }
 
-function random(seed,id,channel) {
+export function random(seed,id,channel) {
   let h=seed^Math.imul(id+1,0x9e3779b1)^Math.imul(channel+17,0x85ebca6b);
   h=Math.imul(h^(h>>>16),0x7feb352d);
   h=Math.imul(h^(h>>>15),0x846ca68b);
