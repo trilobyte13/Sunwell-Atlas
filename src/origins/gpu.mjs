@@ -21,7 +21,7 @@ async function init() {
 }
 
 // Retain one pipeline, keep intermediate water fields resident, read back once.
-export async function transportGPU({ width, height, faces, params, steps, fallout }) {
+export async function transportGPU({ width, height, faces, params, steps, fallout, initial, condensation }) {
   const { device, pipeline, name } = await (cached ??= init());
   const resources = [];
   function buffer(size, usage, values) {
@@ -37,11 +37,12 @@ export async function transportGPU({ width, height, faces, params, steps, fallou
     new Float32Array(header.buffer)[2] = fallout;
     const fixed = [buffer(16, UNIFORM | COPY_DST, header),
       buffer(bytes, STORAGE | COPY_DST, faces), buffer(bytes, STORAGE | COPY_DST, params)];
-    const fields = [buffer(bytes, STORAGE | COPY_SRC), buffer(bytes, STORAGE | COPY_SRC)];
-    const readback = buffer(bytes, COPY_DST | MAP_READ);
+    const fields = [buffer(bytes, STORAGE | COPY_SRC | COPY_DST, initial), buffer(bytes, STORAGE | COPY_SRC)];
+    const cloud = buffer(condensation.byteLength, STORAGE | COPY_SRC);
+    const readback = buffer(bytes + condensation.byteLength, COPY_DST | MAP_READ);
     const groups = fields.map((field, i) => device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
-      entries: [...fixed, field, fields[1-i]].map((b, binding) => ({ binding, resource: { buffer: b } })),
+      entries: [...fixed, field, fields[1-i], cloud].map((b, binding) => ({ binding, resource: { buffer: b } })),
     }));
     const encoder = device.createCommandEncoder();
     const pass = encoder.beginComputePass();
@@ -52,9 +53,12 @@ export async function transportGPU({ width, height, faces, params, steps, fallou
     }
     pass.end();
     encoder.copyBufferToBuffer(fields[steps % 2], 0, readback, 0, bytes);
+    encoder.copyBufferToBuffer(cloud, 0, readback, bytes, condensation.byteLength);
     device.queue.submit([encoder.finish()]);
     await readback.mapAsync(GPUMapMode.READ);
-    const state = new Float32Array(readback.getMappedRange()).slice();
+    const mapped = readback.getMappedRange();
+    const state = new Float32Array(mapped, 0, bytes/4).slice();
+    condensation.set(new Float32Array(mapped, bytes));
     readback.unmap();
     return { state, name };
   } finally {

@@ -199,6 +199,8 @@ dialog::backdrop{background:#03080dc9}
 #timeline .rangeLine{margin-top:6px;color:var(--muted);font:11px var(--mono)}
 #timeline label{font-size:12px}
 #timeline button{padding:4px 7px}
+#timeline #playYears{min-width:59px;color:var(--brass)}
+#timeline #playYears[aria-pressed=true]{background:#413526;border-color:#a98450}
 #timeline .dateLine{flex-wrap:wrap}
 #timeline #scrub{min-width:65px;flex:1}
 #timeline.off .dateLine> :not(.evolution){display:none}
@@ -603,6 +605,7 @@ dialog::backdrop{background:#03080dc9}
       <label class="yearLabel" for="year">Year</label>
       <input type="number" id="year" min="-10000000" max="10000000" step="1" data-setting aria-label="Campaign year">
       <button id="zero" class="small" title="Return to year zero">Year 0</button>
+      <button id="playYears" class="small" aria-pressed="false" title="Play to the end of this time range">Play</button>
       <div class="grow"></div>
       <select id="span" data-setting aria-label="Timeline zoom">
         <option value="1000">±1,000 yr</option><option value="10000">±10,000 yr</option>
@@ -2704,6 +2707,7 @@ function syncStellar(){
   $('dormant').textContent=cfg.genesis?'All sites begin submerged':(100-cfg.active-cfg.absent)+'% dormant';
 }
 function syncDate(){
+  if(!cfg.evolve)pauseYears();
   const s=cfg.span,slider=$('scrub');
   if(Math.abs(origin-cfg.year)>s)origin=cfg.year;
   origin=clamp(origin,-C.YEAR_MAX+s,C.YEAR_MAX-s);
@@ -2717,7 +2721,37 @@ function syncDate(){
   $('active').parentElement.parentElement.querySelector('label').textContent=cfg.evolve?'Active at year 0':'Active wells';
   $('historyBar').hidden=layer!=='history';
 }
+// Playback follows the selected zoom, pausing for the worker after every step.
+// A run makes a single undo entry, no matter how many years it visits.
+let yearTimer,yearPlaying=false;
+function pauseYears(){
+  clearTimeout(yearTimer);yearPlaying=false;
+  $('playYears').textContent='Play';
+  $('playYears').title='Play to the end of this time range';
+  $('playYears').setAttribute('aria-pressed','false');
+}
+function advanceYears(year){
+  cfg.year=year;syncInputs();request(0,true);
+}
+function queueYear(){
+  if(!yearPlaying||!$('busy').hidden)return;
+  const end=+$('scrub').max;
+  if(cfg.year>=end)return pauseYears();
+  yearTimer=setTimeout(()=>advanceYears(Math.min(end,cfg.year+cfg.span/100)),500);
+}
+$('playYears').onclick=()=>{
+  if(yearPlaying)return pauseYears();
+  if(!cfg.evolve)return;
+  remember();yearPlaying=true;
+  $('playYears').textContent='Pause';
+  $('playYears').title='Pause at this year';
+  $('playYears').setAttribute('aria-pressed','true');
+  if(cfg.year>=+$('scrub').max)advanceYears(+$('scrub').min);
+  else queueYear();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseYears()});
 function visit(year,center=false){
+  pauseYears();
   year=clamp(Math.round(year),-C.YEAR_MAX,C.YEAR_MAX);
   if(center)origin=year;
   if(year!==cfg.year){remember();cfg.year=year;syncInputs();request(0)}
@@ -3074,7 +3108,8 @@ function overview(){
   if(model.geo?.riverChange)$('mapSub').textContent+=layer==='history'?' · Original relief':' · Rivers '+yrs(model.geo.riverDuration);
   inspector();
 }
-function request(wait=60){
+function request(wait=60,automatic=false){
+  if(!automatic)pauseYears();
   clearTimeout(timer);const id=++task;
   if(inFlight&&worker){worker.terminate();worker=null;inFlight=false}
   $('busy').hidden=false;$('busy').textContent=layer==='history'?'Sampling past climates…':'Calculating…';
@@ -3088,7 +3123,7 @@ function launch(id){
     if(id!==task)return;
     if(worker)worker.terminate();worker=null;
     try{finish(C.simulate(config,past),id)}
-    catch(err){$('busy').textContent='Could not compute. Try a smaller sample.';console.error(err)}
+    catch(err){pauseYears();$('busy').textContent='Could not compute. Try a smaller sample.';console.error(err)}
   };
   try{
     if(!worker){
@@ -3110,6 +3145,7 @@ function finish(result,id){
   if(fitNext){view={zoom:1,dx:0,dy:0};fitNext=false}
   pickFirstSample();raster=null;overview();legend();paint();
   $('busy').hidden=true;$('png').disabled=$('csv').disabled=false;
+  queueYear();
 }
 
 const relicPalette=['#172839','#695477','#b67266','#eba65f','#ffe3a0','#61c6b7'];

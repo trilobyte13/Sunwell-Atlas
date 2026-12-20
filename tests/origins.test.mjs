@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults, evolve, weather, tension, waterLevel } from '../src/origins/geology.mjs';
-import { waterBalance, carbonFraction, boilingPoint } from '../src/origins/atmosphere.mjs';
+import { defaults, coordinates, evolve, weather, tension, waterLevel } from '../src/origins/geology.mjs';
+import { mixHeat } from '../src/origins/energy.mjs';
+import { advanceOcean, oceanContent, oceanStart } from '../src/origins/ocean.mjs';
+import { dryPressure, saturation, precipitation, waterBalance, carbonFraction, boilingPoint } from '../src/origins/atmosphere.mjs';
 import { checkState, prepare, simulate, validate } from '../src/origins/model.mjs';
 import { transportCPU } from '../src/origins/transport.mjs';
 
@@ -86,11 +88,94 @@ test('equal plumes balance at the center and stronger eastern forcing shifts the
 });
 
 test('moisture persists aloft, precipitates inland and balances at the closed edge', async () => {
-  const m=await simulate({});
+  const m=await simulate({age:160});
+  assert(m.water.carried>0);
+  assert(m.energy.released>0 && m.energy.stored!==0);
+  assert(m.energy.relativeError<1e-5);
+  near(m.energy.oceanDrift,0);
+  near(m.energy.airStorage,m.energy.released+m.energy.sensible);
+  near(m.energy.evaporated,m.energy.released+m.energy.vaporStorage,0.0001);
+  near(sum(m.sky.dry)/m.sky.dry.length,m.sky.pressure);
+  near(sum(m.sky.local)/m.sky.local.length,m.sky.totalPressure);
+  near(m.sky.totalPressure,m.sky.pressure+9.81*m.water.airborne/m.ground.z.length);
+  assert(m.sky.totalPressure>m.sky.pressure);
   assert(m.state.some((x,k)=>k%4===1 && x>0.01));
   assert(m.state.some((x,k)=>k%4===3 && x>0.05 && m.ground.z[(k-3)/4]>0));
   assert(m.water.airborne>0 && m.water.precipitation>0 && m.water.relativeError<0.00002);
   assert(m.state.every(n=>Number.isFinite(n)&&n>=0));
+
+  // Regression for the cold, bone-dry West shore at year 160,000.
+  const land=[];
+  for(let k=0;k<m.ground.z.length;k++){
+    const t=m.sky.temperature[k]*1.8-459.67;
+    near(m.sky.rain[k]+m.sky.snow[k],m.state[4*k+3]);
+    if(coordinates(m.s,k)[0]<0 && m.ground.z[k]>=0 && t>=15 && t<=85)
+      land.push({ t, rain:m.sky.rain[k], snow:m.sky.snow[k] });
+  }
+  assert(land.length>100);
+  assert(land.filter(p=>p.t>=36 && p.rain>0.01).length>40);
+  assert(land.filter(p=>p.t<30 && p.snow>0.01).length>15);
+  assert(land.some(p=>p.snow>0 && p.rain>0));
+  const shore=28*m.s.width+35;
+  assert(m.sky.rain[shore]>0.1 && !m.sky.snow[shore]);
+  assert(m.ocean.heat.some(q=>q>0) && m.ocean.heat.some(q=>q<0));
+  assert(m.ocean.velocity.every((v,i)=>!v||m.ground.z[i>>1]<0));
+});
+
+test('pressure preserves dry mass, saturation responds to cooling, snow uses water equivalent',()=>{
+  const levels=dryPressure([0,1000,6000],[285,285,285],60000);
+  near(sum(levels),180000);
+  assert(levels[0]>levels[1] && levels[1]>levels[2]);
+  assert(saturation(250,1200,20000)>saturation(230,1200,20000));
+  assert.equal(saturation(300,1300,0),0);
+  const state=Float32Array.of(0,0,0,2, 0,0,0,2, 0,0,0,2);
+  const p=precipitation({temperature:[260,273.65,290]},state);
+  assert.deepEqual([...p.rain],[0,1,2]);
+  assert.deepEqual([...p.snow],[2,1,0]);
+});
+
+test('unsaturated rising air can cross the land without precipitating',()=>{
+  const params=Float32Array.of(0,8,5,0.5,0,8,5,0.5);
+  const initial=Float32Array.of(1,0,0,0, 0,0,0,0);
+  const faces=new Float32Array(8);
+  faces[0]=faces[2]=0.5;
+  const state=transportCPU({width:2,height:1,params,initial,faces,steps:4,fallout:0.2});
+  assert(state[5]>0);
+  assert.equal(state[3]+state[7],0);
+  near(sum(state),1);
+});
+
+test('return air redistributes condensation heat and preserves energy at unequal pressure',()=>{
+  const sky={local:[20000,30000,30000],pressure:80000/3,
+    airEnergy:new Float64Array(3),airWarming:new Float32Array(3)};
+  const flow={width:3,steps:24,faces:Float32Array.of(0.25,0,-0.5,0, 0,0,-0.5,0, 0,0,0,0)};
+  const storage=mixHeat(sky,flow,[86400,0,0]);
+  near(storage,1);
+  assert(sky.airWarming[0]>sky.airWarming[1] && sky.airWarming[1]>0);
+  assert.equal(sky.airWarming[2],0);
+  near(mixHeat(sky,flow,[0,0,0]),0);
+  near(sum(sky.airEnergy),86400);
+});
+
+test('ocean moves heat, coasts after wind stops and cannot cross land, ice, steam or shoals',()=>{
+  const n=10;
+  const ground={z:[-40,-10,12,-40,-40,-40,-40,-40,-1,-40],depth:[40,10,0,40,40,40,40,40,1,40]};
+  const sky={temperature:[330,275,320,275,260,310,356,300,300,290],
+    ice:new Uint8Array(n),boiling:new Uint8Array(n)};
+  sky.ice[4]=1; sky.boiling[6]=1;
+  const o=oceanStart(ground,sky);
+  const start=oceanContent(o);
+  const flow={width:n,height:1,steps:24,faces:new Float32Array(4*n).fill(0.5)};
+  advanceOcean(o,flow);
+  assert(o.upper[1]>275 && o.heat[1]>0 && o.lower[0]<330);
+  near(oceanContent(o)/start,1,1e-12);
+  const speed=o.east[0];
+  assert(speed>0 && o.east.slice(1).every(x=>!x) && o.south.every(x=>!x));
+  flow.faces.fill(0);
+  advanceOcean(o,flow);
+  assert(o.east[0]>0 && o.east[0]<speed);
+  near(oceanContent(o)/start,1,1e-12);
+  assert.equal(o.upper[3],275);
 });
 
 test('signed faces advance air without leaking between rows', () => {

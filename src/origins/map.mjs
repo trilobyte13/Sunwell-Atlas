@@ -10,8 +10,10 @@ export const maps = {
     'The initial carbon stock is 9,000 kg/m². Sublimation adds gas to the shared atmosphere.'],
   low: ['Surface wind', [], 'Lower air flows toward warm wells. Steep slopes slow its progress.'],
   high: ['Upper wind', [], 'Upper air spreads away from the plumes. The dashed line marks equal influence.'],
-  rain: ['Rain & snow', [['#102236','Dry'],['#2d6786','0.01 mm'],['#44c7bc','0.1 mm'], ['#ffe094','1+ mm']],
-    'Precipitation in a 24-hour experiment starting with dry air. Both rain and snow use liquid equivalent.'],
+  ocean: ['Ocean currents', [['#102435','Still'],['#22788d','0.1 mph'],['#46c7b6','0.2 mph'],['#efd782','0.3+ mph'],[ice,'Ice'],[land,'Land'],[steam,'Boiling']],
+    'Arrows show surface drift. Select open sea to see the daily heat gain or loss from currents.'],
+  rain: ['Rain & snow', [['#102236','Dry'],['#2d6786','0.1 mm'],['#44c7bc','1 mm'], ['#ffe094','10+ mm']],
+    'Rain and snow in the second 24 hours, as liquid water. Select a point for separate totals.'],
 };
 for (const mode of ['low', 'high']) maps[mode][1] = [
   ['#102435','Calm'],['#205a70','5 mph'],['#36988d','12 mph'],['#efd782','25+ mph'],
@@ -31,6 +33,7 @@ const ramps = {
   rock: palette(['#173553','#22606e','#a3714b','#c58d4e']),
   sinking: palette(['#173553','#9279bd']),
   frost: palette(['#122635','#526d9a','#efe5fd']),
+  ocean: palette(maps.ocean[1].slice(0,4).map(c => c[0])),
   rain: palette(maps.rain[1].map(c => c[0])),
   wind: palette(maps.low[1].map(c => c[0])),
 };
@@ -46,7 +49,8 @@ export function raster(canvas, m, mode) {
       case 'rock': return g.sinking[k] > 50 ? -g.sinking[k] / 1800 : g.heat[k];
       case 'frost': return a.frost[k] / 9000;
       case 'low': case 'high': return Math.hypot(velocity[4*k+off], velocity[4*k+off+1]) / 25;
-      case 'rain': return Math.log10(1 + 1000 * state[4*k+3]) / 3;
+      case 'ocean': return Math.hypot(m.ocean.velocity[2*k], m.ocean.velocity[2*k+1]) / 0.3;
+      case 'rain': return Math.log10(1 + 100 * state[4*k+3]) / 3;
       default: return a.ice[k];
     }
   });
@@ -68,6 +72,9 @@ export function raster(canvas, m, mode) {
         else if (v > 0.5) rgb = pick(ramps.ice, 0.57+(z+3900)/2800);
         else if (mix(a.boiling) >= 0.5) rgb = [238,152,88];
         else rgb = pick(ramps.sea, (z+6000)/6000);
+      } else if (mode === 'ocean') {
+        rgb = z>=0 ? [174,150,103] : mix(a.ice)>0.5 ? [162,209,226] :
+          mix(a.boiling)>=0.5 ? [238,152,88] : pick(ramps.ocean,v);
       } else if (mode === 'rock') {
         rgb = mix(g.extension) >= 1 ? [243,205,129] :
           v < 0 ? pick(ramps.sinking, -v) : pick(ramps.rock,v);
@@ -109,16 +116,19 @@ export function overlay(canvas, base, m, mode, selected) {
     for(const yy of [y,h-y]) {ctx.moveTo(0,yy);ctx.lineTo(w,yy);}
   }
   ctx.stroke();
-  if (mode === 'low' || mode === 'high') {
+  const currents = mode === 'ocean';
+  if (mode === 'low' || mode === 'high' || currents) {
+    const field = currents ? m.ocean.velocity : velocity;
+    const scale = currents ? 25/0.3 : 1;
     const offset = mode === 'high' ? 2 : 0;
     ctx.beginPath();
     for (let y=2;y<s.height;y+=4) for (let x=2;x<s.width;x+=4) {
-      const i = (s.width*y+x)*4+offset;
-      arrow(ctx,(x+0.5)*dx,(y+0.5)*dy,velocity[i],velocity[i+1]);
+      const i = (s.width*y+x)*(currents?2:4)+offset;
+      arrow(ctx,(x+0.5)*dx,(y+0.5)*dy,scale*field[i],scale*field[i+1]);
     }
     ctx.lineWidth=5;ctx.strokeStyle='#07142299';ctx.stroke();
     ctx.lineWidth=2;ctx.strokeStyle='#effaffdf';ctx.stroke();
-    if (a.wells.every(well => well.power > 0)) {
+    if (!currents && a.wells.every(well => well.power > 0)) {
       ctx.setLineDash([9,6]);ctx.beginPath();
       for(let y=0;y<s.height;y++) {
         for(let x=1;x<s.width;x++) {

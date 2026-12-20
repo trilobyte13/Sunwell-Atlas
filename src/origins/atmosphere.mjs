@@ -1,11 +1,11 @@
 import { clamp, coordinates, sites, span } from './geology.mjs';
 
-const sigma = 5.670374419e-8;
+export const sigma = 5.670374419e-8;
 const freezing = 273.15;
-const gravity = 9.81;
+export const gravity = 9.81;
 const carbonLoad = 9000; // kg of dry ice per square metre at the dark origin
 const pressureStock = gravity * carbonLoad; // Pa if the entire stock sublimes
-const latent = 2.45e6; // J per kg of water
+export const latent = 2.45e6; // J per kg of water
 export const basal = 0.5; // W/m² engineered background flux
 
 // Integrated conductive equilibrium for water ice with k = 651 / T.
@@ -33,17 +33,17 @@ export function boilingPoint(pressure) {
 
 // Solve the steady surface loss with a bounded evaporative sink. Any
 // surplus at boiling goes into phase change, limited by water inventory.
-export function waterBalance(flux, emissivity, pressure, depth) {
+export function waterBalance(flux, emissivity, pressure, depth, storage=0, previous=0) {
   const rad = emissivity * sigma;
   const dry = (flux / rad) ** 0.25;
   const boil = boilingPoint(pressure);
   if (!depth || dry <= freezing) return { t: dry, evaporation: 0, boiling: false };
-  const residual = t => flux - rad * t ** 4;
+  const residual = t => flux - rad * t ** 4 - storage * (t-previous);
   const demand = t => Math.max(0, 55 * Math.exp(0.036 * (t - 293)) * (1 - Math.exp((freezing - t) / 4)));
-  let lo = freezing, hi = Math.min(boil, dry);
+  let lo = freezing, hi = Math.min(boil, Math.max(dry, previous));
   const boiling = residual(hi) >= demand(hi) && pressure > 611.66;
   if (!boiling && pressure > 611.66) {
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 36; i++) {
       const mid = (lo + hi) * 0.5;
       if (residual(mid) > demand(mid)) lo = mid;
       else hi = mid;
@@ -51,7 +51,49 @@ export function waterBalance(flux, emissivity, pressure, depth) {
   }
   // Below triple pressure allocate excess energy to sublimation.
   const evaporation = clamp(residual(hi) * 86400 / latent, 0, depth * 1000);
-  return { t: ((flux - evaporation * latent / 86400) / rad) ** 0.25, evaporation, boiling };
+  let t = hi;
+  if (evaporation >= depth*1000 || !storage) {
+    if (!storage) t = (Math.max(0, flux - evaporation * latent / 86400) / rad) ** 0.25;
+    else {
+      t = previous;
+      for (let i=0;i<6;i++) t += (residual(t)-evaporation*latent/86400)/(storage+4*rad*t**3);
+    }
+  }
+  return { t, evaporation, boiling };
+}
+
+// Hypsometric height adjustment for a CO₂ column. Renormalize after
+// elevation correction to preserve the total mass released by sublimation.
+export function dryPressure(z, temperatures, mean) {
+  const weights = new Float64Array(z.length);
+  let total = 0;
+  for (let k=0;k<z.length;k++) {
+    const scaleHeight = 188.9 * Math.max(90, temperatures[k]) / gravity;
+    weights[k] = Math.exp(-Math.max(0,z[k])/scaleHeight);
+    total += weights[k];
+  }
+  for (let k=0;k<z.length;k++) weights[k] *= mean*z.length/total;
+  return weights;
+}
+
+// Approximate saturation column in mm from vapor pressure, the specific
+// gas constant for water vapor and the effective thickness of the layer.
+export function saturation(t, depth, pressure) {
+  const vapor = 611.66*Math.exp((t < freezing ? 6139 : 5420)*(1/freezing-1/t));
+  return Math.min(vapor,pressure)*depth/(461.5*t);
+}
+
+// Partition accumulated liquid equivalent using surface temperature.
+// The transition from 30.2 to 35.6 °F approximates mixed precipitation.
+export function precipitation(sky, state) {
+  const rain = new Float32Array(sky.temperature.length);
+  const snow = new Float32Array(rain.length);
+  for (let k=0; k<rain.length; k++) {
+    const amount = state[4*k+3];
+    rain[k] = amount * clamp((sky.temperature[k] - (freezing-1))/3);
+    snow[k] = amount - rain[k];
+  }
+  return { rain, snow };
 }
 
 export function surface(config, ground) {
@@ -74,21 +116,25 @@ export function surface(config, ground) {
     const reference = ((geothermal[k] + 0.63 * incident[k]) / sigma) ** 0.25;
     // Local equilibrium columns supply a shared background atmosphere.
     // The reservoir is partitioned afresh at each geological snapshot.
+    temperature[k] = reference;
     frost[k] = carbonLoad * (1 - carbonFraction(reference));
     released += carbonLoad - frost[k];
   }
   const pressure = released * gravity / count;
   const emissivity = 1 - 0.30 * pressure / pressureStock;
+  const local = dryPressure(ground.z, temperature, pressure);
+  const incidentHeat = new Float64Array(count);
   for (let k = 0; k < count; k++) {
     const depth = ground.depth[k], height = Math.max(0, ground.z[k]);
-    const flux = geothermal[k] + (depth ? 0.71 : 0.68) * incident[k];
-    const balance = waterBalance(flux, emissivity, pressure, depth);
+    const flux = incidentHeat[k] = geothermal[k] + (depth ? 0.71 : 0.68) * incident[k];
+    const balance = waterBalance(flux, emissivity, local[k], depth);
     temperature[k] = balance.t - 0.0065 * Math.min(height, 8500) * (pressure / pressureStock);
     boiling[k] = Number(balance.boiling);
     evaporation[k] = balance.evaporation;
     ice[k] = iceThickness(temperature[k], geothermal[k], depth);
   }
   return { wells, incident, temperature, evaporation, pressure, frost, ice, boiling,
+    incidentHeat, emissivity, dry:local, local:local.slice(), airWarming:field(), airEnergy:new Float64Array(count),
     gasFraction: pressure / pressureStock, boilingK: boilingPoint(pressure) };
 }
 
@@ -132,11 +178,18 @@ export function circulation(config, ground, sky) {
       const jump = Math.abs(heightAt(k) - heightAt(j));
       const drag = Math.exp(-jump / (c < 2 ? 1400 : 8500));
       faces[i+c] = 0.5 * (velocity[i+c] + velocity[4*j+c]) * drag;
-      maxFlow = Math.max(maxFlow, Math.abs(faces[i+c]));
     }
   }
-  // Sufficient Courant bound even for a cell losing mass on all four sides.
-  const steps = Math.max(24, Math.ceil(24 * maxFlow * 4 / (0.8 * miles)));
+  // Use actual outward flux, separately for each layer. This limits every
+  // column's loss to 80% of its inventory without fourfold oversampling.
+  for (let k=0;k<count;k++) for (const c of [0,2]) {
+    const i=k*4+c;
+    const out=Math.max(0,faces[i])+Math.max(0,faces[i+1])+
+      (k%width ? Math.max(0,-faces[i-4]) : 0) +
+      (k>=width ? Math.max(0,-faces[i-4*width+1]) : 0);
+    maxFlow=Math.max(maxFlow,out);
+  }
+  const steps = Math.max(48, Math.ceil(24*maxFlow/(0.8*miles)));
   const dt = 24 / steps;
   for (let k = 0; k < count; k++) {
     const i = 4 * k, east = faces[i], south = faces[i+1];
@@ -146,13 +199,16 @@ export function circulation(config, ground, sky) {
     const rise = (j, speed) => speed > 0 ? speed * Math.max(0, heightAt(j) - heightAt(k)) : 0;
     const lift = (rise(k+1, east) + rise(k-1, -west)
       + rise(k+width, south) + rise(k-width, -north)) / (miles * 1800);
-    const t = sky.temperature[k];
-    const capacity = kelvin => Math.min(110, 16 * Math.exp(0.061 * (kelvin - 288)));
+    const t = sky.temperature[k]+sky.airWarming[k];
+    const p = sky.local[k];
     params[i] = sky.evaporation[k] / steps;
-    params[i+1] = capacity(t);
-    // Rising plumes expand into a cold upper layer. A high range forces
-    // that layer higher still. This temperature cap is a study parameter.
-    params[i+2] = capacity(Math.min(245, t - 45) - 0.003 * heightAt(k));
+    params[i+1] = saturation(t, 1300, p);
+    // A rising parcel cools as it expands to the outflow pressure.
+    // Terrain forces further ascent. Vapor above saturation becomes
+    // suspended condensate, so it can travel before reaching the ground.
+    const upperP = 0.28*p;
+    const upperT = Math.max(50,t * 0.28**0.22 - 0.0055*heightAt(k));
+    params[i+2] = saturation(upperT, 1200, upperP);
     params[i+3] = 1 - Math.exp(-dt * (0.02 + convergence + lift + Math.min(2, sky.evaporation[k] / 35)));
     for (let c = 0; c < 4; c++) {
       const previous = c % 2 ? (k >= width ? faces[i-4*width+c] : 0) : (k % width ? faces[i-4+c] : 0);

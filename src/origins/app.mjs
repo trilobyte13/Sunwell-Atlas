@@ -10,6 +10,8 @@ const workerURL = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/ja
 const fmt = (n, digits=0) => n.toLocaleString('en-US',{ maximumFractionDigits: digits });
 const pct = n => fmt(n*100,1) + '%';
 const f = t => fmt(1.8*t-459.67,1) + '°F';
+const waterText = mm => (mm>0 && mm<0.001 ? '&lt;0.001' : fmt(mm,3))+' mm';
+let playing=false, playTimer;
 let model, selected, worker, busy=false, serial=0, timer, mode='surface';
 
 function config() {
@@ -27,11 +29,32 @@ function showSettings() {
     b.setAttribute('aria-pressed', String(+b.dataset.age===s.age)));
 }
 
-function setAge(age) {
-  el('age').value=age;
-  request(0);
+function play(enabled) {
+  clearTimeout(playTimer);
+  playing=enabled;
+  const button=el('play');
+  button.textContent=playing?'Pause':'Play';
+  button.title=playing?'Pause at this year':'Play in 5,000-year steps';
+  button.setAttribute('aria-pressed',String(playing));
+  if (!playing) return;
+  const slider=el('age');
+  if (+slider.value>=+slider.max) setAge(+slider.min,true);
+  else scheduleNext();
 }
-function request(delay=150) {
+
+// Arm exactly one timer after a result is drawn. Manual requests cancel it.
+function scheduleNext() {
+  if (!playing || !el('busy').hidden) return;
+  const slider=el('age');
+  if (+slider.value>=+slider.max) return play(false);
+  playTimer=setTimeout(()=>setAge(+slider.value + +slider.step,true),500);
+}
+function setAge(age,automatic=false) {
+  el('age').value=age;
+  request(0,automatic);
+}
+function request(delay=150,automatic=false) {
+  if (!automatic) play(false);
   clearTimeout(timer);
   const id=++serial;
   showSettings();
@@ -51,6 +74,7 @@ function request(delay=150) {
         el('compute').textContent=backend+' · '+fmt(data.ms)+' ms'+(model.fallback?' · CPU fallback':'');
         el('compute').title=model.fallback || 'Weather backend and full calculation time';
         showResults();
+        scheduleNext();
       };
       worker.onerror=e=>showError(e.message || 'Unable to start model worker');
     }
@@ -59,6 +83,7 @@ function request(delay=150) {
   },delay);
 }
 function showError(message) {
+  play(false);
   el('busy').hidden=false;
   el('busy').textContent=message;
   if(worker)worker.terminate();
@@ -83,9 +108,9 @@ function showResults() {
   el('stage').textContent=stage;
   el('story').textContent=story;
   el('stats').innerHTML=[
-    ['Air pressure',fmt(a.pressure/1000,1)+' kPa'],['CO₂ in gas',pct(a.gasFraction)],
+    ['Mean pressure',fmt(a.totalPressure/1000,1)+' kPa'],['CO₂ in gas',pct(a.gasFraction)],
     ['Exposed land',pct(land/count)],['Open water',pct(open/count)],
-    ['Ice over liquid',pct(under/count)],['Boiling point',a.pressure>611.66?f(a.boilingK):'—'],
+    ['Ice over liquid',pct(under/count)],['Boil at mean',a.totalPressure>611.66?f(a.boilingK):'—'],
   ].map(([label,value])=>'<span><b>'+value+'</b>'+label+'</span>').join('');
   selected ??= Math.floor(s.height/2)*s.width+Math.floor(s.width/2);
   draw();
@@ -95,7 +120,7 @@ function draw() {
   const [,colors,hint]=maps[mode];
   el('key').innerHTML=colors.map(([color,label])=>
     '<span><i style="background:'+color+'"></i>'+label+'</span>').join('');
-  el('caption').textContent=model && !model.sky.gasFraction && ['high','low','rain'].includes(mode)
+  el('caption').textContent=model && !model.sky.gasFraction && ['high','low','rain','ocean'].includes(mode)
     ? 'All CO₂ is frozen. Advance to First thaw to see air and moisture move.' : hint;
   if(!model)return;
   raster(base,model,mode);
@@ -112,6 +137,7 @@ function inspect(k) {
   const liquid=Math.max(0,g.depth[k]-0.917*a.ice[k]);
   const rows=[
     ['Temperature',f(a.temperature[k])],
+    ['Local pressure',fmt(a.local[k]/1000,2)+' kPa'],
     ['Bed elevation',fmt(g.z[k])+' m'],
     ['Water ice',fmt(a.ice[k])+' m'],
     ['Liquid equivalent',fmt(liquid)+' m'],
@@ -119,9 +145,14 @@ function inspect(k) {
   if(mode==='rock')rows.push(['Mantle support',fmt(1850*g.heat[k])+' m'],
     ['Support lost',fmt(g.sinking[k])+' m'],['Extension index',fmt(g.extension[k],2)]);
   else if(mode==='frost')rows.push(['CO₂ frost',fmt(a.frost[k])+' kg/m²']);
+  else if(mode==='ocean')rows.push(
+    ['Surface current',fmt(Math.hypot(model.ocean.velocity[2*k],model.ocean.velocity[2*k+1]),3)+' mph'],
+    ['Heat from currents',fmt(model.ocean.heat[k],1)+' W/m²']);
   else if(mode==='low'||mode==='high')rows.push(['Lower air',speed(4*k)],['Upper air',speed(4*k+2)],
     ['Airborne water',fmt(state[4*k]+state[4*k+1]+state[4*k+2],3)+' mm']);
-  else rows.push(['Evaporation',fmt(a.evaporation[k],2)+' mm'],['Rain + snow',fmt(state[4*k+3],3)+' mm']);
+  else rows.push(['Evaporation',waterText(a.evaporation[k])],
+    ['Rain · 24 h',waterText(a.rain[k])],['Snow · water equivalent',waterText(a.snow[k])],
+    ['Total · 24 h',waterText(state[4*k+3])]);
   el('sample').innerHTML=rows.map(([name,value])=>'<dt>'+name+'</dt><dd>'+value+'</dd>').join('');
 }
 
@@ -144,7 +175,9 @@ el('reset').onclick=()=>{
   mode='surface';
   setAge(0);
 };
-el('guide').onclick=()=>el('notes').showModal();
+el('play').onclick=()=>play(!playing);
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) play(false); });
+el('guide').onclick=()=>{ play(false); el('notes').showModal(); };
 el('back').onclick=()=>setAge(config().age-5);
 el('next').onclick=()=>setAge(config().age+5);
 document.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>setAge(+b.dataset.age));

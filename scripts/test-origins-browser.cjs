@@ -58,8 +58,32 @@ async function test() {
     });
     console.log('Water field differences in mm and relative to the source', diff);
     assert(diff.relative < 0.001 && diff.peak < 0.001);
+    await page.click('[data-mode="rain"]');
+    // Select the West shoreline at 61.5 mi west, 19.5 mi north.
+    await page.locator('#map').evaluate(canvas=>{
+      const r=canvas.getBoundingClientRect();
+      canvas.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*35.5/112,clientY:r.top+r.height*28.5/70}));
+    });
+    const sample=await page.innerText('#sample');
+    assert.match(sample,/74\.5°F/);
+    const rain=await page.evaluate(()=>window.lastFrame.model.sky.rain[28*112+35]);
+    assert(rain>0.1 && sample.includes(rain.toFixed(3)+' mm'));
+    assert.match(sample,/Snow · water equivalent\s*0 mm/);
+    await page.click('[data-mode="ocean"]');
+    assert.match(await page.innerText('#sample'),/Heat from currents/);
     await page.check('#gpu');
     await ready(160);
+    await page.click('#play');
+    assert.equal(await page.innerText('#play'),'Pause');
+    await ready(165);
+    await page.click('#play');
+    assert.equal(await page.innerText('#play'),'Play');
+    await page.waitForTimeout(750);
+    assert.equal(await page.inputValue('#age'),'165');
+    await page.click('#play');
+    await page.click('#back');
+    await ready(160);
+    assert.equal(await page.innerText('#play'),'Play');
     await page.click('[data-mode="high"]');
     await page.focus('#ratio');
     await page.keyboard.press('End');
@@ -75,12 +99,36 @@ async function test() {
     }
     await page.click('[data-age="295"]');
     await ready(295);
+    await page.locator('#age').focus();
+    await page.keyboard.press('End');
+    await ready(350);
+    await page.click('#play');
+    await ready(0);
     await page.click('#guide');
+    assert.equal(await page.innerText('#play'),'Play');
     await page.keyboard.press('Escape');
     for (const width of [320, 390, 768, 1040, 1280]) {
       await page.setViewportSize({ width, height: 880 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
+    // The full atlas advances by the same increment as the + button.
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    await page.selectOption('#sample','fading');
+    const atlasReady = () => page.waitForFunction(()=>document.getElementById('busy').hidden);
+    await atlasReady();
+    await page.click('#playYears');
+    await page.waitForFunction(()=>document.getElementById('year').value==='100');
+    await page.click('#playYears');
+    await atlasReady();
+    await page.waitForTimeout(750);
+    assert.equal(await page.inputValue('#year'),'100');
+    assert.equal(await page.innerText('#playYears'),'Play');
+    await page.click('#undo');
+    await atlasReady();
+    assert.equal(await page.inputValue('#year'),'0');
+    await page.uncheck('#evolve');
+    assert(!await page.isVisible('#playYears'));
+    console.log('Atlas playback, pause, undo and fixed-star controls passed');
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

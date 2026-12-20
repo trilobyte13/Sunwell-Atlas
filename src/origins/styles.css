@@ -27,10 +27,12 @@ small{color:var(--soft);font-size:11px;letter-spacing:1.05px;text-transform:uppe
 .stops button[aria-pressed=true]{background:#3d3126}
 .scrub{gap:12px;margin-top:4px}
 .scrub button{font-size:17px;padding:1px 8px}
+#play{flex:0 0 68px;font-size:13px;padding:5px;color:var(--gold);border-color:#926f42}
+.scrub input{min-width:0;flex:1}
 input[type=range]{width:100%;margin:4px 0}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:16px;align-items:start}
 .modes,.key{gap:5px;flex-wrap:wrap;padding:10px 14px}
-.modes button{padding:7px 11px}
+.modes button{padding:7px 9px}
 .modes button[aria-pressed=true]{color:var(--aqua);border-color:#3c7379;background:#153840}
 .sheet{position:relative;background:#081722}
 #map{display:block;width:100%;height:auto;cursor:crosshair}

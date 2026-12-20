@@ -24,7 +24,9 @@
         <button data-age="0">Frozen sea</button><button data-age="35">First thaw</button>
         <button data-age="160">Twin suns</button><button data-age="295">West cools</button>
       </div>
-      <div class="scrub"><button aria-label="Back 5,000 years" id="back">−</button>
+      <div class="scrub">
+        <button id="play" type="button" aria-pressed="false" title="Play in 5,000-year steps">Play</button>
+        <button aria-label="Back 5,000 years" id="back">−</button>
         <input type="range" id="age" aria-label="Thousands of years" min="0" max="350" step="5" value="0">
         <button aria-label="Advance 5,000 years" id="next">+</button>
       </div>
@@ -70,14 +72,16 @@
 <dialog id="notes">
   <form method="dialog"><button>Close</button></form>
   <h2>Reading this experiment</h2>
-  <p>Start at Frozen sea. Visit First thaw, then Twin suns. Compare the lower and upper winds, raise eastern power, and watch where the dashed line moves. West cools shows what remains after the western well goes dark.</p>
+  <p>Use Play to advance in 5,000-year steps or jump to Twin suns. Pause holds the current year. Play at the final year returns to the start. Compare the lower and upper winds, raise eastern power, and watch where the dashed line moves. West cools shows what remains after the western well goes dark.</p>
   <h3>A buried ocean</h3>
-  <p>At year zero, 0.5 W/m² of engineered basal heat sustains liquid under about 2.1 km of water ice. Frozen CO₂ lies on top. Each column releases a share of its dry ice as it warms. The released gas sets a common pressure and changes the boiling point. This is a CO₂ atmosphere without breathable oxygen.</p>
+  <p>At year zero, 0.5 W/m² of engineered basal heat sustains liquid under about 2.1 km of water ice. Frozen CO₂ lies on top. Each column releases a share of its dry ice as it warms. Gas pressure decreases on higher ground. Water vapor and clouds add to the pressure. The survey gives mean pressure and the corresponding boiling point. This is a CO₂ atmosphere without breathable oxygen.</p>
   <h3>Rock and relief</h3>
   <p>The western plume starts at 5,000 years and the eastern one at 65,000. Both can start underwater. Heat lifts the crust while volcanic rock accumulates on the flanks. Bending can stretch the surface. A high extension index shows where cracking might be possible. No plate boundary is prescribed. After cooling, loss of thermal support lowers the seafloor.</p>
   <h3>Winds and precipitation</h3>
-  <p>Surface air moves inward and upper plumes spread outward. The dashed line marks equal plume influence. It can cross a wet zone or a dry divide. The arrows show modeled air speed and direction. Rain and snow use one 24-hour weather experiment beginning with dry air at each date. The plotted amount includes both as liquid equivalent.</p>
-  <p>Rock evolves in 5,000-year steps. Water depth uses a fixed inventory across a common sea level. Ice and CO₂ partition are equilibrium estimates. The weather calculation moves water from wet surfaces into two air layers and clouds. Its deposits do not yet feed back into the longer geological run. This study excludes seasons, ocean circulation and vegetation. The full atlas retains those existing maps and saves.</p>
+  <p>Surface air moves inward and upper plumes spread outward. The dashed line marks equal plume influence. It can cross a wet zone or a dry divide. Air cools as it rises. Excess vapor condenses and clouds drift before releasing precipitation. The map shows the second 24 hours of weather. Select a point for separate rain and snow totals, both in millimeters of liquid water. A narrow band around freezing gets a mix of both.</p>
+  <h3>Ocean currents</h3>
+  <p>Surface winds drive water through open channels. A deeper return flow carries heat back. The sample shows how much heat currents added to or removed from the upper layer, averaged over the day. Ice, boiling water and shoals under two meters deep block this simplified flow.</p>
+  <p>Rock evolves in 5,000-year steps. Water depth uses a fixed inventory across a common sea level. Ice and CO₂ partition are equilibrium estimates. Each date starts a fresh two-day weather calculation. Ocean momentum, vapor and clouds persist between weather days. The model omits long-term runoff, seasons and vegetation. The full atlas retains those existing maps and saves.</p>
 </dialog>
 <script>/* SCRIPT */</script>
 </body>
