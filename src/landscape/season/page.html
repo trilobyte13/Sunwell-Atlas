@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter below the rim · Sunwell Atlas</title>
+<style>
+:root{--ink:#193d3e;--sea:#096a60;--clay:#a44b2a;--line:#d2dbd0;--light:#fffef8;--muted:#48645e}
+*{box-sizing:border-box}
+body{background:#f5f4ed;color:var(--ink);font:15px/1.5 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main,nav{max-width:1300px;margin:auto;padding:0 3%}
+header{background:#102e36;color:#fff5e4}
+nav,.row,.line{display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap}nav,.line{justify-content:space-between}
+nav{padding-block:12px}nav a{color:#ffdda1;text-decoration:none}nav b:before{content:'☉';font-size:22px;color:#ffcf8c;margin-right:9px;vertical-align:middle}
+.cap,nav b{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:720}.cap{margin:21px 0 4px;color:var(--clay)}
+h1,h2,h3{font:normal 44px/1.12 Georgia,serif;letter-spacing:-.02em;margin:4px 0 8px}
+h2{font-size:27px}h3{font-size:22px}
+p{max-width:103ch;margin:7px 0;color:var(--muted)}a{color:var(--sea)}
+.panel{min-width:0;border:1px solid var(--line);background:var(--light);border-radius:10px;padding:14px 16px}
+form{margin:14px 0 7px}form .row{align-items:end}
+label{display:grid;gap:3px;font-size:13px;font-weight:560}
+select,input,button{background:white;border-radius:5px;border:1px solid #a9bcb2;max-width:100%;font:inherit;font-size:14px;color:inherit;padding:7px 10px}
+button,summary,select{cursor:pointer}button:hover{border-color:var(--sea)}
+.primary,button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+button:disabled{color:#727b77;background:#e9ede7;cursor:default}
+input{width:97px}summary{margin-top:10px;color:var(--sea);font-size:14px}
+details .row{margin-top:10px}
+:focus-visible{outline:3px solid #bb722a;outline-offset:2px}
+.note,small,#status{font-size:13px;color:var(--muted)}#status{margin:8px 0 11px;color:var(--clay)}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+#metrics b{font:normal 29px/1.28 Georgia,serif;display:block}
+#metrics .panel{padding:10px 15px}#metrics .panel:nth-child(3){background:#dceddf}
+#hero,.pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+#mapbox{border-radius:10px;background:#112f36;display:grid;align-content:center;min-width:0;color:#fff3db;padding:10px 12px}
+#mapbox p{color:#cbdeda;text-align:center;font-size:13px}
+canvas{display:block;max-width:100%;width:100%;height:auto}
+#map{max-width:395px;margin:auto}
+#chart{cursor:crosshair;margin:8px 0;touch-action:pan-y}
+#time{padding:0;accent-color:var(--sea);flex:1;min-width:100px}
+#controls{margin-top:10px}#stamp{font-size:14px;font-weight:600}
+#readings{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:11px;border-top:1px solid var(--line);padding:9px 0 0}
+#readings b{display:block;font-size:15px}
+#message{border-left:4px solid var(--sea);background:#deede4;padding:12px 15px;margin-top:12px}
+#warning{border-left:4px solid var(--clay);background:#f6e8dc;padding:10px 15px;margin-top:10px}
+.pair{grid-template-columns:1fr 1fr;margin:14px 0}
+table{border-collapse:collapse;text-align:right;width:100%;font-size:14px;white-space:nowrap}
+td,th{padding:8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:13px}
+td:first-child,th:first-child{text-align:left}.scroll{overflow-x:auto}
+footer{margin:25px 0 42px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:950px){#hero,.pair{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){main{padding:0 11px}h1{font-size:34px}h2{font-size:24px}.panel{padding:11px}#metrics .panel{padding:9px}#metrics b{font-size:23px}#metrics small{font-size:12px}#readings{grid-template-columns:1fr 1fr}form .row{gap:8px 10px}}
+</style></head>
+<body>
+<header><nav><b>Sunwell Atlas</b><a href="descent.html">← When the sun sinks</a><a href="climate.html">A winter coast →</a></nav></header>
+<main>
+<div class="cap">Sunwell geology &nbsp; / &nbsp; Seasonal burial</div>
+<h1>Winter below the rim</h1>
+<p>The local sun can miss the rim at noon for months. Follow the heat through the basin, then check how long the plain stays dark under neighboring suns. Durations show uninterrupted stretches in hours or 24-hour Earth days.</p>
+<form id="settings" class="panel">
+<div class="row">
+<label>Experiment<select id="preset">
+<option value="winter">Seasonal burial</option><option value="days">Days below</option><option value="weeks">Weeks below</option><option value="months">Months below</option>
+<option value="daily">Daily dips only</option><option value="fast">Fast circulation</option><option value="spill">Shallow freeboard</option><option value="distant">Distant plain</option>
+<option value="aligned">Aligned winters</option><option value="pair">Offset winters</option><option value="opposite">Opposite winters</option><option value="group">Three suns</option><option value="custom">Custom</option>
+</select></label>
+<label>Local star<select id="type"><option>M</option><option>K</option><option>G</option><option>F</option></select></label>
+<label>Day (h)<input id="periodHr"></label><label>Year (days)<input id="yearDays"></label>
+<label>Swing (%)<input id="swing"></label>
+<label>Observer (mi)<input id="distanceMi"></label>
+<label>Radius (km)<input id="radiusKm"></label>
+<button class="primary" type="submit">Run season</button><button id="stop" type="button" disabled>Stop</button>
+</div>
+<details id="neighbors"><summary id="neighborsHeading">Neighboring suns</summary>
+<div class="row"><label>Other suns<select id="count"><option>0</option><option>1</option><option>2</option></select></label></div>
+<div id="others"></div>
+<p class="note">Distance is measured from the observer. A positive seasonal offset moves a neighbor's winter later. A day offset shifts noon. Horizon angle models a ridge blocking direct rays from that direction. Scattered light still reaches the plain.</p>
+</details>
+<details id="physics"><summary>Circulation, eruption and atmospheric light</summary>
+<div class="row">
+<label>Turn depth (km)<input id="turnKm"></label><label>Mixed depth (m)<input id="mixDepth"></label>
+<label>Initial gap (m)<input id="gapM"></label><label>Lateral speed (m/s)<input id="speed"></label>
+<label>Upflow (m/s)<input id="rise"></label><label>Closure factor<input id="closure"></label>
+<label>Plume share (%)<input id="plumePct"></label><label>Vapor light (%)<input id="vaporPct"></label>
+</div>
+<div class="row">
+<label>Optical depth<input id="opacity"></label><label>Background (lux)<input id="background"></label>
+<label>Night limit (lux)<input id="threshold"></label>
+<label>Prior years<select id="warmYears"><option>0</option><option>1</option><option>2</option></select></label>
+<label>Time steps<select id="refine"><option value="1">Standard</option><option value="2">Double</option></select></label>
+<label>Radial rings<select id="grid"><option value="1">24 rings</option><option value="2">48 rings</option></select></label>
+<button type="button" id="reset">Restore defaults</button>
+</div>
+<p class="note">Swing controls the seasonal change in the daily rise. Values above 100% allow completely missed sunrises. Each star runs on independent clocks. All basins share the selected physical settings. Prior years carry heat into the displayed year without resetting the other clocks.</p>
+</details></form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div id="metrics"></div>
+<div id="hero">
+<article class="panel">
+<div class="line"><h2 id="title">Light on the plain</h2><div class="row">
+<label>View<select id="field"><option value="lux">Light (lux)</option><option value="height">Star height</option><option value="temp">Magma temperature</option><option value="plume">Lake and plume</option></select></label>
+<label>Window<select id="window"><option value="full">Full year</option><option value="winter">Longest burial</option><option value="mid">Midwinter week</option></select></label>
+</div></div>
+<p id="legend" class="note"></p>
+<canvas id="chart" width="1400" height="550" aria-label="Seasonal light, temperature and clock history"></canvas>
+<div id="controls" class="row"><button id="play" class="primary">Play</button><input type="range" id="time" min="0" step="1" aria-label="Local year"><output id="stamp"></output></div>
+<div class="row" style="margin-top:8px"><button id="entry">Last sunset</button><button id="mid">Midwinter</button><button id="exit">Return</button></div>
+<div id="readings"></div>
+</article>
+<article id="mapbox"><canvas id="map" width="740" height="680" aria-label="Plan view of basin temperature by distance from the center"></canvas><p id="caption"></p></article>
+</div>
+<div id="message"></div><div id="warning" hidden></div>
+<div class="pair"><article class="panel"><h3>Where the heat goes</h3><div id="heat"></div></article><article class="panel"><h3>What leaves the basin?</h3><div id="rock"></div></article></div>
+<div class="cap">Independent clocks</div>
+<h2>Which suns are visible?</h2>
+<div class="scroll"><table><thead><tr><th>Well</th><th>Day (h)</th><th>Year (days)</th><th>Range (mi)</th><th>Center height (km)</th><th>Light (lux)</th><th>Vapor (km³/year)</th></tr></thead><tbody id="table"></tbody></table></div>
+<p class="note">Negative height puts the center below the rim. A portion of the disk may still be visible. Light includes the star, the exposed lake and airborne material. Volumes use the displayed local year and dense rock equivalent.</p>
+<footer><p class="note">A mature star keeps its luminosity through every season. This radial model estimates heat exchange, a delayed rising plume, surface boiling and potential overflow. It assumes a molten reservoir beneath the active layer. The sky calculation includes one atmospheric scattering event. Clouds, waves, explosive fragmentation and heat from a neighboring sun incident on the local basin are outside the calculation.</p></footer>
+</section></main>
+<script>/* APP */</script></body></html>

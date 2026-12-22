@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land after the last sun · Sunwell Atlas</title>
+<style>
+:root{--ink:#173537;--muted:#526b6b;--edge:#d5dad3;--paper:#f5f3ea;--white:#fffefa;--teal:#006961;--orange:#a14424}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);margin:0;font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1250px;margin:auto;padding:0 3%}
+header{background:#123538;color:#f9f4e7}
+nav,.row,.mast,.settings,.legend,.dates{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{padding-block:16px;justify-content:space-between}
+a{color:var(--teal)}
+nav a{color:#ecddbc;text-decoration:none}
+nav a:hover{text-decoration:underline}
+.brand,.kicker{letter-spacing:.16em;font-size:11px;text-transform:uppercase;font-weight:750}
+.brand{display:flex;align-items:center;gap:11px;font-size:13px}
+.brand:before{content:"";border:1px solid #f5bd62;border-radius:50%;background:radial-gradient(#f5bd62 30%,transparent 33%);width:24px;height:24px;display:inline-block}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.12;margin:0}
+h1{font-size:clamp(33px,4vw,51px);letter-spacing:-.04em}
+h2{font-size:28px}
+h3{font-size:15px;margin:0}
+p{margin:6px 0;color:var(--muted)}
+.kicker{color:var(--orange);margin-bottom:8px}
+.mast{justify-content:space-between;padding:28px 0 20px}
+.settings,label{font-size:13px;color:var(--muted);font-weight:550}
+.settings{align-items:end;gap:10px}
+.settings input{display:block;margin-top:3px;width:90px}
+button,input,select{font:inherit;color:var(--ink);padding:8px 11px;border-radius:6px;border:1px solid #b8c6c1;background:var(--white)}
+button,select,input[type=range]{cursor:pointer}
+button:hover{border-color:var(--teal);background:#edf5ee}
+button[aria-pressed=true],.apply{background:var(--teal);color:white;border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cc7e2c;outline-offset:2px}
+.apply:hover{background:#10504c}
+.panel{background:var(--white);border:1px solid var(--edge);border-radius:12px;padding:18px;min-width:0}
+.row{justify-content:space-between}
+.grid{display:grid;grid-template-columns:1.38fr 1fr;gap:16px;margin-bottom:16px}
+.dates{gap:6px;margin:0 0 16px}
+.dates button{font-size:13px;padding:8px 12px;flex:auto}
+.status{font-size:13px;color:var(--muted);margin-left:auto}
+canvas{display:block;width:100%;height:auto;border-radius:5px;margin:12px 0}
+.small,.legend{font-size:12px;color:var(--muted)}
+.legend{gap:8px}
+.ramp{height:8px;flex:1;border-radius:3px}
+.figure{display:flex;flex-direction:column}
+#probe{font-size:13px;min-height:24px;color:var(--ink)}
+#map{cursor:crosshair;aspect-ratio:1.6;background:#143543}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.metric{border-top:1px solid var(--edge);padding-top:8px}
+.metric strong{font:normal 28px Georgia,serif;display:block;white-space:nowrap}
+.metric span{font-size:12px;color:var(--muted)}
+#section{margin-top:5px}
+.dot{width:11px;height:11px;display:inline-block;margin-right:4px;border-radius:2px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px;border-bottom:1px solid #e4e6df}
+th{color:var(--muted);font-weight:550;font-size:12px}
+th:first-child,td:first-child{text-align:left;padding-left:2px}
+tr.active{background:#e7f3eb}
+td button{padding:5px 8px;font-size:13px}
+summary{cursor:pointer;font-weight:600}
+details{font-size:14px;padding:12px 0 0}
+#giants{margin:32px 0 14px;padding-top:24px;border-top:1px solid #b8c6c1}
+.sungrid{grid-template-columns:0.77fr 1.23fr}
+#expansion{width:100%;padding:0;accent-color:#a14424}
+output{font:normal 32px Georgia,serif;color:var(--orange)}
+#presets{justify-content:start;gap:6px;margin:6px 0 14px}
+#presets button{font-size:13px;padding:6px 9px}
+footer{padding:10px 0 36px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.panel{padding:14px}nav .row{gap:10px;font-size:13px}.mast{padding-top:20px}.metric strong{font-size:25px}}
+@media(max-width:450px){.dates button{flex:1 0 30%;padding:7px 4px}.row{gap:8px}.panel{padding:10px}.stats{gap:8px}nav{gap:8px}.metric strong{font-size:22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body><header><nav><span class="brand">Sunwell Atlas</span><div class="row"><a href="#compare">Compare cases</a><a href="#giants">Giant expansion ↓</a></div></nav></header>
+<main>
+<div class="mast">
+<div><div class="kicker">Origins &nbsp; / &nbsp; Geological study 01</div><h1>Land after the last sun</h1>
+<p>Two deep feeders, 40 million years apart. What survives when the heat fades?</p></div>
+<form class="settings" id="settings"><label>Seed<input type="number" required id="seed" min="0" max="99999" value="48"></label>
+<label>Melt depth (km)<input type="number" required id="depth" min="0" max="50" step="0.5" value="20"></label>
+<button class="apply">Run study</button></form></div>
+<div class="row" style="margin-bottom:12px"><label>Case &nbsp;<select id="case"></select></label><span class="status" id="status" role="status">Preparing the comparison…</span></div>
+<div id="dates" class="dates" aria-label="Observation times"></div>
+<div class="grid" id="plots">
+<section class="panel figure">
+<div class="row"><h3>Survey basin</h3><label>Map &nbsp;<select id="layer">
+<option value="bed">Elevation</option><option value="equilibrated">Cold elevation</option>
+<option value="cold">Cold support</option><option value="light">Light crust</option>
+<option value="first">First generation · light crust</option>
+<option value="root">Depleted root</option><option value="stable">Strong root candidates</option></select></label></div>
+<canvas id="map" width="960" height="600" aria-label="Geological map with a marked west to east section"></canvas>
+<div class="legend"><span id="min"></span><span class="ramp" id="ramp"></span><span id="max"></span></div>
+<p id="probe">Point to the map for a column reading.</p>
+<span class="small">1,200 × 750 miles · 192 × 120 cells · The dashed line marks the section.</span>
+</section>
+<section class="panel">
+<div class="stats" id="stats"></div>
+<h3>West to east · added crust and mantle root</h3><p class="small">Thickness in km below the bed. The dashed line marks the 40 km root criterion, measured from the base of added crust.</p>
+<canvas id="section" width="720" height="332" aria-label="West to east column thickness profile"></canvas>
+<div class="legend" id="layers"></div>
+<p id="interpret"></p><p class="small" id="diagnostic"></p>
+</section></div>
+<section class="panel" id="compare">
+<div class="row"><h2>Same ocean, different histories</h2><span class="small" id="age"></span></div>
+<p>Select a case to inspect its map. B and C have identical inputs. The D cases move the second feeder.</p>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Spacing</th><th>Land (mi²)</th><th>Cold land (mi²)</th><th>Cold support (km³)</th><th>Largest strong root (mi²)</th></tr></thead><tbody id="cases"></tbody></table></div>
+<p id="contrast"></p>
+<details open><summary>History of the selected case</summary>
+<div class="scroll"><table><thead><tr><th>Age (Myr)</th><th>Sea rise (m)</th><th>Peak bed (m)</th><th>Max depth (m)</th><th>Max thermal lift (m)</th><th>Land (mi²)</th><th>Light crust (kg)</th></tr></thead><tbody id="series"></tbody></table></div></details>
+<details><summary>Rock and heat budgets</summary>
+<div class="scroll"><table><thead><tr><th>Age (Myr)</th><th>Source (kg)</th><th>Retained (kg)</th><th>Returned (kg)</th><th>Heat in (J)</th><th>Processing (J)</th><th>Stored (J)</th><th>Released (J)</th></tr></thead><tbody id="ledger"></tbody></table></div><p id="balance"></p></details>
+<details><summary>How to read the experiment</summary>
+<p>The same submerged bed and water volume underlie all six cases. Each pulse delivers material for one million years. Melt depth specifies potential basalt thickness at the center of one feeder. Each feeder has a 75-mile characteristic radius. Sea level is solved across the basin.</p>
+<p>Cold elevation removes temporary heat and equilibrates loading immediately, keeping the current rock inventory. Cold support integrates the resulting bed change relative to the initial floor. The actual cooled bed evolves as dense residue sinks.</p>
+<p>Strong root candidates have at least 40 km of depleted mantle, at least 75% stiffened mass and less than 100 m of residual stellar thermal lift. Contiguous area uses shared sides. A strong root can lie below the sea. This test omits erosion, lateral tectonics and climate feedback. The parameters are exploratory.</p></details>
+</section>
+<section id="giants"><div class="kicker">Stellar evolution &nbsp; / &nbsp; Solar analogue</div><h2>How far should a giant expand?</h2>
+<p>Vary the giant envelope while holding stellar temperatures and deep heat supply fixed.</p></section>
+<div class="grid sungrid">
+<section class="panel">
+<div class="row"><label for="expansion">Peak diameter ÷ mature diameter</label><output for="expansion" id="factor"></output></div>
+<input type="range" min="10" max="256" id="expansion" step="1" value="20">
+<div class="row" id="presets"></div><p id="starNote"></p>
+<p class="small">A 10-mile mature sun sets the reference. The full track uses the radius ratios in <a href="https://arxiv.org/pdf/0801.4031#page=3">Schröder &amp; Smith, Table 1</a>. Smaller peaks compress post-main-sequence growth logarithmically.</p>
+</section>
+<section class="panel"><h3>Direct light at 1,000 miles</h3>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Width (mi)</th><th>Temp (K)</th><th>Power</th><th>Height (mi)</th><th>W/m²</th></tr></thead><tbody id="flux"></tbody></table></div>
+<p class="small">Instantaneous light on flat ground without air or obstruction. The center stays 200 miles high or rises enough to clear the ground by 5 miles. Power is relative to the mature sun. These samples do not predict climate or stage duration.</p>
+</section></div>
+<footer class="small">Sunwell Atlas · CPU reference study · Myr means million years. Results use a prescribed formation history.</footer>
+</main><script>(() => {
+  // src/origins/region.mjs
+  var stepKyr = 5;
+  var defaults = Object.freeze({
+    age: 160,
+    days: 2,
+    count: 2,
+    separation: 110,
+    ratio: 1,
+    seed: 48,
+    width: 112,
+    height: 70
+  });
+  var rowPitch = Math.sqrt(3) / 2;
+
+  // src/origins/geology.mjs
+  var relaxation = 1 - Math.exp(-stepKyr / 45);
+
+  // src/origins/evolution/columns.mjs
+  var rock = Object.freeze({
+    mantle: 3300,
+    water: 1e3,
+    basalt: 2850,
+    light: 2700,
+    dense: 3550,
+    root: 3250,
+    meltFraction: 0.2,
+    yield: 0.42,
+    extractionCost: 12e5,
+    remeltCost: 55e4,
+    energyPerMelt: 31e5,
+    heatCapacity: 1e3,
+    expansion: 3e-5,
+    cooling: 18,
+    foundering: 5,
+    flexure: 0.12,
+    strengthening: 27,
+    referenceDepth: 2e4,
+    minimumRoot: 4e4,
+    minimumStrength: 0.75
+  });
+  var contrast = rock.mantle - rock.water;
+  var support = (density) => (rock.mantle - density) / (density * contrast);
+  var basalt = support(rock.basalt);
+  var light = support(rock.light);
+  var dense = support(rock.dense);
+  var root = support(rock.root);
+
+  // src/origins/evolution/experiment.mjs
+  var radiusMi = 75;
+  var scenarios = Object.freeze([
+    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },
+    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },
+    { id: "C", title: "Differentiation", distance: 2, mode: "full" },
+    { id: "D0", title: "Same center", distance: 0, mode: "full" },
+    { id: "D1", title: "One radius", distance: 1, mode: "full" },
+    { id: "D4", title: "Four radii", distance: 4, mode: "full" }
+  ]);
+
+  // src/origins/atmosphere.mjs
+  var sigma = 5670374419e-17;
+  var gravity = 9.81;
+  var carbonLoad = 9e3;
+  var pressureStock = gravity * carbonLoad;
+  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;
+  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;
+
+  // src/origins/evolution/stellar.mjs
+  var phases = [
+    ["Young", 0.89, 5596],
+    ["Mature", 1, 5772],
+    ["Late main sequence", 1.37, 5751],
+    ["First giant", 256, 2602],
+    ["Helium burning", 11.2, 4667],
+    ["Late giant", 149, 3200]
+  ];
+  var defaultExpansion = 20;
+  function solarTrack(expansion = defaultExpansion) {
+    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)
+      throw RangeError("Peak expansion must be between 10 and 256");
+    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);
+    return phases.map(([phase, r, t]) => {
+      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;
+      const diameterMi = 10 * ratio;
+      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;
+      return { phase, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };
+    });
+  }
+  function directLight(star, distanceMi, heightMi = 200) {
+    if (!(Number.isFinite(distanceMi) && distanceMi >= 0 && Number.isFinite(heightMi) && heightMi >= 0))
+      throw RangeError("Invalid distance or height");
+    const height = Math.max(heightMi, star.diameterMi / 2 + 5);
+    const range = Math.hypot(distanceMi, height);
+    return { centerMi: height, wattsM2: star.luminosityW * height / (4 * Math.PI * range ** 3 * 1609.344 ** 2) };
+  }
+
+  // src/origins/evolution/study.mjs
+  var $ = (id) => document.getElementById(id);
+  var fmt = (n, d = 0) => n.toLocaleString("en-US", { maximumFractionDigits: d });
+  var sci = (n) => n ? n.toExponential(3) : "0";
+  var dates = ["First peak", "Before return", "Extinction", "+10 Myr", "+100 Myr", "+300 Myr"];
+  var layers = { light: ["Light crust", "#e8c679"], basalt: ["Basalt", "#9e6441"], dense: ["Dense residue", "#58383c"], root: ["Depleted root", "#267b79"] };
+  var snapshot = 2;
+  var worker;
+  var jobs;
+  var results = /* @__PURE__ */ new Map();
+  var current = () => results.get($("case").value);
+  var row = (values) => "<tr>" + values.map((v) => "<td>" + v + "</td>").join("") + "</tr>";
+  function fill(id, values) {
+    $(id).innerHTML = values.map(row).join("");
+  }
+  function pressed(element, on) {
+    element.setAttribute("aria-pressed", String(on));
+  }
+  var sea = [[-5500, "#0c2439"], [-3700, "#154b63"], [-1800, "#208082"], [-80, "#83c0af"], [0, "#c5e2c2"], [0.01, "#e8d38d"], [1500, "#da9146"], [3200, "#9a482e"], [5500, "#fff1d1"]];
+  var depthScale = (max) => [[0, "#0f2a40"], [max * 0.35, "#247f83"], [max * 0.7, "#e1be76"], [max, "#ad4328"]];
+  var scales = {
+    bed: sea,
+    equilibrated: sea,
+    cold: depthScale(8400),
+    root: depthScale(6e4),
+    light: depthScale(1e4),
+    first: depthScale(6e3),
+    stable: [[0, "#153d51"], [1, "#f3b75d"]]
+  };
+  function paintMap(run, frame) {
+    const { width: w, height: h } = run, key = $("layer").value;
+    const scale = scales[key], lo = scale[0][0], hi = scale.at(-1)[0];
+    const pixels = document.createElement("canvas");
+    pixels.width = w;
+    pixels.height = h;
+    const ctx = pixels.getContext("2d"), im = ctx.createImageData(w, h);
+    const stops = scale.map(([v, hex]) => [v, ...hex.slice(1).match(/../g).map((n) => parseInt(n, 16))]);
+    const data = frame.map[key];
+    for (let k = 0; k < data.length; k++) {
+      const v = Math.min(hi, Math.max(lo, data[k]));
+      let i = 1;
+      while (v > stops[i][0]) i++;
+      const a = stops[i - 1], b = stops[i], u = (v - a[0]) / (b[0] - a[0]);
+      for (let j = 1; j <= 3; j++) im.data[k * 4 + j - 1] = a[j] + (b[j] - a[j]) * u;
+      im.data[k * 4 + 3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+    const canvas = $("map"), g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+    g.imageSmoothingEnabled = key !== "stable";
+    g.drawImage(pixels, 0, 0, W, H);
+    $("ramp").style.background = "linear-gradient(90deg," + scale.map(([v, c]) => c + " " + (v - lo) * 100 / (hi - lo) + "%").join(",") + ")";
+    $("min").textContent = key === "stable" ? "Below threshold" : fmt(lo / 1e3, 1) + " km";
+    $("max").textContent = key === "stable" ? "Candidate" : fmt(hi / 1e3, 1) + " km or more";
+    const y = (Math.floor(h / 2) + 0.5) * H / h;
+    g.setLineDash([10, 7]);
+    g.strokeStyle = "#fff9e0bb";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(W, y);
+    g.stroke();
+    g.setLineDash([]);
+    g.font = "bold 19px system-ui";
+    g.textAlign = "center";
+    if (run.mode !== "none") {
+      const dx = run.distance * radiusMi * W / run.miles / 2;
+      const points = !dx ? [[0, "1+2"]] : [[-dx, "1"], [dx, "2"]];
+      for (const [shift, label] of points) {
+        if (label === "2" && frame.age < 41) continue;
+        const x = W / 2 + shift;
+        g.fillStyle = "#0f2933";
+        g.strokeStyle = "#ffefbd";
+        g.beginPath();
+        g.arc(x, y, label.length > 1 ? 23 : 16, 0, 2 * Math.PI);
+        g.fill();
+        g.stroke();
+        g.fillStyle = "#ffefbd";
+        g.fillText(label === "1+2" && frame.age < 41 ? "1" : label, x, y + 7);
+      }
+    }
+    g.fillStyle = "#fff9e0";
+    g.fillRect(26, H - 31, W * 200 / run.miles, 4);
+    g.textAlign = "left";
+    g.fillText("200 mi", 26, H - 42);
+  }
+  function section(run, map) {
+    const g = $("section").getContext("2d"), w = run.width, start = w * Math.floor(run.height / 2);
+    const px = (i) => 58 + (i + 0.5) * 646 / w;
+    const base = new Float64Array(w);
+    let max = 6e4;
+    for (let i = 0; i < w; i++) {
+      const k = start + i, crust = map.basalt[k] + map.light[k] + map.dense[k];
+      max = Math.max(max, crust + Math.max(4e4, map.root[k]));
+    }
+    max = Math.ceil(max / 2e4) * 2e4;
+    const py = (v) => 22 + 260 * v / max;
+    g.clearRect(0, 0, 720, 332);
+    g.fillStyle = "#ecf0e9";
+    g.fillRect(58, 22, 646, 260);
+    g.textAlign = "right";
+    g.font = "19px system-ui";
+    g.lineWidth = 1;
+    for (let d = 0; d <= max; d += 2e4) {
+      g.fillStyle = "#375353";
+      g.fillText(d / 1e3, 48, py(d) + 6);
+      g.strokeStyle = "#cad5cf";
+      g.beginPath();
+      g.moveTo(58, py(d));
+      g.lineTo(704, py(d));
+      g.stroke();
+    }
+    for (const [name, [, color]] of Object.entries(layers)) {
+      g.fillStyle = color;
+      for (let i = 0; i < w; i++) {
+        const v = map[name][start + i];
+        g.fillRect(px(i) - 323 / w, py(base[i]), 646 / w + 0.5, 260 * v / max);
+        if (name !== "root") base[i] += v;
+      }
+    }
+    g.strokeStyle = "#532615";
+    g.setLineDash([6, 5]);
+    g.lineWidth = 1.8;
+    g.beginPath();
+    for (let i = 0; i < w; i++) g.lineTo(px(i), py(base[i] + 4e4));
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = "#375353";
+    g.textAlign = "center";
+    for (const x of [-500, -250, 0, 250, 500]) g.fillText(x + " mi", 381 + 646 * x / run.miles, 315);
+  }
+  function display() {
+    const s = current();
+    if (!s) return;
+    const t = s.frames[snapshot], rows = s.frames;
+    paintMap(s, t);
+    section(s, t.map);
+    $("probe").textContent = "Point to the map for a column reading.";
+    $("age").textContent = "At " + t.age + " Myr \xB7 " + dates[snapshot];
+    $("stats").innerHTML = [
+      ["Exposed land", fmt(t.landMi2) + " mi\xB2"],
+      ["Largest strong root", fmt(t.blockMi2) + " mi\xB2"],
+      ["Highest bed above sea", fmt(t.high) + " m"],
+      ["Sea rise", fmt(t.level, 1) + " m"]
+    ].map(([label, v]) => '<div class="metric"><span>' + label + "</span><strong>" + v + "</strong></div>").join("");
+    $("interpret").textContent = "Removing heat and equilibrating loads now would leave " + fmt(t.coldLandMi2) + " mi\xB2 above sea level.";
+    $("diagnostic").textContent = "Peak thermal lift is " + fmt(t.maxThermalM, 2) + " m. The cold calculation retains the current dense residue.";
+    fill("series", rows.map((x) => [x.age, fmt(x.level, 1), fmt(x.high), fmt(x.maxDepth), fmt(x.maxThermalM, 2), fmt(x.landMi2), sci(x.budget.light)]));
+    $("series").rows[snapshot].className = "active";
+    fill("ledger", rows.map(({ age, budget: b }) => [age, ...[b.input, b.basalt + b.light + b.dense + b.root, b.returned, b.supplied, b.spent, b.heat, b.lost].map(sci)]));
+    $("balance").textContent = "Largest relative residual across water, mass and heat budgets is " + sci(Math.max(...rows.flatMap((r) => [r.waterError, r.budget.massError, r.budget.heatError]))) + ".";
+  }
+  function compare() {
+    fill("cases", scenarios.map((s) => {
+      const t = results.get(s.id)?.frames[snapshot];
+      const button = '<button data-id="' + s.id + '">' + s.id + " \xB7 " + s.title + "</button>";
+      return [button, s.mode === "none" ? "\u2014" : s.distance * radiusMi + " mi", ...t ? [t.landMi2, t.coldLandMi2, t.supportKm3, t.blockMi2].map((n) => fmt(n)) : ["\u2026", "\u2026", "\u2026", "\u2026"]];
+    }));
+    for (const btn of $("cases").querySelectorAll("button")) {
+      const active = btn.dataset.id === $("case").value;
+      pressed(btn, active);
+      btn.closest("tr").classList.toggle("active", active);
+      btn.onclick = () => {
+        $("case").value = btn.dataset.id;
+        choose();
+        $("plots").scrollIntoView();
+      };
+    }
+    const [a, b, c] = ["A", "B", "C"].map((id) => results.get(id)?.frames[snapshot].supportKm3);
+    $("contrast").textContent = c == null || a == null || b == null ? "Comparing matched cases\u2026" : "Cold support changes by " + fmt(c - a) + " km\xB3 from A to C and by " + fmt(c - b) + " km\xB3 from B to C.";
+  }
+  function choose() {
+    const ready = !!current();
+    $("plots").hidden = !ready;
+    for (const button of $("dates").children) pressed(button, Number(button.dataset.frame) === snapshot);
+    if (ready) display();
+    compare();
+  }
+  function runAll() {
+    worker?.terminate();
+    results.clear();
+    const options = { seed: Number($("seed").value), meltDepthM: Number($("depth").value) * 1e3 };
+    jobs = scenarios.map((s) => s.id).sort((a, b) => Number(b === $("case").value) - Number(a === $("case").value));
+    const url = URL.createObjectURL(new Blob(['(() => {\n  // src/origins/region.mjs\n  var span = 336;\n  var stepKyr = 5;\n  var clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));\n  var defaults = Object.freeze({\n    age: 160,\n    days: 2,\n    count: 2,\n    separation: 110,\n    ratio: 1,\n    seed: 48,\n    width: 112,\n    height: 70\n  });\n  var rowPitch = Math.sqrt(3) / 2;\n  function dimensions(count) {\n    const rows = Math.ceil(count / Math.ceil(Math.sqrt(count * 1.6 * rowPitch)));\n    const cols = Math.ceil(count / rows);\n    return { cols, rows };\n  }\n  function siteStrength(well, time) {\n    return well.peak * clamp((time - well.birth) / 15) * clamp((well.death - time) / 20);\n  }\n  function random(seed, id, channel) {\n    let h = seed ^ Math.imul(id + 1, 2654435761) ^ Math.imul(channel + 17, 2246822507);\n    h = Math.imul(h ^ h >>> 16, 2146121005);\n    h = Math.imul(h ^ h >>> 15, 2221713035);\n    return ((h ^ h >>> 16) >>> 0) / 4294967296;\n  }\n  function sites({ count = 2, age, separation, ratio, seed }) {\n    function well(id, name, x, y, birth, death, peak) {\n      const w = { id, name, x, y, birth, death, peak };\n      w.power = siteStrength(w, age);\n      return w;\n    }\n    if (count === 1) return [well(0, "Central", 0, 0, 5, 255, 1)];\n    if (count === 2) return [\n      well(0, "West", -separation / 2, 0, 5, 255, 1),\n      well(1, "East", separation / 2, 0, 65, 425, ratio)\n    ];\n    const { cols, rows } = dimensions(count);\n    const locations = [];\n    for (let row = 0; row < rows; row++) {\n      const length = Math.floor((row + 1) * count / rows) - Math.floor(row * count / rows);\n      const start = row % 2 ? 0 : cols - length;\n      for (let col = start; col < start + length; col++) locations.push({ row, col });\n    }\n    return locations.map(({ row, col }, i) => {\n      const x = (col - (cols - 1) / 2 + (row % 2 ? 0.25 : -0.25)) * separation;\n      const y = (row - (rows - 1) / 2) * separation * rowPitch;\n      const birth = i === 0 ? 5 : 5 * (1 + Math.floor(random(seed, i, 0) * 26));\n      const lifetime = 5 * (38 + Math.floor(random(seed, i, 1) * 49));\n      const power = 0.75 + 0.5 * random(seed, i, 2);\n      return well(i, "Well " + (i + 1), x, y, birth, birth + lifetime, power);\n    });\n  }\n  function coordinates(config, k) {\n    const { width, height } = config;\n    const dx = (config.miles ?? span) / width;\n    return [(k % width + 0.5 - width / 2) * dx, (Math.floor(k / width) + 0.5 - height / 2) * dx];\n  }\n\n  // src/origins/geology.mjs\n  var relaxation = 1 - Math.exp(-stepKyr / 45);\n  function noise(seed, x, y) {\n    function lattice(i, j) {\n      let h = seed ^ Math.imul(i, 522133279) ^ Math.imul(j, 1451696867);\n      h = Math.imul(h ^ h >>> 16, 2146121005);\n      h = Math.imul(h ^ h >>> 15, 2221713035);\n      return ((h ^ h >>> 16) >>> 0) / 2147483648 - 1;\n    }\n    const smooth = (t) => t * t * (3 - 2 * t);\n    let weight = 0.5, sum = 0;\n    for (let scale = 52; scale > 3; scale *= 0.5) {\n      const a = x / scale, b = y / scale, i = Math.floor(a), j = Math.floor(b);\n      const u = smooth(a - i), v = smooth(b - j);\n      sum += weight * ((1 - v) * ((1 - u) * lattice(i, j) + u * lattice(i + 1, j)) + v * ((1 - u) * lattice(i, j + 1) + u * lattice(i + 1, j + 1)));\n      [x, y] = [0.8 * x - 0.6 * y + 83, 0.6 * x + 0.8 * y - 43];\n      weight *= 0.61;\n    }\n    return sum;\n  }\n  function foundation(config) {\n    const { width, height, seed } = config, n = width * height;\n    const field = () => new Float64Array(n);\n    const basement = field(), strength = field(), roughness = field();\n    let volume = 0;\n    for (let k = 0; k < n; k++) {\n      const [x, y] = coordinates(config, k);\n      basement[k] = -3900 + 1100 * noise(seed, x, y);\n      volume -= basement[k];\n      strength[k] = 1e-3 * (1 + noise(seed + 23, x, y) * 0.72);\n      roughness[k] = noise(seed + 11, x, y);\n    }\n    return { basement, strength, roughness, volume, wells: sites(config) };\n  }\n\n  // src/origins/evolution/columns.mjs\n  var rock = Object.freeze({\n    mantle: 3300,\n    water: 1e3,\n    basalt: 2850,\n    light: 2700,\n    dense: 3550,\n    root: 3250,\n    meltFraction: 0.2,\n    yield: 0.42,\n    extractionCost: 12e5,\n    remeltCost: 55e4,\n    energyPerMelt: 31e5,\n    heatCapacity: 1e3,\n    expansion: 3e-5,\n    cooling: 18,\n    foundering: 5,\n    flexure: 0.12,\n    strengthening: 27,\n    referenceDepth: 2e4,\n    minimumRoot: 4e4,\n    minimumStrength: 0.75\n  });\n  function columns(size) {\n    const names = [\n      "input",\n      "basalt",\n      "light",\n      "firstLight",\n      "dense",\n      "root",\n      "strengthened",\n      "returned",\n      "supplied",\n      "spent",\n      "heat",\n      "lost",\n      "sag",\n      "disrupted",\n      "processed"\n    ];\n    return Object.fromEntries(names.map((name) => [name, new Float64Array(size)]));\n  }\n  var contrast = rock.mantle - rock.water;\n  var support = (density) => (rock.mantle - density) / (density * contrast);\n  var basalt = support(rock.basalt);\n  var light = support(rock.light);\n  var dense = support(rock.dense);\n  var root = support(rock.root);\n  function coldSupport(c, i) {\n    return basalt * c.basalt[i] + light * c.light[i] + dense * c.dense[i] + root * c.root[i];\n  }\n  function crustDepth(c, i) {\n    return c.basalt[i] / rock.basalt + c.light[i] / rock.light + c.dense[i] / rock.dense;\n  }\n  var thermalLift = (joules) => rock.expansion * joules / (rock.mantle * rock.heatCapacity);\n  function emplace(c, i, source, energy, hydration, first, strip = true) {\n    c.input[i] += source;\n    c.supplied[i] += energy;\n    const melt = Math.min(source * rock.meltFraction, energy / rock.extractionCost);\n    const left = energy - melt * rock.extractionCost;\n    const depth = crustDepth(c, i) + 0.5 * melt / rock.basalt;\n    const burial = Math.min(1, Math.max(0, (depth - 4e3) / 12e3));\n    const reworked = Math.min(melt * 0.65 * hydration * burial, left / rock.remeltCost);\n    const felsic = reworked * rock.yield;\n    const used = melt * rock.extractionCost + reworked * rock.remeltCost;\n    c.spent[i] += used;\n    c.heat[i] += energy - used;\n    c.processed[i] += melt;\n    c.basalt[i] += melt - reworked;\n    c.light[i] += felsic;\n    if (first) c.firstLight[i] += felsic;\n    c.dense[i] += reworked - felsic;\n    const dose = melt / (rock.referenceDepth * rock.basalt);\n    const damage = strip ? 1.1 * dose : 0;\n    const survival = Math.exp(-damage);\n    const stripped = c.root[i] * (1 - survival);\n    c.disrupted[i] += stripped;\n    c.strengthened[i] *= survival;\n    if (c.inherited) c.inherited[i] *= survival;\n    const residue = melt * (1 / rock.meltFraction - 1);\n    const deposited = residue * 0.86 * hydration;\n    const retained = deposited * (damage ? -Math.expm1(-damage) / damage : 1);\n    c.disrupted[i] += deposited - retained;\n    c.root[i] += retained - stripped;\n    c.returned[i] += source - melt - retained + stripped;\n  }\n  function interval(dt) {\n    const cooling = -Math.expm1(-dt / rock.cooling);\n    const foundering = -Math.expm1(-dt / rock.foundering);\n    const flex = -Math.expm1(-dt / rock.flexure);\n    const lag = (1 / rock.dense - dense) * (rock.flexure / (rock.foundering - rock.flexure) * (flex - foundering) - (1 - flex) * foundering);\n    return { dt, cooling, foundering, flex, lag };\n  }\n  function relax(c, i, { dt, cooling, foundering, flex, lag }) {\n    const initialDense = c.dense[i];\n    const initialHeat = thermalLift(c.heat[i]);\n    const sink = initialDense * foundering;\n    c.dense[i] -= sink;\n    c.returned[i] += sink;\n    const released = c.heat[i] * cooling;\n    c.heat[i] -= released;\n    c.lost[i] += released;\n    const coolTime = dt + rock.cooling * Math.log1p(-initialHeat * cooling / (450 + initialHeat));\n    c.strengthened[i] += (c.root[i] - c.strengthened[i]) * -Math.expm1(-coolTime / rock.strengthening);\n    const equilibriumSag = crustDepth(c, i) - coldSupport(c, i);\n    c.sag[i] += (equilibriumSag - c.sag[i]) * flex + initialDense * lag;\n  }\n  function budget(c, cellM2) {\n    const out = {};\n    for (const name of [\n      "input",\n      "processed",\n      "basalt",\n      "light",\n      "firstLight",\n      "dense",\n      "root",\n      "returned",\n      "disrupted",\n      "supplied",\n      "spent",\n      "heat",\n      "lost"\n    ]) {\n      let sum = 0;\n      for (const value of c[name]) {\n        if (!(value >= 0 && Number.isFinite(value))) throw Error("Invalid stock " + name);\n        sum += value;\n      }\n      out[name] = sum * cellM2;\n    }\n    out.massError = Math.abs(out.input - out.basalt - out.light - out.dense - out.root - out.returned) / Math.max(1, out.input);\n    out.heatError = Math.abs(out.supplied - out.spent - out.heat - out.lost) / Math.max(1, out.supplied);\n    if (!(out.massError < 1e-10 && out.heatError < 1e-10)) throw Error("Column budget did not close");\n    return out;\n  }\n\n  // src/origins/evolution/experiment.mjs\n  var radiusMi = 75;\n  var scenarios = Object.freeze([\n    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },\n    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },\n    { id: "C", title: "Differentiation", distance: 2, mode: "full" },\n    { id: "D0", title: "Same center", distance: 0, mode: "full" },\n    { id: "D1", title: "One radius", distance: 1, mode: "full" },\n    { id: "D4", title: "Four radii", distance: 4, mode: "full" }\n  ]);\n  function parcel(s, offset, offsetY = 0) {\n    const weights = new Float64Array(s.width * s.height);\n    let sum = 0;\n    for (let i = 0; i < weights.length; i++) {\n      const [x, y] = coordinates(s, i);\n      const d2 = ((x - offset) ** 2 + (y - offsetY) ** 2) / radiusMi ** 2;\n      if (d2 > 16) continue;\n      weights[i] = Math.exp(-d2);\n      sum += weights[i];\n    }\n    return normalizeParcel(s, weights, sum);\n  }\n  function normalizeParcel(s, weights, sum) {\n    if (!(sum > 0)) throw Error("Empty feeder footprint");\n    const areaCells = Math.PI * (radiusMi * s.width / s.miles) ** 2;\n    const scale = areaCells * s.meltDepthM * rock.basalt / (sum * rock.meltFraction);\n    for (let i = 0; i < weights.length; i++) weights[i] *= scale;\n    return weights;\n  }\n  function ocean(z, volume) {\n    let level = 0;\n    for (let j = 0; j < 32; j++) {\n      let water = 0, wet = 0;\n      for (const h of z) if (h < level) {\n        water += level - h;\n        wet++;\n      }\n      const error = Math.abs(water - volume) / volume;\n      if (error < 1e-11) return { level, error, wet };\n      if (!wet) break;\n      level += (volume - water) / wet;\n    }\n    throw Error("No sea level solution");\n  }\n  function largestBlock(mask, width) {\n    const seen = mask.slice(), queue = new Uint32Array(mask.length);\n    let largest = 0, tail;\n    function visit(k) {\n      if (seen[k]) {\n        seen[k] = 0;\n        queue[tail++] = k;\n      }\n    }\n    for (let i = 0; i < mask.length; i++) if (seen[i]) {\n      tail = 0;\n      visit(i);\n      for (let j = 0; j < tail; j++) {\n        const k = queue[j];\n        if (k % width) visit(k - 1);\n        if (k % width < width - 1) visit(k + 1);\n        if (k >= width) visit(k - width);\n        if (k + width < mask.length) visit(k + width);\n      }\n      largest = Math.max(largest, tail);\n    }\n    return largest;\n  }\n  function observe(s, base, c, age, fields) {\n    const n = base.basement.length;\n    const field = () => new Float64Array(n);\n    const raw = field(), equilibrated = field(), stable = new Uint8Array(n);\n    const cold = field(), root2 = field(), light2 = field(), first = field();\n    const basalt2 = field(), dense2 = field();\n    const area = (s.miles / s.width) ** 2;\n    const areaKm2 = area * 1.609344 ** 2;\n    const swell = 360 * Math.min(1, age) * Math.exp(-Math.max(0, age - (s.swellEnd ?? 41)) / 25);\n    let total = 0, maxHeat = 0, top = -Infinity, bottom = Infinity;\n    for (let i = 0; i < n; i++) {\n      const [x, y] = coordinates(s, i);\n      const background = swell * Math.exp(-(x * x + y * y) / 330 ** 2);\n      const thermal = thermalLift(c.heat[i]);\n      root2[i] = c.root[i] / rock.root;\n      light2[i] = c.light[i] / rock.light;\n      basalt2[i] = c.basalt[i] / rock.basalt;\n      dense2[i] = c.dense[i] / rock.dense;\n      first[i] = c.firstLight[i] / rock.light;\n      cold[i] = coldSupport(c, i);\n      equilibrated[i] = base.basement[i] + cold[i];\n      raw[i] = base.basement[i] + background + thermal + crustDepth(c, i) - c.sag[i];\n      top = Math.max(top, raw[i]);\n      bottom = Math.min(bottom, raw[i]);\n      total += cold[i] * areaKm2 / 1e3;\n      maxHeat = Math.max(maxHeat, thermal + background);\n      if (root2[i] >= rock.minimumRoot && c.strengthened[i] >= rock.minimumStrength * c.root[i] && thermal < 100) stable[i] = 1;\n    }\n    const sea = ocean(raw, base.volume), coldSea = ocean(equilibrated, base.volume);\n    const frame = {\n      age,\n      level: sea.level,\n      coldLevel: coldSea.level,\n      waterError: Math.max(sea.error, coldSea.error),\n      high: top - sea.level,\n      maxDepth: sea.level - bottom,\n      landMi2: (n - sea.wet) * area,\n      coldLandMi2: (n - coldSea.wet) * area,\n      supportKm3: total,\n      blockMi2: largestBlock(stable, s.width) * area,\n      maxThermalM: maxHeat,\n      budget: budget(c, areaKm2 * 1e6)\n    };\n    if (fields) {\n      for (let i = 0; i < n; i++) {\n        raw[i] -= sea.level;\n        equilibrated[i] -= coldSea.level;\n      }\n      frame.map = { bed: raw, cold, root: root2, basalt: basalt2, dense: dense2, light: light2, first, stable, equilibrated };\n    }\n    return frame;\n  }\n  function applyPulse(s, base, c, mass, { first = false, differentiate = true, strip = true } = {}) {\n    const steps = 20 * s.refine;\n    const full = interval(1 / steps), half = interval(0.5 / steps), quiet = interval(1);\n    for (let i = 0; i < mass.length; i++) {\n      if (!mass[i]) {\n        if (c.input[i]) relax(c, i, quiet);\n        continue;\n      }\n      const wet = differentiate ? 0.85 + 0.15 * base.roughness[i] : 0;\n      const dm = mass[i] / steps;\n      relax(c, i, half);\n      for (let j = 0; j < steps; j++) {\n        emplace(c, i, dm, dm * rock.meltFraction * rock.energyPerMelt, wet, first, strip);\n        relax(c, i, j === steps - 1 ? half : full);\n      }\n    }\n  }\n  function coolColumns(c, years) {\n    const step = interval(years);\n    for (let i = 0; i < c.input.length; i++) if (c.input[i]) relax(c, i, step);\n  }\n  function experiment(id, { seed = 48, width = 192, meltDepthM = rock.referenceDepth, fields = false, refine = 1 } = {}) {\n    const scenario = scenarios.find((x) => x.id === id);\n    if (!scenario) throw RangeError("Unknown case");\n    if (!Number.isInteger(seed) || seed < 0 || seed > 99999) throw RangeError("Invalid seed");\n    if (![48, 96, 192, 384, 768].includes(width)) throw RangeError("Invalid grid width");\n    if (![1, 2, 4].includes(refine)) throw RangeError("Invalid refinement");\n    if (!(Number.isFinite(meltDepthM) && meltDepthM >= 0 && meltDepthM <= 5e4)) throw RangeError("Invalid melt depth");\n    const s = { seed, width, height: width * 5 / 8, miles: 1200, meltDepthM };\n    const base = foundation(s), n = s.width * s.height, c = columns(n);\n    const offset = scenario.distance * radiusMi / 2;\n    const frames = [];\n    function capture(age) {\n      frames.push(observe(s, base, c, age, fields));\n    }\n    function pulse(first) {\n      if (scenario.mode === "none") return;\n      const mass = parcel(s, first ? -offset : offset);\n      applyPulse({ ...s, refine }, base, c, mass, { first, differentiate: scenario.mode === "full" });\n    }\n    function cool(years) {\n      if (scenario.mode !== "none") coolColumns(c, years);\n    }\n    pulse(true);\n    capture(1);\n    cool(39);\n    capture(40);\n    pulse(false);\n    capture(41);\n    cool(10);\n    capture(51);\n    cool(90);\n    capture(141);\n    cool(200);\n    capture(341);\n    return { ...scenario, ...s, frames };\n  }\n\n  // src/origins/evolution/study-worker.mjs\n  self.onmessage = ({ data }) => {\n    try {\n      const result = experiment(data.id, { ...data.options, fields: true });\n      const transfer = result.frames.flatMap((t) => Object.values(t.map).map((a) => a.buffer));\n      self.postMessage({ result }, transfer);\n    } catch (error) {\n      self.postMessage({ error: error.message });\n    }\n  };\n})();\n'], { type: "text/javascript" }));
+    const active = new Worker(url);
+    URL.revokeObjectURL(url);
+    worker = active;
+    function next() {
+      const id = jobs.shift();
+      $("status").textContent = "Seed " + options.seed + " \xB7 " + fmt(options.meltDepthM / 1e3, 1) + " km \xB7 " + (id ? "Calculating " + id + "\u2026" : "All six cases ready");
+      if (id) active.postMessage({ id, options });
+      else active.terminate();
+    }
+    active.onmessage = ({ data }) => {
+      if (active !== worker) return;
+      if (data.error) {
+        $("status").textContent = data.error;
+        active.terminate();
+        return;
+      }
+      results.set(data.result.id, data.result);
+      if (data.result.id === $("case").value) choose();
+      else compare();
+      next();
+    };
+    active.onerror = (e) => {
+      if (active === worker) $("status").textContent = "Study failed. " + e.message;
+    };
+    choose();
+    next();
+  }
+  function stars() {
+    const factor = Number($("expansion").value), track = solarTrack(factor);
+    $("factor").value = factor + "\xD7";
+    for (const b of $("presets").children) pressed(b, Number(b.value) === factor);
+    fill("flux", track.map((star) => {
+      const light2 = directLight(star, 1e3);
+      return [star.phase, fmt(star.diameterMi, 1), fmt(star.kelvin), fmt(star.relative, 2) + "\xD7", fmt(light2.centerMi, 1), fmt(light2.wattsM2)];
+    }));
+    $("flux").rows[3].className = "active";
+    $("starNote").textContent = "The first giant reaches " + fmt(track[3].diameterMi) + " miles across and emits " + fmt(track[3].relative, 1) + " times the power of the mature star. The rock comparison stays fixed.";
+  }
+  $("map").onpointermove = (e) => {
+    const s = current();
+    if (!s) return;
+    const { width: w, height: h } = s, map = s.frames[snapshot].map;
+    const x = Math.floor(e.offsetX * w / $("map").clientWidth), y = Math.floor(e.offsetY * h / $("map").clientHeight), k = x + y * w;
+    if (x < 0 || x >= w || y < 0 || y >= h) return;
+    $("probe").textContent = "Bed " + fmt(map.bed[k]) + " m \xB7 light crust " + fmt(map.light[k] / 1e3, 1) + " km \xB7 root " + fmt(map.root[k] / 1e3, 1) + " km";
+  };
+  $("layers").innerHTML = Object.values(layers).map(([name, color]) => '<span><i class="dot" style="background:' + color + '"></i>' + name + "</span>").join("");
+  for (const s of scenarios) $("case").add(new Option(s.id + " \xB7 " + s.title, s.id));
+  $("case").value = "C";
+  $("case").onchange = choose;
+  $("layer").onchange = display;
+  $("settings").onsubmit = (e) => {
+    e.preventDefault();
+    runAll();
+  };
+  dates.forEach((date, i) => {
+    const b = document.createElement("button");
+    b.textContent = date;
+    b.dataset.frame = i;
+    b.onclick = () => {
+      snapshot = i;
+      choose();
+    };
+    $("dates").append(b);
+  });
+  for (const ratio of [10, 20, 30, 100, 256]) {
+    const b = document.createElement("button");
+    b.value = ratio;
+    b.textContent = ratio === 256 ? "Full \xB7 256\xD7" : ratio + "\xD7";
+    b.onclick = () => {
+      $("expansion").value = ratio;
+      stars();
+    };
+    $("presets").append(b);
+  }
+  $("expansion").value = defaultExpansion;
+  $("expansion").oninput = stars;
+  stars();
+  runAll();
+})();
+</script></body></html>

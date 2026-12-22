@@ -28,7 +28,8 @@ export function drainage(z,width) {
       let child=2*i+1;
       if (child>=size) break;
       if (child+1<size && rim[heap[child+1]]<rim[heap[child]]) child++;
-      if (rim[heap[last]]<=rim[heap[child]]) break;
+      // last already holds a cell index. Only child needs a heap lookup.
+      if (rim[last]<=rim[heap[child]]) break;
       heap[i]=heap[child];
       i=child;
     }

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Sunwell through time · Sunwell Atlas</title>
+<style>
+:root{--ink:#153838;--teal:#0b635b;--muted:#46615f;--clay:#984326;--paper:#fffef8;--line:#d4dbd0}
+*{box-sizing:border-box}body{background:#f4f3eb;color:var(--ink);margin:0;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1300px;margin:auto;padding:0 3%}
+nav,.line,.row{display:flex;align-items:center;gap:9px 13px;flex-wrap:wrap}
+nav,.line{justify-content:space-between}nav{padding-block:12px}
+header{background:#103638;color:ivory}nav a{color:#ffe1ac;text-decoration:none}nav b,.cap{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+nav b:before{content:'☉';font-size:22px;margin-right:10px;color:#ffc379;vertical-align:middle}
+h1,h2,h3{font:normal 43px/1.14 Georgia,serif;letter-spacing:-.02em;margin:5px 0 8px}
+h2{font-size:29px}h3{font-size:21px}
+.cap{margin-top:24px;color:var(--clay)}p{color:var(--muted);margin:6px 0;max-width:96ch}
+.panel,article{background:var(--paper);padding:14px 16px;border:1px solid var(--line);border-radius:8px;min-width:0}
+form{margin-top:15px}form .row{align-items:end}
+label{display:grid;font-size:13px;font-weight:550;gap:4px}
+button,select,input{font:inherit;font-size:14px;border:1px solid #aec1b6;border-radius:5px;background:white;color:inherit;padding:7px 10px;max-width:100%}
+input{width:87px}button,summary,select{cursor:pointer}button.primary,button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:disabled{color:#687b78;background:#e4ebe4;cursor:default}
+:focus-visible{outline:3px solid #bd6f3c;outline-offset:2px}summary{color:var(--teal);font-size:14px;margin:10px 0 0}details .row{margin-top:10px}
+.note,small{color:var(--muted);font-size:13px}#status{color:var(--clay);font-size:14px;margin:8px 0}
+#phases{gap:6px;margin:9px 0 12px}#phases button{font-size:13px;padding:5px 10px}
+#time{display:flex;align-items:center;gap:14px;margin-top:14px}
+#age{width:auto;min-width:0;flex:1;padding:0;accent-color:var(--teal)}#fraction{font-size:18px;font-weight:600}
+#cards,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#cards button{display:block;text-align:left;padding:0;background:var(--paper);border:1px solid var(--line);color:var(--ink);overflow:hidden;border-radius:8px}
+#cards button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+#cards button:hover{border-color:var(--teal)}.bar{padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.bar b{font:normal 21px Georgia,serif}.bar strong{font-size:12px;color:var(--clay)}
+canvas{display:block;width:100%;height:auto}#cards .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 11px 10px}#cards .stats b{font-size:15px;display:block;font-weight:600;color:var(--ink)}
+#caption{margin:9px 0}#callout{padding:10px 14px;border-left:3px solid #a96036;margin:10px 0;background:#efe6d6;font-size:14px}
+#chart{cursor:crosshair;margin-top:8px}.pair{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.scroll{overflow-x:auto;margin:10px 0}table{font-size:14px;border-collapse:collapse;white-space:nowrap;text-align:right;width:100%}
+th,td{padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:13px;font-weight:600}
+th:first-child,td:first-child{text-align:left}tr.current{background:#dce9df}td button{color:var(--teal);background:none;border:none;padding:0;font-weight:650;text-decoration:underline}
+footer{margin:20px 0 40px;padding-top:12px;border-top:1px solid var(--line)}a{color:var(--teal)}
+@media(max-width:920px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}}
+@media(max-width:550px){h1{font-size:34px}h2{font-size:25px}main{padding-inline:12px}.panel{padding:12px}#cards{gap:9px}.bar{padding:7px}.bar b{font-size:18px}.bar strong{font-size:11px}#cards .stats{grid-template-columns:1fr;padding:7px;font-size:13px;gap:3px}#cards .stats b{font-size:14px}#time{gap:6px}#fraction{font-size:15px}}
+</style></head>
+<body>
+<header><nav><b>Sunwell Atlas</b><a href="thermal.html">← Beneath the Sunwell</a><a href="magma.html">The magma beneath a Sunwell →</a></nav></header>
+<main>
+<div class="cap">Geology study &nbsp; / &nbsp; Stellar evolution</div>
+<h1>A Sunwell through time</h1>
+<p>Choose a star to follow its passage through the rock. Each panel shows the nearest sample at the same fraction of a lifetime. Playback slows down during brief evolutionary phases.</p>
+<form id="controls" class="panel">
+<div class="row">
+<label>Star history<select id="fixed"><option value="false">Aging stars</option><option value="true">Fixed mature stars</option></select></label>
+<label>Peak size (×)<input id="expansion"></label><label>G star (K)<input id="solarK"></label>
+<label>Time below (%)<input id="belowPct"></label><label>Wall uptake (%)<input id="workPct"></label>
+<label>Pressure support (%)<input id="supportPct"></label>
+<button class="primary" type="submit">Run comparison</button><button type="button" id="stop" disabled>Stop</button>
+</div>
+<details><summary>Ascent, material transport and resolution</summary>
+<div class="row">
+<label>Ascent time (yr)<input id="transitYr"></label><label>Ascent power (%)<input id="emergencePct"></label>
+<label>Turn depth (km)<input id="turnKm"></label><label>Melt to surface (%)<input id="ventPct"></label>
+<label>Spacing (mi)<input id="spacingMi"></label>
+<label>Resolution<select id="refine"><option value="1">60 layers</option><option value="2">120 layers</option></select></label>
+<button type="button" id="reset">Restore defaults</button>
+</div>
+<p class="note">The starting shaft is 10% wider than the emerging star. The ascent controls test whether forward radiation could pay the opening cost. Later evolution assumes this passage exists. Pressure support offsets a fraction of the surrounding rock pressure. Wall uptake is the share of incident light that heats the rock. Surface transport includes lifting work.</p>
+</details>
+</form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div id="time"><button id="play" class="primary">Play</button><input id="age" type="range" aria-label="Age along the selected track" min="0" step="1"><output id="fraction"></output></div>
+<div id="phases" class="row"></div>
+<div class="line"><p id="lead"></p><label>Section scale<select id="zoom"><option value="1">Same scale</option><option value="3">Mouth ×3</option><option value="0.28">Wide view</option></select></label></div>
+<div id="cards"></div>
+<p id="caption" class="note">Center section at the lowest point of each cycle. The teal line marks sea level and the gold edges show wall heating. Very large disks extend beyond the frame. The opening is drawn at the same scale as the star.</p>
+<div id="callout"></div>
+<div class="panel">
+<div class="line"><h2>Stellar history</h2>
+<div class="row"><label>Quantity<select id="quantity"><option value="diameterMi">Diameter (mi)</option><option value="power">Power (TW)</option><option value="kelvin">Temperature (K)</option><option value="mouth">Mouth diameter (mi)</option><option value="hotRadius">212°F radius (mi)</option><option value="deposition">Wall heat by depth</option></select></label>
+<label>Age window<select id="late"><option value="0">Whole life</option><option value="0.9">Last 10%</option><option value="0.975">Last 2.5%</option></select></label></div></div>
+<canvas id="chart" width="2100" height="480" aria-label="All four stellar histories"></canvas>
+<p class="note" id="chartNote"></p>
+</div>
+<div class="cap">The selected star</div>
+<h2 id="focus"></h2>
+<div class="pair"><article><h3>Could it open and return?</h3><div id="passage"></div></article>
+<article><h3>Where does the rock go?</h3><div id="debris"></div></article></div>
+<div class="pair"><article><h3>Light from below the rim</h3><div id="escape"></div></article>
+<article><h3>Can the walls stand?</h3><div id="stress"></div></article></div>
+<div class="cap">Full lifetime &nbsp; / &nbsp; All four wells</div><h2>How the shafts end up</h2>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Peak diameter</th><th>Final mouth</th><th>Direct escape¹</th><th>Too wide to dip</th><th>Wall removal²</th><th>First plug</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">¹ Fraction of underground radiation that reaches open sky directly. ² Gross rock removed after the initial opening. A plug is the first layer too narrow for the cooled remnant. A dash means it fits geometrically. Check the finer grid before relying on a clear path.</p>
+<p class="note">The share of light heating the walls is uncertain. Try 0.01%, 0.1% and 1% wall uptake to see how much the final width depends on that assumption.</p>
+<footer><p class="note">A conditional model of a cylindrical passage through 150 km of rock. M follows a low-mass blueward path. K and F borrow the scaled solar sequence. The mechanical calculation estimates gradual closure and screens for failure. It does not simulate landslides, explosions, steam or reabsorption of scattered light. The <a href="thermal.html">thermal comparison</a> shows the surrounding rock for a fixed-temperature star.</p></footer>
+</section></main>
+<script>/* APP */</script></body></html>

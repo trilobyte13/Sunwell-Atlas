@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When the sun sinks · Sunwell Atlas</title>
+<style>
+:root{--ink:#183c3d;--sea:#08685d;--warm:#a54728;--paper:#fffef8;--line:#d4dbd1;--faint:#496460}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e36;color:#fff5e4}
+main,nav{max-width:1300px;margin:auto;padding:0 3%}
+nav,.row,.line{display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap}nav,.line{justify-content:space-between}
+nav{padding-block:12px}nav a{color:#ffdda1;text-decoration:none}nav b:before{content:'☉';font-size:22px;color:#ffcf8c;vertical-align:middle;margin-right:9px}
+.cap,nav b{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:720}.cap{margin:21px 0 4px;color:var(--warm)}
+h1,h2,h3{font:normal 44px/1.12 Georgia,serif;letter-spacing:-.02em;margin:4px 0 8px}
+h2{font-size:28px}h3{font-size:22px}
+p{max-width:100ch;margin:7px 0;color:var(--faint)}
+a{color:var(--sea)}
+.panel{min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:15px 17px}
+form{margin:15px 0 7px}form .row{align-items:end}
+label{display:grid;gap:3px;font-size:13px;font-weight:560}
+select,input,button{background:white;border-radius:5px;border:1px solid #a9bcb2;max-width:100%;font:inherit;font-size:14px;color:inherit;padding:7px 10px}
+button,summary,select{cursor:pointer}button:hover{border-color:var(--sea)}
+.primary,button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+button:disabled{color:#727b77;background:#e9ede7;cursor:default}
+input{width:101px}summary{margin-top:10px;color:var(--sea);font-size:14px}
+details .row{margin-top:10px}
+:focus-visible{outline:3px solid #b37632;outline-offset:2px}
+.note,small,#status{font-size:13px;color:var(--faint)}#status{margin:7px 0 12px;color:var(--warm)}
+#blocked,#alert{padding:12px 16px;background:#f5e4d3;color:#783a21;border-left:4px solid #b25b2e;margin:12px 0}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 13px}
+#metrics b{font:normal 28px/1.28 Georgia,serif;display:block}
+#metrics .panel{padding:10px 15px}#metrics .panel:nth-child(3){background:#dceddf}
+#hero,.pair{display:grid;grid-template-columns:4fr 6fr;gap:14px}
+#section{border-radius:10px;overflow:hidden;display:grid;align-content:center;min-width:0;background:#102934}
+#section p{color:#c4d8d6;padding:0 14px 5px}
+canvas{display:block;max-width:100%;width:100%;height:auto}
+#chart{cursor:crosshair;margin:4px 0}
+.pair{grid-template-columns:1fr 1fr;margin-block:14px}
+#timebar{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+#time{flex:1;min-width:120px;padding:0;accent-color:var(--sea)}
+#jumps{margin:10px 0;gap:7px}#jumps button{font-size:13px;padding:5px 8px}
+#readout{font-weight:610;font-size:14px}
+#verdict{border-left:4px solid var(--sea);background:#deede4;padding:12px 15px;margin:14px 0 0}
+#sources{display:flex;gap:12px;flex-wrap:wrap;margin:9px 0 4px}#sources b{display:block;font-size:15px}
+#sources span{flex:1;min-width:84px}
+#legend{margin:0}.sea{color:var(--sea)}.warm{color:var(--warm)}
+.scroll{overflow-x:auto;margin:9px 0}
+table{border-collapse:collapse;white-space:nowrap;text-align:right;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:9px}td:first-child,th:first-child{text-align:left}
+th{font-size:13px;color:var(--faint)}tr.current{background:#e0eee6}
+td button{padding:0;color:var(--sea);font-weight:bold;border:none;text-decoration:underline;background:none}
+footer{margin:24px 0 42px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:920px){#hero,.pair{grid-template-columns:1fr}#section canvas{max-width:510px;margin:auto}#metrics{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){main{padding:0 12px}h1{font-size:34px}h2{font-size:24px}.panel{padding:10px}#metrics .panel{padding:9px}#metrics b{font-size:23px}#metrics small{font-size:12px}#readout{width:100%}form .row{gap:7px 9px}}
+</style></head>
+<body>
+<header><nav><b>Sunwell Atlas</b><a href="magma.html">← Magma and vapor</a><a href="season.html">Winter below the rim →</a></nav></header>
+<main>
+<div class="cap">Sunwell geology &nbsp; / &nbsp; Descent and night</div>
+<h1>When the sun sinks</h1>
+<p>Follow the star through the rim and into magma. Compare the light reaching a distant plain when liquid closes over the star and when a clear channel stays open. The star keeps its full luminosity throughout the cycle.</p>
+<form id="settings" class="panel">
+<div class="row">
+<label>Experiment<select id="preset"><option value="reference">Narrow basin</option><option value="wider">Wider basin</option><option value="long">Long immersion</option><option value="patchy">Long · hot spots</option><option value="bright">Long · bright plume</option><option value="cool">Cool surface</option><option value="near">Nearer plain</option><option value="far">Distant plain</option><option value="custom">Custom</option></select></label>
+<label>Star<select id="type"><option>M</option><option>K</option><option>G</option><option>F</option></select></label>
+<label>Stage<select id="stage"></select></label>
+<label>Cycle (h)<input id="periodHr"></label>
+<label>Center below (%)<input id="belowPct"></label>
+<label>Turn depth (km)<input id="turnKm"></label>
+<label>Radius (km)<input id="radiusKm"></label>
+<label>Observer (mi)<input id="distanceMi"></label>
+<button type="submit" class="primary">Run</button><button type="button" id="stop" disabled>Stop</button>
+</div>
+<details><summary>Well depth, heat, atmospheric scattering and neighboring light</summary>
+<div class="row">
+<label>G star (K)<input id="solarK"></label>
+<label>Peak size (×)<input id="expansion"></label>
+<label>Bed depth (km)<input id="bedKm"></label>
+<label>Initial gap (km)<input id="gapKm"></label>
+<label>Refill (m/cycle)<input id="refillM"></label>
+<label>Closure factor<input id="closure"></label>
+<label>Surface heat<select id="thermal"><option value="balance">Radiate captured heat</option><option value="fixed">Fixed temperature</option></select></label>
+<label>Fixed lake (K)<input id="lakeK"></label>
+<label>Radiating area (%)<input id="areaPct"></label>
+</div>
+<div class="row">
+<label>Plume power (%)<input id="plumePct"></label>
+<label>Plume (K)<input id="plumeK"></label>
+<label>Plume height (km)<input id="plumeKm"></label>
+<label>Heat delay (min)<input id="lagMin"></label>
+<label>Optical depth<input id="opacity"></label>
+<label>Background (lux)<input id="background"></label>
+<label>Night limit (lux)<input id="threshold"></label>
+<label>Resolution<select id="refine"><option value="1">Standard</option><option value="2">Fine</option></select></label>
+<button type="button" id="reset">Reset</button>
+</div>
+<p class="note">Turn depth is measured to the star’s center. Radius is the liquid basin radius. The closure factor scales the gravity-driven refill speed. Zero keeps the channel open. Plume power diverts part of the captured light to a hot cloud. The area setting concentrates the remaining surface heat. Presets restore all controls except star and stage.</p>
+</details>
+</form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div id="blocked" hidden></div>
+<div id="experiment">
+<div id="metrics"></div>
+<div id="hero">
+<article id="section"><canvas id="well" width="980" height="720" aria-label="Cross section showing the moving star, liquid and bed"></canvas><p class="note">Cutaway near the lower turn. The star remains visible through rock in this diagram. The vertical and horizontal scales match.</p></article>
+<article class="panel">
+<div class="line"><h2>Light on the plain</h2><label>View<select id="view"><option value="night">Disk hidden</option><option value="day">Direct light all day</option><option value="wet">Immersion</option></select></label></div>
+<p id="legend" class="note"></p>
+<canvas id="chart" width="1160" height="460" aria-label="Select a time on the illuminance or immersion graph"></canvas>
+<div id="sources"></div>
+<p id="chartNote" class="note"></p>
+</article></div>
+<div id="timebar"><button id="play" class="primary">Play cycle</button><input id="time" aria-label="Time through the oscillation" type="range" min="0" step="1"><output id="readout"></output></div>
+<div id="jumps" class="row"></div>
+<p class="note">Playback slows near the rim. Time on the chart is uniform. The shaded interval uses a single scattering estimate, which can underestimate sky glow.</p>
+<div id="verdict"></div><div id="alert" hidden></div>
+<div class="pair"><article class="panel"><h3>What happens to the magma?</h3><div id="movement"></div></article>
+<article class="panel"><h3>How does the heat escape?</h3><div id="energy"></div></article></div>
+</div>
+<div class="cap">Same basin and observer &nbsp; / &nbsp; Mature stars</div>
+<h2>How much night does each star get?</h2>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Disk hidden</th><th>Covered by magma</th><th>Night after closure¹</th><th>Open channel¹</th><th>Low turn (lux)²</th><th>First spill (km³)</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">¹ Total time with the disk hidden and modeled horizontal light at or below the selected limit. The default 0.1 lux is comparable to bright moonlight. ² The low-turn reading uses the gravity-driven closure case. Select a class to load its mature stage.</p>
+<footer><p class="note">This is a conditional experiment. It prescribes the motion of a liquid-displacing sphere, then estimates hydrostatic overflow and a possible time for magma to close overhead. The light model includes one atmospheric scattering event, a hot lake and a delayed plume. Multiple scattering, waves, ejected debris, clouds and atmospheric heating can change the result. Other stars enter only through the chosen background. <a href="conduit.html">Compare the dry shaft</a>.</p></footer>
+</section></main>
+<script>/* APP */</script></body></html>

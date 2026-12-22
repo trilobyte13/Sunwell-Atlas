@@ -4,6 +4,28 @@ An offline worldbuilding atlas for a flat, hexagonal world whose small, isotropi
 
 Open [index.html](index.html) in a modern desktop browser. No installation, server, account or network connection is required. The **Field guide** explains the maps. Open the [14 earlier design studies](studies/index.html) for the original concepts and experiments. Those studies retain their own historical assumptions and units.
 
+## Stellar geology experiment
+
+Open [A winter coast](studies/climate.html) to find places where a long night overlaps with a chosen temperature range. Compare the four stellar classes, change ocean heat storage and air transport, or follow a custom site through the seasons. The [climate notes](docs/climate.md) explain the energy balance and limits.
+
+Open [Winter below the rim](studies/season.html) to follow a Sunwell through days or months of continuous burial. Compare the light from a hot basin with the light from neighboring suns on independent clocks. The [seasonal study](docs/season.md) explains how to read the timeline and reproduce the experiments.
+
+Open [When the sun sinks](studies/descent.html) to follow a luminous sphere into magma, compare an open channel against liquid closing overhead, and measure light on a distant plain. The [descent study](docs/descent.md) explains which assumptions allow a long night.
+
+Open [The magma beneath a Sunwell](studies/magma.html) to compare pressure support, circulating melt, vapor loss, collapse and possible lava export. Change the star's lowest approach and inspect an individual day or a full lifetime. The [methods and results](docs/magma.md) cover 76 histories and explain when a fixed basin ceases to be credible.
+
+Open [A Sunwell through time](studies/conduit.html) to compare M, K, G and F stars as they age, expand and return. Inspect the opening at each phase, plot heat by depth and test whether a dim core can reach the surface. The [results and methods](docs/conduit.md) cover all four classes, including a 10-mile, 5,800 K G star.
+
+Open [Beneath the Sunwell](studies/thermal.html) to compare a hot and a cold mantle, vary the time a star spends underground and follow the same shaft for up to 35 million years. The [thermal evaluation](docs/thermal.md) documents 30 cases, their energy budgets and the model's limits.
+
+Open [Heat and rifting](studies/rift.html) to test simultaneous Sunwell spacing, moving the earlier generations, lower-crustal flow and normal faults. Compare four scenarios at the same supply and read the [assumptions, numerical checks and maps](docs/rift.md). The light calculation is a first screening of exposed land. Actual climate still requires atmospheric and ocean transport.
+
+Open [Land in motion](studies/landscape.html) to compare spreading, sediment transport, surface melting and evolving fracture pathways on identical histories. The [chain experiment](studies/landscape.html#chain) tests the overlap of five successive feeders. The [evaluation](docs/landscape.md) includes the physical assumptions, six-seed comparison and limitations.
+
+Open [After the third sun](studies/third-generation.html) for the paired 36-star coastal survey, mantle shortening experiment and surface heating model. The [shape evaluation](docs/third-generation.md) compares six seeds, including the effects of grid resolution and water loading.
+
+Open [Land after the last sun](studies/stellar-geology.html) to compare two generations of feeders and inspect the terrain after 300 million years of cooling. The [giant expansion control](studies/stellar-geology.html#giants) varies the peak diameter of a solar analogue from 10× to 256×. Read the [measurements and reproduction instructions](docs/stellar-results.md) and the [implementation plan](docs/stellar-geology-plan.md).
+
 ## Geological history
 
 Open [Geological history](origins.html#history) or choose **Geological history** in Origins. Set 1–7 wells and 300–3,000 miles between them. The default study starts at year 160,000. Choose **West** under **Area**, advance to **350 kyr** and switch to **Emergence**. Purple marks former islands or portions of islands that have gone underwater. Select a point to see when it first emerged and how long it has remained above water.

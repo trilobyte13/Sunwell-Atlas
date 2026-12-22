@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clouds above the well · Sunwell Atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193d3e;background:#f5f4ed;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e36;color:#fff5e4}nav,main{max-width:1130px;margin:auto;padding:0 3%}nav,.row{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+nav{justify-content:space-between;padding-block:16px}nav a{color:#ffdda1;text-decoration:none}nav b,.cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.cap{color:#9e451d;margin:20px 0 5px;font-weight:bold}h1,h2{font:normal 42px/1.12 Georgia,serif;margin:4px 0 9px}h2{font-size:26px}
+p{max-width:90ch;margin:7px 0;color:#48625d}section,article{background:#fffef8;border:1px solid #cfdad0;border-radius:11px;padding:16px 19px;margin-top:13px;min-width:0}
+select{background:white;font:inherit;border:1px solid #a9bcb2;border-radius:5px;padding:8px;color:inherit;max-width:100%}label{font-size:14px;display:grid;gap:3px}a{color:#076b60}small,footer{color:#526960}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:13px}.bar{height:14px;background:#e9ece3;border-radius:3px;overflow:hidden;margin:3px 0 10px}
+.bar i{display:block;height:100%;background:#194c60}.bar .orange{background:#c86630}.bar .green{background:#087466}
+.pair{display:flex;justify-content:space-between;gap:9px;align-items:baseline}.pair b{white-space:nowrap}
+#summary{background:#102e36;color:#feeaca;border-radius:7px;padding:12px 16px;margin-top:14px}
+table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{padding:6px;border-bottom:1px solid #d0dbd2}td:first-child,th:first-child{text-align:left}
+tr.selected{background:#dcebe2}button{font:inherit;color:#08645b;cursor:pointer;border:none;background:transparent;text-decoration:underline}
+footer{margin:15px 0 28px} @media(max-width:780px){.two{display:block}h1{font-size:35px}article,section{padding:13px}.pair{font-size:14px}}
+</style></head><body>
+<header><nav><b>☉ &nbsp; Sunwell Atlas</b><a href="climate.html">← A winter coast</a></nav></header>
+<main><div class="cap">Atmospheric study · Recorded runs</div>
+<h1>Clouds above the well</h1>
+<p>Can a cloud hide the glow of a buried sun? Compare the same coast under clear skies, a screen that removes light, and a cloud that redirects some of that light toward the horizon.</p>
+<section><div class="row">
+<label>Coast<select id="site"><option value="harbor">F · Winter harbor</option><option value="coast">G · Coastal plain</option></select></label>
+<label>Trial<select id="trial"></select></label><span id="location"></span></div>
+<label style="margin-top:12px">Share of the isotropic scattering estimate reaching this coast
+<input id="escape" type="range" min="0" max="14" step="1" value="4" style="width:100%;accent-color:#087466"></label>
+<small>Move from a dark screen at 0% to full isotropic redistribution at 100%. Steps are finer near zero. This sensitivity control does not estimate actual cloud transmission.</small>
+<div id="summary" role="status"></div></section>
+<p id="uncertainty"></p>
+<div class="two">
+<article><h2>Longest night</h2><p>Uninterrupted days at or below 0.1 lux during burial. Each label also shows midwinter light.</p><div id="light"></div>
+<small id="veil"></small></article>
+<article><h2>Where the heat goes</h2><p>Annual shares of the heat entering the rising air. The coast receives the outward flow.</p><div id="heat"></div>
+<small id="thermal"></small></article></div>
+<section><h2>Compare the trials</h2>
+<p>Select a row to see its details. The night and light columns include scattered light.</p>
+<div style="overflow:auto"><table><thead><tr><th>Trial</th><th>Winter export</th><th>Land low</th><th>Peak ice</th><th>Midwinter lux</th><th>Dark days</th></tr></thead><tbody id="table"></tbody></table></div>
+<small>Winter export divides the heat delivered outside the rim by lake and plume radiation during burial. A small contribution from nonradiative mineral exhaust is included in delivered heat.</small>
+</section>
+<footer>These are conditional calculations for one isolated well. They assume an imposed ascent, idealized particles and a single scattering screen. Changing cloud height changes only the optical calculation. <a href="../docs/column.md">Read the methods and limitations</a>.</footer>
+</main>
+<script>
+const data=/* DATA */;
+const names={reference:'Reference',noRock:'No mineral carryover',lowLift:'Low mineral cloud · 2 km',highLift:'High mineral cloud · 15 km',dusty:'More mineral carryover · 1%',slow:'Slow outflow · 10 m/s',fast:'Fast outflow · 40 m/s',humid:'Humid air · 80 m/s',clearAir:'Low absorption · 0.03',noCooling:'No radiative cooling',rapidReturn:'Faster return · 3 h',fine:'Double resolution'};
+const $=id=>document.getElementById(id),num=(x,d=1)=>x.toFixed(d),pct=x=>num(100*x)+'%',lux=x=>x<.001?x.toExponential(1):num(x,Math.abs(x-.1)<.001?6:4);
+const fraction=()=>data.fractions[Number($('escape').value)];
+const interval=q=>q.interval[Number($('escape').value)];
+const visible=q=>q.light.mid.screen+fraction()*(q.light.mid.scatter-q.light.mid.screen);
+$('trial').innerHTML=Object.entries(names).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+function bar(name,value,scale,color='') {
+ return '<div class="pair"><span>'+name+'</span><b>'+value+'</b></div><div class="bar"><i class="'+color+'" style="width:'+Math.max(0,Math.min(100,scale*100))+'%"></i></div>';
+}
+function render() {
+ const s=data.runs[$('site').value],key=$('trial').value,q=s.results[key],m=q.mid,b=q.budget,l=q.light;
+ $('location').textContent=s.site.distance.toLocaleString('en-US')+' mi · '+s.site.yearDays+' d year · '+num(s.burialDays)+' d hidden';
+ const change=interval(q)-l.days.clear;
+ const ref=interval(s.results.reference),fine=interval(s.results.fine);
+ $('uncertainty').textContent='At this setting the reference case gives '+num(ref,2)+' dark days and the finer run gives '+num(fine,2)+'. '+(Math.abs(ref-fine)>1?'This result is sensitive to resolution. Try the next setting on either side.':'The actual scattering fraction is unknown.');
+ $('escape').setAttribute('aria-valuetext',num(100*fraction(),2)+'%');
+ $('summary').textContent=num(100*fraction(),2)+'% · '+(Math.abs(change)<.05?'Scattering changes the longest night by less than 0.05 days.':'The modeled cloud '+(change>0?'lengthens':'shortens')+' the longest night by '+num(Math.abs(change))+' days.')+
+ ' The annual land range is '+num(q.climate.minF)+' to '+num(q.climate.maxF)+'°F.';
+ $('light').innerHTML=[['clear','Clear sky','green'],['screen','Attenuation only','']].map(([id,n,c])=>bar(n,num(l.days[id],2)+' d · '+lux(l.mid[id])+' lx',l.days[id]/s.burialDays,c)).join('')+bar('With scattering',num(interval(q),2)+' d · '+lux(visible(q))+' lx',interval(q)/s.burialDays,'orange');
+ $('veil').textContent='Midwinter suspended mass is '+num(m.water*1000,2)+' g/m² of water equivalent and '+num(m.rock*1000,2)+' g/m² of mineral particles. The hot plume remains visible in every case.';
+ $('heat').innerHTML=[['exported','Outward','green'],['returned','Returned locally',''],['radiated','Radiated away','orange']].map(([id,n,c])=>bar(n,pct(b[id]/b.input),b[id]/b.input,c)).join('');
+ $('thermal').textContent='Midwinter air at the base is '+num(m.excess)+' K warmer than the inlet. Water condenses in the rising air for '+num(q.winterWater)+' days during burial.';
+ $('table').innerHTML=Object.entries(s.results).map(([k,x])=>'<tr class="'+(key===k?'selected':'')+'"><td><button data-k="'+k+'">'+names[k]+'</button></td><td>'+pct(x.winterRatio)+'</td><td>'+num(x.climate.minF)+'°F</td><td>'+num(x.climate.iceM,2)+' m</td><td>'+lux(visible(x))+'</td><td>'+num(interval(x),2)+'</td></tr>').join('');
+}
+$('escape').oninput=render;
+$('site').onchange=$('trial').onchange=render;
+$('table').onclick=e=>{if(e.target.dataset.k){$('trial').value=e.target.dataset.k;render();}};
+render();
+</script></body></html>

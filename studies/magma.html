@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The magma beneath a Sunwell · Sunwell Atlas</title>
+<style>
+:root{--ink:#193d3c;--teal:#096a60;--muted:#45635f;--paper:#fffef8;--line:#d3dbd1;--clay:#963e24;--night:#112f36}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1280px;margin:auto;padding:0 3%}
+nav,.line,.row{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+nav,.line{justify-content:space-between}
+nav{padding-block:13px}header{background:var(--night);color:ivory}nav a{color:#ffdcaa;text-decoration:none}
+nav b,.cap{font-size:12px;font-weight:720;letter-spacing:.13em;text-transform:uppercase}
+nav b:before{content:'☉';font-size:23px;margin-right:10px;color:#ffc379;vertical-align:middle}
+.cap{color:var(--clay);margin-top:22px}
+h1,h2,h3{font:normal 43px/1.13 Georgia,serif;letter-spacing:-.02em;margin:5px 0 8px}
+h2{font-size:27px}h3{font-size:20px}
+p{color:var(--muted);max-width:98ch;margin:7px 0}
+a{color:var(--teal)}
+.panel{padding:15px 17px;background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0}
+form{margin:15px 0 6px}label{display:grid;font-size:13px;font-weight:550;gap:3px}
+button,select,input{background:white;color:inherit;border:1px solid #a9bcb2;border-radius:6px;font:inherit;font-size:14px;padding:7px 10px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover{border-color:var(--teal)}
+.primary,button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:disabled{background:#e6e9e3;color:#6c7a76;cursor:default}
+:focus-visible{outline:3px solid #ce873c;outline-offset:2px}
+input{width:103px}form .row{align-items:end}summary{color:var(--teal);margin-top:10px;font-size:14px}details .row{margin:10px 0}
+.note,small,#status{font-size:13px;color:var(--muted)}
+#status{margin:6px 0 14px;color:var(--clay)}
+#classes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#classes button{text-align:left;padding:10px 13px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+#classes button[aria-pressed=true]{background:#e1eee7;box-shadow:inset 0 0 0 2px var(--teal)}
+#classes b{font:normal 22px Georgia,serif;display:block}
+#timeline{display:flex;align-items:center;gap:12px;margin-top:16px}
+#age{flex:1;width:auto;min-width:40px;padding:0;accent-color:var(--teal)}
+#phases{gap:6px;margin:9px 0 14px}#phases button{font-size:13px;padding:5px 9px}
+#stamp{font-size:14px;color:var(--ink);font-weight:600}
+#hero,.pair{display:grid;gap:14px;grid-template-columns:4fr 6fr;margin:12px 0}
+.pair{grid-template-columns:1fr 1fr}
+#section{background:var(--night);color:#f9f5e8;display:grid;align-content:center;border-radius:10px;overflow:hidden;min-width:0}
+#section p{color:#d1dbd5;padding:0 18px 9px}
+canvas{width:100%;height:auto;display:block}
+#pulse{margin-top:8px}
+#facts,.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;border-top:1px solid var(--line);margin-top:13px;padding-top:10px}
+#facts b,.figures b{font:normal 22px/1.35 Georgia,serif;display:block}
+#warning{background:#f4e6d6;border-left:4px solid #b25830;color:#803213;padding:10px 14px;margin:10px 0}
+#message{color:var(--ink);font-size:15px;background:#e2ece5;border-left:4px solid var(--teal);padding:10px 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:9px}td:first-child,th:first-child{text-align:left}
+th{font-size:13px;color:var(--muted)}tr.current{background:#e0eee6}
+td button{border:none;background:none;padding:0;color:var(--teal);text-decoration:underline;font-weight:bold}
+.bar{border-radius:4px;overflow:hidden;height:16px;display:flex;margin:12px 0}
+.bar span{display:block}#ledger{margin-top:16px}
+footer{border-top:1px solid var(--line);margin:23px 0 42px;padding-top:12px}
+@media(max-width:940px){#hero,.pair{grid-template-columns:1fr}#section canvas{max-width:530px;margin:auto}#classes{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){main{padding:0 12px}h1{font-size:34px}h2{font-size:24px}.panel{padding:11px}#classes button{padding:8px 10px}#classes small{font-size:12px}#timeline{gap:6px}#stamp{font-size:12px}.figures,#facts{grid-template-columns:repeat(2,1fr)}.figures b,#facts b{font-size:20px}}
+</style></head>
+<body>
+<header><nav><b>Sunwell Atlas</b><a href="conduit.html">← A Sunwell through time</a><a href="descent.html">When the sun sinks →</a></nav></header>
+<main>
+<div class="cap">Geology study &nbsp; / &nbsp; Magma and vapor</div>
+<h1>The magma beneath a Sunwell</h1>
+<p>Can fresh magma replace the rock lost during each close pass? Follow a star above a basin connected to a finite supply of melt. Its lower edge turns above the rim. The older <a href="conduit.html">open shaft experiment</a> lets it descend underground.</p>
+<form id="controls" class="panel">
+<div class="row">
+<label>Pass<select id="preset"><option value="baseline">32 km clearance</option><option value="close">1 km clearance</option><option value="high">100 km clearance</option><option value="slow">Slow turn</option><option value="fallback">90% local fallout</option><option value="inherited">Deep initial void</option><option value="custom">Custom</option></select></label>
+<label>Clearance (km)<input id="clearanceKm"></label>
+<label>Day (hours)<input id="periodHr"></label>
+<label>Turn<select id="motion"><option value="brisk">Brisk</option><option value="slow">Slow</option></select></label>
+<label>Peak size (×)<input id="expansion"></label>
+<label>Local fallout (%)<input id="returnPct"></label>
+<button class="primary" type="submit">Run comparison</button><button type="button" disabled id="stop">Stop</button>
+</div>
+<details><summary>Feeder, rock, vapor and numerical resolution</summary>
+<div class="row">
+<label>G star (K)<input id="solarK"></label>
+<label>Feeder (km)<input id="depthKm"></label>
+<label>Initial void (km)<input id="initialKm"></label>
+<label>Strength (MPa)<input id="strengthMPa"></label>
+<label>Mobile melt (%)<input id="meltPct"></label>
+<label>Permeability (10⁻⁹ m²)<input id="permeability"></label>
+<label>Viscosity (Pa·s)<input id="viscosity"></label>
+<label>Loop speed (mm/s)<input id="exchange"></label>
+</div><div class="row">
+<label>Surface layer (m)<input id="skinM"></label>
+<label>Opacity (m²/kg)<input id="opacity"></label>
+<label>Vapor removal (m/s)<input id="wind"></label>
+<label>Plume drift (m/s)<input id="airSpeed"></label>
+<label>Cycle<select id="refine"><option value="1">72 steps</option><option value="2">144 steps</option></select></label>
+<label>Age steps<select id="timeRefine"><option value="1">Standard</option><option value="2">Double</option></select></label>
+<button id="reset" type="button">Restore defaults</button></div>
+<p class="note">The star stays above the basin even at zero clearance. A brisk turn shortens exposure near the ground. Fallout returns cooled material to the basin after its heat has entered the plume. The feeder's effective permeability declines as melt drains. The controls describe experiments, with no calibration to an actual Sunwell.</p>
+</details>
+</form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div id="classes"></div>
+<div id="timeline"><button id="play" class="primary">Play</button><input id="age" type="range" aria-label="Stellar age" min="0" step="1"><output id="stamp"></output></div>
+<div class="row" id="phases"></div>
+<div id="hero">
+<div id="section"><canvas id="diagram" width="1000" height="770" aria-label="Basin and feeder cross section"></canvas><p class="note">Schematic section at closest approach. The depth and the size of the star are drawn on separate scales.</p></div>
+<article class="panel">
+<div class="line"><h2>A day at the rim</h2><label>Window<select id="window"><option value="1">Full cycle</option><option value="0.1">Closest 10%</option><option value="0.02">Closest 2%</option></select></label></div>
+<div class="line"><label>Measurement<select id="field"><option value="temperature">Surface temperature (°F)</option><option value="flux">Incident light (kW/m²)</option><option value="column">Airborne rock (kg/m²)</option><option value="vapor">Vapor loss (g/m²/s)</option></select></label></div>
+<canvas id="pulse" width="1100" height="440" aria-label="Conditions over one cycle"></canvas>
+<p class="note" id="description"></p>
+<div id="facts"></div>
+</article></div>
+<div id="message"></div>
+<div id="warning" hidden></div>
+<div class="cap">The selected age</div>
+<div class="pair">
+<article class="panel"><h2>What holds the walls up?</h2><div id="pressure"></div></article>
+<article class="panel"><h2>Where the energy goes</h2><div id="heat"></div></article>
+</div>
+<div class="panel">
+<div class="line"><h2>Rock through time</h2><label>Quantity<select id="quantity"><option value="volume">Cumulative volume (km³)</option><option value="depth">Rim to surface (km)</option><option value="peak">Daily peak (°F)</option></select></label></div>
+<canvas id="history" width="2000" height="450" aria-label="Cumulative material balance by age"></canvas>
+<p class="note" id="legend"></p>
+<div class="figures" id="now"></div>
+</div>
+<div class="cap">Full lifetimes &nbsp; / &nbsp; All four stars</div>
+<h2>What could reach the surface?</h2>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Fresh melt</th><th>Circulated</th><th>Vaporized</th><th>Fell back</th><th>Wall infill</th><th>Rim excess</th><th>Molten share¹</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">All volumes in km³ of dense rock equivalent. Circulated magma returns underground. Rim excess can harden, spread or intrude. ¹ The molten share in km³ uses the average liquid fraction when the basin overfills. It is an estimate of possible lava export. An asterisk marks a demand for more wall rock than one feeder volume.</p>
+<div id="ledger" class="panel"></div>
+<footer><p class="note">This is an exposed, one-atmosphere basin. The model averages across its original opening and estimates the debris required to keep that footprint. It cannot follow lateral erosion, oceans, plume chemistry, changing air pressure or explosions. A star that remains above a flat plane needs a separate explanation for night. <a href="thermal.html">Compare the rock temperature maps</a>.</p></footer>
+</section></main>
+<script>(() => {
+  // ../origins/region.mjs
+  var stepKyr = 5;
+  var defaults = Object.freeze({
+    age: 160,
+    days: 2,
+    count: 2,
+    separation: 110,
+    ratio: 1,
+    seed: 48,
+    width: 112,
+    height: 70
+  });
+  var rowPitch = Math.sqrt(3) / 2;
+
+  // ../origins/geology.mjs
+  var relaxation = 1 - Math.exp(-stepKyr / 45);
+
+  // ../origins/atmosphere.mjs
+  var sigma = 5670374419e-17;
+  var gravity = 9.81;
+  var carbonLoad = 9e3;
+  var pressureStock = gravity * carbonLoad;
+  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;
+  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;
+
+  // ../origins/evolution/stellar.mjs
+  var phases = [
+    ["Young", 0.89, 5596],
+    ["Mature", 1, 5772],
+    ["Late main sequence", 1.37, 5751],
+    ["First giant", 256, 2602],
+    ["Helium burning", 11.2, 4667],
+    ["Late giant", 149, 3200]
+  ];
+  var defaultExpansion = 20;
+  function solarTrack(expansion = defaultExpansion) {
+    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)
+      throw RangeError("Peak expansion must be between 10 and 256");
+    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);
+    return phases.map(([phase, r, t]) => {
+      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;
+      const diameterMi = 10 * ratio;
+      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;
+      return { phase, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };
+    });
+  }
+
+  // ../origins/evolution/columns.mjs
+  var rock = Object.freeze({
+    mantle: 3300,
+    water: 1e3,
+    basalt: 2850,
+    light: 2700,
+    dense: 3550,
+    root: 3250,
+    meltFraction: 0.2,
+    yield: 0.42,
+    extractionCost: 12e5,
+    remeltCost: 55e4,
+    energyPerMelt: 31e5,
+    heatCapacity: 1e3,
+    expansion: 3e-5,
+    cooling: 18,
+    foundering: 5,
+    flexure: 0.12,
+    strengthening: 27,
+    referenceDepth: 2e4,
+    minimumRoot: 4e4,
+    minimumStrength: 0.75
+  });
+  var contrast = rock.mantle - rock.water;
+  var support = (density2) => (rock.mantle - density2) / (density2 * contrast);
+  var basalt = support(rock.basalt);
+  var light = support(rock.light);
+  var dense = support(rock.dense);
+  var root = support(rock.root);
+
+  // rift/forcing.mjs
+  var mile = 1609.344;
+  var presets = Object.freeze({
+    M: emitter(3, 3300),
+    K: emitter(7, 4600),
+    G: Object.freeze(solarTrack()[1]),
+    F: emitter(13, 6500)
+  });
+  function emitter(diameterMi, kelvin) {
+    const luminosityW = Math.PI * (diameterMi * mile) ** 2 * sigma * kelvin ** 4;
+    return Object.freeze({ diameterMi, kelvin, luminosityW });
+  }
+  var defaults2 = Object.freeze({
+    seed: 48,
+    width: 384,
+    spacing: 900,
+    type: "M",
+    rate: 6,
+    share: 0.35,
+    runoff: 1,
+    refine: 1,
+    duty: 0.5,
+    altitude: 90,
+    absorption: 0.65,
+    history: "clustered"
+  });
+  var limits = Object.freeze([273.15, 323.15, 373.15].map((t) => sigma * t ** 4));
+
+  // ../origins/evolution/experiment.mjs
+  var scenarios = Object.freeze([
+    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },
+    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },
+    { id: "C", title: "Differentiation", distance: 2, mode: "full" },
+    { id: "D0", title: "Same center", distance: 0, mode: "full" },
+    { id: "D1", title: "One radius", distance: 1, mode: "full" },
+    { id: "D4", title: "Four radii", distance: 4, mode: "full" }
+  ]);
+
+  // rift/plate.mjs
+  var densityFactor = (rock.mantle - rock.basalt) / (rock.mantle - rock.water);
+  var dip = Math.tan(55 * Math.PI / 180);
+
+  // thermal/physics.mjs
+  var year = 31557600;
+  var crust = 8e3;
+  var cp = rock.heatCapacity;
+  var latent = 4e5;
+  var conductivity = 3.3;
+  var gravity2 = 9.81;
+  var activation = 3e5 / 8.314;
+  function material(z) {
+    const pressure = gravity2 * (rock.basalt * Math.min(z, crust) + rock.mantle * Math.max(0, z - crust)) / 1e9;
+    const isCrust = z < crust;
+    const solidus = isCrust ? 1253 : 273.15 + 1085.7 + 132.9 * pressure - 5.1 * pressure ** 2;
+    const span2 = isCrust ? 220 : 380;
+    const density2 = isCrust ? rock.basalt : rock.mantle;
+    return { density: density2, solidus, span: span2, begin: cp * solidus, end: cp * (solidus + span2) + latent };
+  }
+  function enthalpy(m, t) {
+    return cp * t + latent * Math.max(0, Math.min(1, (t - m.solidus) / m.span));
+  }
+  var diffusivity = conductivity / (rock.mantle * cp);
+  var rayleighScale = rock.mantle * gravity2 * rock.expansion * 8e4 ** 4 / diffusivity;
+
+  // thermal/forcing.mjs
+  var defaults3 = Object.freeze({
+    diameterMi: 10,
+    kelvin: 5800,
+    lifetime: 1e5,
+    heightMi: 200,
+    spacingMi: 900,
+    uniform: false,
+    formationYr: 4,
+    dwellYr: 0,
+    buriedPct: 100,
+    transitYr: 1,
+    belowPct: 10,
+    wallPct: 0.1,
+    footprintKm: 24,
+    background: 40,
+    hot: true,
+    convection: true,
+    cycles: 1,
+    refine: 1,
+    timeRefine: 1
+  });
+  var examples = Object.freeze(Object.fromEntries(
+    Object.entries(presets).map(([type, { diameterMi, kelvin }]) => [type, {
+      diameterMi,
+      kelvin,
+      lifetime: { M: 1e6, K: 3e5, G: 1e5, F: 45e3 }[type],
+      heightMi: { M: 90, K: 440, G: 1190, F: 2400 }[type]
+    }])
+  ));
+  var bounds = Object.freeze({
+    diameterMi: [0.1, 20],
+    kelvin: [2e3, 8e3],
+    lifetime: [1e3, 1e6],
+    heightMi: [20, 2400],
+    spacingMi: [300, 2e3],
+    formationYr: [0, 1e4],
+    dwellYr: [0, 1e4],
+    buriedPct: [0, 100],
+    transitYr: [0, 1e3],
+    belowPct: [0, 100],
+    wallPct: [0, 100],
+    footprintKm: [4, 120],
+    background: [0, 120]
+  });
+
+  // conduit/tracks.mjs
+  var types = Object.freeze(["M", "K", "G", "F"]);
+  var defaults4 = Object.freeze({
+    expansion: 20,
+    solarK: 5800,
+    spacingMi: 900,
+    belowPct: 10,
+    workPct: 0.1,
+    supportPct: 90,
+    transitYr: 1,
+    emergencePct: 100,
+    turnKm: 32,
+    ventPct: 50,
+    refine: 1,
+    timeRefine: 1,
+    fixed: false
+  });
+
+  // magma/parameters.mjs
+  var defaults5 = Object.freeze({
+    solarK: 5800,
+    expansion: 20,
+    periodHr: 24,
+    clearanceKm: 32,
+    motion: "brisk",
+    depthKm: 32,
+    initialKm: 0.25,
+    strengthMPa: 150,
+    meltPct: 15,
+    permeability: 10,
+    viscosity: 50,
+    exchange: 0.02,
+    skinM: 0.1,
+    opacity: 0.01,
+    wind: 0.1,
+    airSpeed: 30,
+    returnPct: 0,
+    refine: 1,
+    timeRefine: 1
+  });
+  var limits2 = Object.freeze({
+    solarK: [5400, 6e3],
+    expansion: [10, 256],
+    periodHr: [8, 256],
+    clearanceKm: [0, 200],
+    depthKm: [8, 60],
+    initialKm: [0, 32],
+    strengthMPa: [10, 300],
+    meltPct: [0, 35],
+    permeability: [0, 1e3],
+    viscosity: [5, 1e3],
+    exchange: [0, 0.2],
+    skinM: [0.01, 1],
+    opacity: [0, 1],
+    wind: [0, 5],
+    airSpeed: [1, 150],
+    returnPct: [0, 100]
+  });
+
+  // magma/feeder.mjs
+  var density = 2700;
+  var surfacePressure = 101325;
+
+  // magma/surface.mjs
+  var basalt2 = material(0);
+  var floor = 273.15;
+  var lava = 1600;
+  var cold = enthalpy(basalt2, floor);
+  var fresh = enthalpy(basalt2, lava);
+  function saturation(t) {
+    return 1e5 * 10 ** (-30.6757 - 8228.146 / t + 9.3974 * Math.log10(t));
+  }
+  function boilingPoint() {
+    let lo = 2e3, hi = 4e3;
+    for (let i = 0; i < 48; i++) {
+      const t = (lo + hi) / 2;
+      if (saturation(t) > surfacePressure) hi = t;
+      else lo = t;
+    }
+    return (lo + hi) / 2;
+  }
+  var boiling = boilingPoint();
+
+  // magma/graphics.mjs
+  var colors = ["#056f64", "#b24c29", "#5367a3", "#927020"];
+  var gold = "#ffd18a";
+  var paper = "#f7f4de";
+  var teal = "#88dbca";
+  var fahrenheit = (t) => t * 1.8 - 459.67;
+  function fmt(n, d = 1) {
+    if (n && Math.abs(n) < 1e-3) return n.toExponential(1);
+    if (Math.abs(n) < 1 && n) n = Number(n.toPrecision(2));
+    return n.toLocaleString("en-US", { maximumFractionDigits: n && Math.abs(n) < 1 ? 4 : d });
+  }
+  var path = (c, points, fill) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    for (const [x, y] of points) c.lineTo(x, y);
+    c.closePath();
+    c.fill();
+  };
+  function diagram(canvas, r, f, s) {
+    const c = canvas.getContext("2d");
+    c.save();
+    c.scale(2, 2);
+    const { state: a, day: d, star } = f;
+    const b = r.geometry, y = 165 + 35 * a.gap / b.limit;
+    const sky = c.createLinearGradient(0, 0, 0, 165);
+    sky.addColorStop(0, "#224149");
+    sky.addColorStop(1, "#142f37");
+    c.fillStyle = sky;
+    c.fillRect(0, 0, 500, 385);
+    function text(v, x, y2, color = paper, size = 15, align = "left") {
+      c.fillStyle = color;
+      c.font = "550 " + size + "px system-ui";
+      c.textAlign = align;
+      c.fillText(v, x, y2);
+    }
+    const glow = c.createRadialGradient(250, -42, 55, 250, -42, 200);
+    glow.addColorStop(0, "#eba3449c");
+    glow.addColorStop(1, "#ef863100");
+    c.fillStyle = glow;
+    c.fillRect(0, 0, 500, 165);
+    const rad = Math.max(52, Math.min(113, 84 + 10 * Math.log(star.diameterMi / 10)));
+    c.beginPath();
+    c.arc(250, 38 - rad, rad, 0, Math.PI * 2);
+    c.fillStyle = star.kelvin < 4e3 ? "#ffae62" : "#ffe5a4";
+    c.fill();
+    text(r.type + "  /  " + fmt(star.kelvin, 0) + " K", 18, 26, gold);
+    text(fmt(star.diameterMi, 2) + " mi star", 482, 26, paper, 15, "right");
+    c.strokeStyle = "#c8af78";
+    c.lineWidth = 1;
+    c.setLineDash([3, 4]);
+    c.beginPath();
+    c.moveTo(250, 42);
+    c.lineTo(250, 158);
+    c.stroke();
+    c.setLineDash([]);
+    text(fmt(s.clearanceKm) + " km turn", 265, 72, gold, 15);
+    const rock2 = c.createLinearGradient(0, 155, 0, 375);
+    rock2.addColorStop(0, "#69564a");
+    rock2.addColorStop(1, "#423537");
+    path(c, [
+      [0, 150],
+      [64, 155],
+      [107, 148],
+      [151, 161],
+      [190, y],
+      [310, y],
+      [349, 161],
+      [393, 148],
+      [455, 155],
+      [500, 150],
+      [500, 350],
+      [0, 350]
+    ], rock2);
+    for (const side of [-1, 1]) {
+      c.save();
+      c.translate(250, 0);
+      c.scale(side, 1);
+      for (let i = 0; i < 5; i++) {
+        const top = 214 + i * 25;
+        path(c, [[58, top], [95, top + 3], [152, top - 6], [250, top - 12], [250, top - 9], [120, top + 5], [61, top + 12]], "#ffffff0f");
+      }
+      c.restore();
+    }
+    const vapor = c.createLinearGradient(0, 74, 0, y);
+    vapor.addColorStop(0, "#fff2d100");
+    vapor.addColorStop(1, "#f5ca8bc0");
+    c.globalAlpha = Math.min(1, 0.06 + 0.28 * Math.log1p(d.peakColumn));
+    path(c, [[192, y], [98, 78], [338, 78], [310, y]], vapor);
+    c.globalAlpha = 1;
+    path(c, [[190, y], [310, y], [286, 246], [301, 308], [335, 350], [165, 350], [199, 308], [214, 246]], "#352b2b");
+    const melt = c.createLinearGradient(0, y, 0, 350);
+    melt.addColorStop(0, d.peak > 1473 ? "#ffbb55" : "#7c6250");
+    melt.addColorStop(1, "#dd5b33");
+    c.globalAlpha = s.meltPct ? 0.55 + 0.43 * f.available : 0.1;
+    path(c, [[193, y], [307, y], [281, 250], [293, 309], [324, 350], [176, 350], [207, 309], [219, 250]], melt);
+    c.globalAlpha = 1;
+    c.fillStyle = d.peak > 1253 ? "#ffd079" : "#ac9f8e";
+    c.fillRect(188, y - 3, 124, 6);
+    if (f.feed > 0) {
+      c.fillStyle = gold;
+      c.fillRect(226, 239, 5, 88);
+      path(c, [[218, 240], [228, 222], [238, 240]], gold);
+    }
+    if (d.loop > 0) {
+      c.fillStyle = teal;
+      c.fillRect(268, 235, 4, 80);
+      path(c, [[260, 314], [270, 332], [280, 314]], teal);
+    }
+    text("Peak plume mass", 17, 96, teal, 14);
+    text(fmt(d.peakColumn, 2) + " kg/m\xB2", 17, 119, paper, 17);
+    text("Rim to surface", 483, 112, teal, 14, "right");
+    text(fmt(a.gap, 0) + " m", 483, 134, paper, 17, "right");
+    text("Fresh melt", 17, 256, gold);
+    text(fmt(f.feed * 31557600 / 2700, 2) + " m/yr", 17, 282, paper, 20);
+    text("Return flow", 483, 256, teal, 15, "right");
+    text(fmt(d.loop * 31557600 / 2700, 2) + " m/yr", 483, 282, paper, 20, "right");
+    c.fillStyle = "#112f36";
+    c.fillRect(0, 350, 500, 35);
+    text(fmt(s.depthKm) + " km feeder   \xB7   " + fmt(f.available * 100) + "% of melt left", 250, 374, paper, 16, "center");
+    c.restore();
+  }
+  function graph(canvas, series, lo, hi, xlabel, marks = [], cursor = null) {
+    const w = Math.max(280, canvas.clientWidth), h = 215;
+    canvas.width = w * 2;
+    canvas.height = h * 2;
+    const c = canvas.getContext("2d");
+    c.scale(2, 2);
+    const l = 65, r = w - 24, top = 14, bottom = h - 29;
+    const values = series.flatMap((a) => a.map((p) => p[1]));
+    const peak = Math.max(...values, 1e-3);
+    const tick = 10 ** Math.floor(Math.log10(peak / 4));
+    const max = Math.ceil(peak / tick) * tick;
+    const x = (v) => l + (r - l) * (v - lo) / (hi - lo), y = (v) => bottom - (bottom - top) * v / max;
+    c.font = "12px system-ui";
+    c.fillStyle = "#465c5a";
+    for (let j = 0; j <= 4; j++) {
+      const v = max * j / 4, p = lo + (hi - lo) * j / 4;
+      c.strokeStyle = "#ccd8cf";
+      c.beginPath();
+      c.moveTo(l, y(v));
+      c.lineTo(r, y(v));
+      c.stroke();
+      c.textAlign = "right";
+      c.fillText(v >= 1e6 || v > 0 && v < 0.01 ? v.toExponential(1) : fmt(v, 2), l - 6, y(v) + 4);
+      c.textAlign = "center";
+      c.fillText(xlabel(p), x(p), bottom + 21);
+    }
+    c.save();
+    c.beginPath();
+    c.rect(l - 2, top - 2, r - l + 4, bottom - top + 4);
+    c.clip();
+    c.setLineDash([5, 3]);
+    for (const [v, label] of marks) if (v < max) {
+      c.strokeStyle = "#aa5327";
+      c.beginPath();
+      c.moveTo(l, y(v));
+      c.lineTo(r, y(v));
+      c.stroke();
+      c.fillStyle = "#904421";
+      c.textAlign = "right";
+      c.fillText(label, r - 3, y(v) - 5);
+    }
+    c.setLineDash([]);
+    series.forEach((list, i) => {
+      c.strokeStyle = colors[i];
+      c.lineWidth = 2.5;
+      c.beginPath();
+      for (const [t, v] of list) c.lineTo(x(t), y(v));
+      c.stroke();
+    });
+    if (cursor != null) {
+      c.strokeStyle = "#183833";
+      c.lineWidth = 1.2;
+      c.setLineDash([3, 4]);
+      c.beginPath();
+      c.moveTo(x(cursor), top);
+      c.lineTo(x(cursor), bottom);
+      c.stroke();
+    }
+    c.restore();
+    return (e) => lo + (hi - lo) * Math.min(1, Math.max(
+      0,
+      ((e.clientX - canvas.getBoundingClientRect().left) * w / canvas.clientWidth - l) / (r - l)
+    ));
+  }
+  function pulse(canvas, day, field, span2, hours) {
+    const points = day.series.map((p) => [
+      p.phase > 0.5 ? p.phase - 1 : p.phase,
+      field === "temperature" ? fahrenheit(p.temperature) : field === "flux" ? p.flux / 1e3 : field === "vapor" ? p.vapor * 1e3 : p.column
+    ]).sort((a, b) => a[0] - b[0]);
+    points.unshift([-0.5, points.at(-1)[1]]);
+    const marks = field === "temperature" ? [[fahrenheit(1253), "Melting begins"]] : [];
+    const min = span2 * hours < 4;
+    graph(canvas, [points], -span2 / 2, span2 / 2, (p) => fmt(p * hours * (min ? 60 : 1)) + (min ? "m" : "h"), marks, 0);
+  }
+  function evolution(canvas, r, f, quantity, seek2) {
+    const volume = quantity === "volume";
+    const series = volume ? ["feed", "vapor", "slump", "overflow"].map((k) => r.frames.map((v) => [v.star.age, v.state[k] * r.geometry.area / 1e9])) : [r.frames.map((v) => [v.star.age, quantity === "depth" ? v.state.gap / 1e3 : fahrenheit(v.day.peak)])];
+    const nearest = graph(canvas, series, 0, 1, (p) => Math.round(p * 100) + "%", [], f.star.age);
+    canvas.style.cursor = "crosshair";
+    canvas.onclick = (e) => seek2(nearest(e));
+    if (!volume) return "Select the chart to move to an age. Horizontal axis shows fraction of stellar life.";
+    return ["Fresh melt", "Vaporized", "Wall infill", "Rim excess"].map((k, i) => '<b style="color:' + colors[i] + '">\u25CF ' + k + "</b>").join(" &nbsp; ") + " &nbsp; Select an age on the chart.";
+  }
+
+  // magma/view.mjs
+  var $ = (id) => document.getElementById(id);
+  var script = URL.createObjectURL(new Blob(['(() => {\n  // ../origins/evolution/columns.mjs\n  var rock = Object.freeze({\n    mantle: 3300,\n    water: 1e3,\n    basalt: 2850,\n    light: 2700,\n    dense: 3550,\n    root: 3250,\n    meltFraction: 0.2,\n    yield: 0.42,\n    extractionCost: 12e5,\n    remeltCost: 55e4,\n    energyPerMelt: 31e5,\n    heatCapacity: 1e3,\n    expansion: 3e-5,\n    cooling: 18,\n    foundering: 5,\n    flexure: 0.12,\n    strengthening: 27,\n    referenceDepth: 2e4,\n    minimumRoot: 4e4,\n    minimumStrength: 0.75\n  });\n  var contrast = rock.mantle - rock.water;\n  var support = (density2) => (rock.mantle - density2) / (density2 * contrast);\n  var basalt = support(rock.basalt);\n  var light = support(rock.light);\n  var dense = support(rock.dense);\n  var root = support(rock.root);\n\n  // thermal/physics.mjs\n  var year = 31557600;\n  var mile = 1609.344;\n  var crust = 8e3;\n  var cp = rock.heatCapacity;\n  var latent = 4e5;\n  var conductivity = 3.3;\n  var gravity = 9.81;\n  var activation = 3e5 / 8.314;\n  function material(z) {\n    const pressure = gravity * (rock.basalt * Math.min(z, crust) + rock.mantle * Math.max(0, z - crust)) / 1e9;\n    const isCrust = z < crust;\n    const solidus = isCrust ? 1253 : 273.15 + 1085.7 + 132.9 * pressure - 5.1 * pressure ** 2;\n    const span2 = isCrust ? 220 : 380;\n    const density2 = isCrust ? rock.basalt : rock.mantle;\n    return { density: density2, solidus, span: span2, begin: cp * solidus, end: cp * (solidus + span2) + latent };\n  }\n  function enthalpy(m, t) {\n    return cp * t + latent * Math.max(0, Math.min(1, (t - m.solidus) / m.span));\n  }\n  function fraction(m, h) {\n    return Math.max(0, Math.min(1, (h - m.begin) / (m.end - m.begin)));\n  }\n  var diffusivity = conductivity / (rock.mantle * cp);\n  var rayleighScale = rock.mantle * gravity * rock.expansion * 8e4 ** 4 / diffusivity;\n\n  // ../origins/region.mjs\n  var stepKyr = 5;\n  var defaults = Object.freeze({\n    age: 160,\n    days: 2,\n    count: 2,\n    separation: 110,\n    ratio: 1,\n    seed: 48,\n    width: 112,\n    height: 70\n  });\n  var rowPitch = Math.sqrt(3) / 2;\n\n  // ../origins/geology.mjs\n  var relaxation = 1 - Math.exp(-stepKyr / 45);\n\n  // ../origins/atmosphere.mjs\n  var sigma = 5670374419e-17;\n  var gravity2 = 9.81;\n  var carbonLoad = 9e3;\n  var pressureStock = gravity2 * carbonLoad;\n  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;\n  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;\n\n  // ../origins/evolution/stellar.mjs\n  var phases = [\n    ["Young", 0.89, 5596],\n    ["Mature", 1, 5772],\n    ["Late main sequence", 1.37, 5751],\n    ["First giant", 256, 2602],\n    ["Helium burning", 11.2, 4667],\n    ["Late giant", 149, 3200]\n  ];\n  var defaultExpansion = 20;\n  function solarTrack(expansion = defaultExpansion) {\n    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)\n      throw RangeError("Peak expansion must be between 10 and 256");\n    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);\n    return phases.map(([phase, r, t]) => {\n      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;\n      const diameterMi = 10 * ratio;\n      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;\n      return { phase, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };\n    });\n  }\n\n  // rift/forcing.mjs\n  var mile2 = 1609.344;\n  var presets = Object.freeze({\n    M: emitter(3, 3300),\n    K: emitter(7, 4600),\n    G: Object.freeze(solarTrack()[1]),\n    F: emitter(13, 6500)\n  });\n  function emitter(diameterMi, kelvin) {\n    const luminosityW = Math.PI * (diameterMi * mile2) ** 2 * sigma * kelvin ** 4;\n    return Object.freeze({ diameterMi, kelvin, luminosityW });\n  }\n  var defaults2 = Object.freeze({\n    seed: 48,\n    width: 384,\n    spacing: 900,\n    type: "M",\n    rate: 6,\n    share: 0.35,\n    runoff: 1,\n    refine: 1,\n    duty: 0.5,\n    altitude: 90,\n    absorption: 0.65,\n    history: "clustered"\n  });\n  var limits = Object.freeze([273.15, 323.15, 373.15].map((t) => sigma * t ** 4));\n\n  // ../origins/evolution/experiment.mjs\n  var scenarios = Object.freeze([\n    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },\n    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },\n    { id: "C", title: "Differentiation", distance: 2, mode: "full" },\n    { id: "D0", title: "Same center", distance: 0, mode: "full" },\n    { id: "D1", title: "One radius", distance: 1, mode: "full" },\n    { id: "D4", title: "Four radii", distance: 4, mode: "full" }\n  ]);\n\n  // rift/plate.mjs\n  var densityFactor = (rock.mantle - rock.basalt) / (rock.mantle - rock.water);\n  var dip = Math.tan(55 * Math.PI / 180);\n\n  // thermal/forcing.mjs\n  var defaults3 = Object.freeze({\n    diameterMi: 10,\n    kelvin: 5800,\n    lifetime: 1e5,\n    heightMi: 200,\n    spacingMi: 900,\n    uniform: false,\n    formationYr: 4,\n    dwellYr: 0,\n    buriedPct: 100,\n    transitYr: 1,\n    belowPct: 10,\n    wallPct: 0.1,\n    footprintKm: 24,\n    background: 40,\n    hot: true,\n    convection: true,\n    cycles: 1,\n    refine: 1,\n    timeRefine: 1\n  });\n  var examples = Object.freeze(Object.fromEntries(\n    Object.entries(presets).map(([type, { diameterMi, kelvin }]) => [type, {\n      diameterMi,\n      kelvin,\n      lifetime: { M: 1e6, K: 3e5, G: 1e5, F: 45e3 }[type],\n      heightMi: { M: 90, K: 440, G: 1190, F: 2400 }[type]\n    }])\n  ));\n  var bounds = Object.freeze({\n    diameterMi: [0.1, 20],\n    kelvin: [2e3, 8e3],\n    lifetime: [1e3, 1e6],\n    heightMi: [20, 2400],\n    spacingMi: [300, 2e3],\n    formationYr: [0, 1e4],\n    dwellYr: [0, 1e4],\n    buriedPct: [0, 100],\n    transitYr: [0, 1e3],\n    belowPct: [0, 100],\n    wallPct: [0, 100],\n    footprintKm: [4, 120],\n    background: [0, 120]\n  });\n  function power(s) {\n    return Math.PI * (s.diameterMi * mile) ** 2 * sigma * s.kelvin ** 4;\n  }\n\n  // conduit/tracks.mjs\n  var types = Object.freeze(["M", "K", "G", "F"]);\n  var defaults4 = Object.freeze({\n    expansion: 20,\n    solarK: 5800,\n    spacingMi: 900,\n    belowPct: 10,\n    workPct: 0.1,\n    supportPct: 90,\n    transitYr: 1,\n    emergencePct: 100,\n    turnKm: 32,\n    ventPct: 50,\n    refine: 1,\n    timeRefine: 1,\n    fixed: false\n  });\n  var limits2 = {\n    expansion: [10, 256],\n    solarK: [5400, 6e3],\n    spacingMi: [300, 2e3],\n    belowPct: [0, 100],\n    workPct: [0, 100],\n    supportPct: [0, 100],\n    transitYr: [0, 1e3],\n    emergencePct: [0, 100],\n    turnKm: [4, 80],\n    ventPct: [0, 100]\n  };\n  function settings(input = {}) {\n    for (const k of Object.keys(input)) if (!Object.hasOwn(defaults4, k)) throw RangeError("Unknown option " + k);\n    const s = { ...defaults4, ...input };\n    for (const [k, [lo, hi]] of Object.entries(limits2)) {\n      if (!Number.isFinite(s[k]) || s[k] < lo || s[k] > hi) throw RangeError("Invalid " + k);\n    }\n    if (![1, 2].includes(s.refine) || ![1, 2, 4].includes(s.timeRefine) || typeof s.fixed !== "boolean")\n      throw RangeError("Invalid integration mode");\n    return s;\n  }\n  function track(type, s) {\n    if (!types.includes(type)) throw RangeError("Unknown class");\n    const star = { ...examples[type] };\n    if (type === "G") star.kelvin = s.solarK;\n    const d = star.diameterMi, t = star.kelvin;\n    let knots;\n    if (type === "M") {\n      knots = [\n        [0, 0.92 * d, 0.98 * t, "Young"],\n        [0.5, d, t, "Mature"],\n        [0.88, 1.09 * d, 1.09 * t, "Late main sequence"],\n        [0.955, 1.12 * d, 1.34 * t, "Blue dwarf"],\n        [0.978, 0.89 * d, 1.78 * t, "Contraction"],\n        [0.99, 0.12 * d, 2.5 * t, "Hot remnant"],\n        [1, 0.065 * d, 1.7 * t, "Return"]\n      ];\n    } else {\n      const times = [0, 0.41, 0.81, 0.978, 0.979, 0.993];\n      knots = solarTrack(s.expansion).map(({ phase, diameterMi, kelvin }, i) => [\n        times[i],\n        diameterMi * d / 10,\n        i >= 3 ? Math.max(2602, kelvin * t / 5772) : kelvin * t / 5772,\n        phase\n      ]);\n      knots.push([0.995, 0.19, t * 4.1, "Hot remnant"], [1, 0.13, t * 1.5, "Return"]);\n    }\n    if (s.fixed) knots = [[0, d, t, "Mature"], [1, d, t, "End of control"]];\n    function at(age) {\n      if (!Number.isFinite(age) || age < 0 || age > 1) throw RangeError("Invalid relative age");\n      let j = 0;\n      while (j + 1 < knots.length - 1 && age >= knots[j + 1][0]) j++;\n      const a = knots[j], b = knots[j + 1];\n      const x = (age - a[0]) / (b[0] - a[0]), u = x * x * (3 - 2 * x);\n      const mix = (k) => a[k] * (b[k] / a[k]) ** u;\n      const diameterMi = mix(1), kelvin = mix(2), radius = diameterMi * mile / 2;\n      return {\n        age,\n        years: age * star.lifetime,\n        diameterMi,\n        kelvin,\n        radius,\n        power: power({ diameterMi, kelvin }),\n        phase: age === 1 ? b[3] : a[3]\n      };\n    }\n    return { type, star, knots, at };\n  }\n\n  // magma/parameters.mjs\n  var defaults5 = Object.freeze({\n    solarK: 5800,\n    expansion: 20,\n    periodHr: 24,\n    clearanceKm: 32,\n    motion: "brisk",\n    depthKm: 32,\n    initialKm: 0.25,\n    strengthMPa: 150,\n    meltPct: 15,\n    permeability: 10,\n    viscosity: 50,\n    exchange: 0.02,\n    skinM: 0.1,\n    opacity: 0.01,\n    wind: 0.1,\n    airSpeed: 30,\n    returnPct: 0,\n    refine: 1,\n    timeRefine: 1\n  });\n  var limits3 = Object.freeze({\n    solarK: [5400, 6e3],\n    expansion: [10, 256],\n    periodHr: [8, 256],\n    clearanceKm: [0, 200],\n    depthKm: [8, 60],\n    initialKm: [0, 32],\n    strengthMPa: [10, 300],\n    meltPct: [0, 35],\n    permeability: [0, 1e3],\n    viscosity: [5, 1e3],\n    exchange: [0, 0.2],\n    skinM: [0.01, 1],\n    opacity: [0, 1],\n    wind: [0, 5],\n    airSpeed: [1, 150],\n    returnPct: [0, 100]\n  });\n  function settings2(input = {}) {\n    for (const key of Object.keys(input)) {\n      if (!Object.hasOwn(defaults5, key)) throw RangeError("Unknown option " + key);\n    }\n    const s = { ...defaults5, ...input };\n    for (const [k, [min, max]] of Object.entries(limits3)) {\n      if (!Number.isFinite(s[k]) || s[k] < min || s[k] > max) throw RangeError("Invalid " + k);\n    }\n    if (!["brisk", "slow"].includes(s.motion) || ![1, 2].includes(s.refine) || ![1, 2].includes(s.timeRefine))\n      throw RangeError("Invalid integration mode");\n    if (s.initialKm > s.depthKm) throw RangeError("Initial cavity exceeds the feeder depth.");\n    return s;\n  }\n  function history(type, s) {\n    return track(type, settings({ solarK: s.solarK, expansion: s.expansion }));\n  }\n\n  // magma/feeder.mjs\n  var density = 2700;\n  var surfacePressure = 101325;\n  var load = (z) => gravity * (rock.basalt * Math.min(z, crust) + rock.mantle * Math.max(0, z - crust));\n  function feeder(s, young) {\n    const depth = s.depthKm * 1e3, radius = 1.1 * young.radius;\n    const area = Math.PI * radius ** 2;\n    const lithostatic = load(depth), liquid = density * gravity * depth;\n    const head = lithostatic - liquid;\n    const limit = Math.min(depth, s.strengthMPa * 1e6 / (2 * gravity * rock.basalt));\n    const initial = s.initialKm * 1e3;\n    const stock = depth * s.meltPct / 100;\n    const speed = stock ? s.permeability * 1e-9 * head / (depth * s.viscosity) : 0;\n    function remaining(seconds) {\n      return stock ? stock / Math.sqrt(1 + 2 * speed * seconds / stock) : 0;\n    }\n    return { depth, radius, area, lithostatic, liquid, head, limit, initial, stock, speed, remaining };\n  }\n  function basin(b) {\n    return {\n      gap: Math.min(b.initial, b.limit),\n      slump: Math.max(b.initial - b.limit, 0),\n      overflow: 0,\n      liquidExport: 0,\n      feed: 0,\n      vapor: 0,\n      circulated: 0,\n      fallout: 0\n    };\n  }\n  function transfer(b, a, feed, vapor, circulated, liquidFraction, returnPct = 0) {\n    const fallout = vapor * returnPct / 100;\n    const gap = a.gap + (vapor - fallout) - feed;\n    const excess = Math.max(0, -gap);\n    a.slump += Math.max(0, gap - b.limit);\n    a.gap = Math.min(b.limit, Math.max(0, gap));\n    a.overflow += excess;\n    a.liquidExport += excess * liquidFraction;\n    a.feed += feed;\n    a.fallout += fallout;\n    a.vapor += vapor;\n    a.circulated += circulated;\n  }\n  function balance(b, a) {\n    const delta = a.gap - b.initial + a.feed + a.slump + a.fallout - a.vapor - a.overflow;\n    return Math.abs(delta) / Math.max(1, b.initial + a.vapor + a.overflow);\n  }\n\n  // magma/surface.mjs\n  var basalt2 = material(0);\n  var floor = 273.15;\n  var lava = 1600;\n  var cold = enthalpy(basalt2, floor);\n  var fresh = enthalpy(basalt2, lava);\n  var emissivity = 0.95;\n  var molarMass = 0.04;\n  var vaporLatent = 17e6;\n  function saturation(t) {\n    return 1e5 * 10 ** (-30.6757 - 8228.146 / t + 9.3974 * Math.log10(t));\n  }\n  function boilingPoint() {\n    let lo = 2e3, hi = 4e3;\n    for (let i = 0; i < 48; i++) {\n      const t = (lo + hi) / 2;\n      if (saturation(t) > surfacePressure) hi = t;\n      else lo = t;\n    }\n    return (lo + hi) / 2;\n  }\n  var boiling = boilingPoint();\n  function transmission(column, opacity) {\n    return Math.exp(-opacity * column);\n  }\n  function advect(column, rate, dt, residence) {\n    return column + (rate * residence - column) * -Math.expm1(-dt / residence);\n  }\n  function coupling(transmit) {\n    const half = (1 - transmit) / 2;\n    return emissivity * (1 - half) / (1 - (1 - emissivity) * half);\n  }\n  function exposure(s, b, star, heightMi) {\n    const low = star.radius + 1e3 * s.clearanceKm;\n    const high = Math.max(low, heightMi * mile);\n    const n = 36 * s.refine, span2 = s.periodHr * 1800;\n    const a = Math.max(2, Math.log(high / low));\n    const time = (u) => span2 * Math.sinh(a * u) / Math.sinh(a);\n    const half = [];\n    for (let i = 0; i < n; i++) {\n      const start = time(i / n), end = time((i + 1) / n);\n      const theta = (start + end) * Math.PI / (4 * span2);\n      const h = s.motion === "slow" ? low + 2 * (high - low) * Math.sin(theta / 2) ** 2 : Math.hypot(low * Math.cos(theta), high * Math.sin(theta));\n      const d = Math.hypot(b.radius, h);\n      const flux = star.power / (2 * Math.PI * d * (d + h));\n      half.push({ dt: end - start, h, flux });\n    }\n    return [...half, ...half.slice().reverse()];\n  }\n  function solve(start, step, env, out, column) {\n    const { s, feed, exchange, conductance } = env;\n    const { dt, flux } = step;\n    const old = enthalpy(basalt2, start);\n    const capacity = density * s.skinM / dt;\n    const incident = flux + sigma * floor ** 4;\n    const trans = transmission(column, s.opacity), eff = coupling(trans);\n    function residual(t, record) {\n      const p = Math.min(surfacePressure, saturation(t));\n      const net = eff * (incident - sigma * t ** 4);\n      const h = enthalpy(basalt2, t);\n      const recharge = feed * (fresh - h);\n      const contrast2 = Math.max(0, lava - Math.max(t, basalt2.solidus + basalt2.span));\n      const loop = exchange * Math.sqrt(contrast2 / 127);\n      const carried = loop * cp * contrast2;\n      const conducted = conductance * (t - floor);\n      const cost = vaporLatent + h - cold;\n      const swept = s.wind * p * molarMass / (8.31446 * t);\n      const stored = capacity * (h - old);\n      const r = net + recharge + carried - conducted - swept * cost - stored;\n      if (record) {\n        const boil = t === boiling ? Math.max(0, r) / cost : 0;\n        Object.assign(out, {\n          t,\n          trans,\n          net,\n          recharge,\n          carried,\n          conducted,\n          loop,\n          stored,\n          swept,\n          boil,\n          vapor: swept + boil,\n          plume: (swept + boil) * cost,\n          liquid: fraction(basalt2, h)\n        });\n      }\n      return r;\n    }\n    let lo = floor, hi = boiling;\n    if (residual(hi, false) >= 0) {\n      residual(hi, true);\n      return;\n    }\n    for (let j = 0; j < 43; j++) {\n      const mid = (lo + hi) / 2;\n      if (residual(mid, false) > 0) lo = mid;\n      else hi = mid;\n    }\n    residual((lo + hi) / 2, true);\n  }\n  var keys = ["net", "recharge", "carried", "conducted", "loop", "stored", "swept", "boil", "vapor", "plume", "liquid"];\n  function cycle(s, b, star, heightMi, feed, available, guess = 700, trace = false) {\n    const schedule = exposure(s, b, star, heightMi);\n    const heatLimit = s.meltPct ? feed * (100 - s.meltPct) / s.meltPct : 0;\n    const exchange = Math.min(heatLimit, density * s.exchange * 1e-3 * available);\n    const skinDepth = Math.sqrt(Math.PI * conductivity / (density * cp) * year * (1 + star.years));\n    const env = { s, feed, exchange, conductance: conductivity / skinDepth };\n    const residence = b.radius / s.airSpeed;\n    const seconds = s.periodHr * 3600;\n    const point = {};\n    let t = guess, column = 0, priorStart, priorDrift;\n    for (let attempt = 0; attempt < 256; attempt++) {\n      const start = t, initialColumn = column;\n      const day = {\n        peak: 0,\n        minimum: Infinity,\n        light: 0,\n        blocked: 0,\n        meltTime: 0,\n        boilTime: 0,\n        peakColumn: 0,\n        removed: 0,\n        series: []\n      };\n      for (const k of keys) day[k] = 0;\n      let elapsed = 0;\n      for (const step of schedule) {\n        solve(t, step, env, point, column);\n        const next = advect(column, point.vapor, step.dt, residence);\n        day.removed += (column + step.dt * point.vapor - next) / seconds;\n        column = next;\n        day.peakColumn = Math.max(day.peakColumn, column);\n        const before = t;\n        t = point.t;\n        const weight = step.dt / seconds;\n        elapsed += step.dt;\n        day.peak = Math.max(day.peak, t);\n        day.minimum = Math.min(day.minimum, t);\n        day.light += step.flux * weight;\n        day.blocked += step.flux * (1 - point.trans) * weight;\n        const hot = Math.max(before, t), cool = Math.min(before, t);\n        if (cool >= basalt2.solidus) day.meltTime += weight;\n        else if (hot > basalt2.solidus) day.meltTime += weight * (hot - basalt2.solidus) / (hot - cool);\n        if (point.boil > 0) day.boilTime += weight;\n        for (const k of keys) day[k] += point[k] * weight;\n        if (trace) day.series.push({\n          phase: elapsed / seconds,\n          temperature: t,\n          trans: point.trans,\n          vapor: point.vapor,\n          flux: step.flux,\n          height: step.h,\n          column\n        });\n      }\n      if (Math.abs(t - start) < 1e-5 && Math.abs(column - initialColumn) < 1e-7) {\n        day.outgoing = day.light - day.net;\n        day.end = t;\n        day.iterations = attempt + 1;\n        day.error = Math.abs(day.net + day.recharge + day.carried - day.conducted - day.plume - day.stored) / Math.max(1, day.light + Math.abs(day.recharge) + day.carried);\n        if (!(day.error < 1e-6)) throw Error("Surface energy imbalance " + day.error);\n        return day;\n      }\n      const drift = t - start;\n      if (attempt >= 6 && Math.abs(column - initialColumn) < 1e-6 && priorDrift !== drift) {\n        const root2 = start - drift * (start - priorStart) / (drift - priorDrift);\n        if (root2 >= floor && root2 <= boiling) t = root2;\n      } else if (attempt >= 12) {\n        const blend = attempt < 30 ? 0.5 : attempt < 110 ? 0.2 : 0.08;\n        t = start + blend * drift;\n        column = initialColumn + blend * (column - initialColumn);\n      }\n      priorStart = start;\n      priorDrift = drift;\n    }\n    throw Error("Surface cycle failed to converge");\n  }\n\n  // magma/study.mjs\n  var energies = ["light", "blocked", "outgoing", "carried", "recharge", "conducted", "plume", "stored"];\n  function simulate(type, input = {}, trace = false) {\n    const s = settings2(input), life = history(type, s), years = life.star.lifetime;\n    const b = feeder(s, life.at(0)), a = basin(b);\n    const { remaining, ...geometry } = b;\n    const ledger = Object.fromEntries(energies.map((k) => [k, 0]));\n    const frames = [], milestones = [];\n    let guess = 700, maxError = 0, peak = 0, firstLoss = null, peakColumn = 0;\n    let elapsed = 0, liquidYears = 0, boilYears = 0;\n    function sample(age, feed, availability, save) {\n      const star = life.at(age);\n      const day = cycle(s, b, star, life.star.heightMi, feed, availability, guess, save && trace);\n      guess = day.end;\n      maxError = Math.max(maxError, day.error);\n      peak = Math.max(peak, day.peak);\n      peakColumn = Math.max(peakColumn, day.peakColumn);\n      return { star, day };\n    }\n    function record(age, knot) {\n      const available = b.stock ? remaining(age * years * year) / b.stock : 0;\n      const feed = density * b.speed * available ** 3;\n      const { star, day } = sample(age, feed, available, true);\n      if (knot) milestones.push(frames.length);\n      frames.push({ star, day, state: { ...a }, available, feed });\n    }\n    record(0, true);\n    for (let i = 1; i < life.knots.length; i++) {\n      const left = life.knots[i - 1][0], right = life.knots[i][0];\n      const count = Math.max(12, Math.ceil((right - left) * 80));\n      for (let j = 1; j <= count; j++) {\n        const end = j === count ? right : left + (right - left) * j / count;\n        const begin = frames.at(-1).star.age;\n        for (let k = 1; k <= s.timeRefine; k++) {\n          const next = begin + (end - begin) * k / s.timeRefine;\n          const dt = (next - elapsed) * years * year;\n          const mid = (elapsed + next) / 2;\n          const available = b.stock ? remaining(mid * years * year) / b.stock : 0;\n          const feed = remaining(elapsed * years * year) - remaining(next * years * year);\n          const { day } = sample(mid, density * feed / dt, available, false);\n          transfer(b, a, feed, day.vapor * dt / density, day.loop * dt / density, day.liquid, s.returnPct);\n          for (const key of energies) ledger[key] += day[key] * b.area * dt;\n          if (firstLoss === null && a.slump >= b.depth) firstLoss = next * years;\n          liquidYears += day.meltTime * dt / year;\n          boilYears += day.boilTime * dt / year;\n          elapsed = next;\n        }\n        record(end, j === count);\n      }\n    }\n    const massError = balance(b, a);\n    const energyError = Math.abs(ledger.light + ledger.recharge + ledger.carried - ledger.outgoing - ledger.conducted - ledger.plume - ledger.stored) / Math.max(1, ledger.light + ledger.carried + Math.abs(ledger.recharge));\n    if (!(massError < 1e-9 && energyError < 1e-6 && Math.abs(elapsed - 1) < 1e-10))\n      throw Error("Lifetime balance failed");\n    const volume = {};\n    for (const k of ["slump", "overflow", "liquidExport", "feed", "vapor", "circulated", "fallout"])\n      volume[k] = a[k] * b.area / 1e9;\n    const summary = {\n      peak,\n      maxError,\n      massError,\n      energyError,\n      firstLoss,\n      liquidYears,\n      boilYears,\n      volume,\n      peakColumn,\n      // Area of a donor annulus if collapse filled the central footprint\n      // by retreat through the limiting depth. No flank heating is assumed.\n      retreatRadius: b.radius * Math.sqrt(1 + a.slump / b.limit),\n      sourceHeatJ: b.area * (b.depth - b.stock) * density * 127e3,\n      pressureDeficit: b.head,\n      meanFlux: ledger.light / (b.area * years * year),\n      // Work against gravity associated with fresh melt is supplied by\n      // reservoir head. This is separate from the surface heat account.\n      hydraulicJ: b.head * a.feed * b.area,\n      liftJ: density * gravity * b.depth * a.feed * b.area,\n      diameterMi: 2 * b.radius / mile\n    };\n    return { type, years, geometry, summary, ledger, milestones, frames };\n  }\n  function study(input = {}, trace = false, progress) {\n    const s = settings2(input);\n    const results = types.map((type, i) => {\n      const result = simulate(type, s, trace);\n      progress?.(i + 1, types.length);\n      return result;\n    });\n    return { s, results };\n  }\n\n  // magma/worker.mjs\n  self.onmessage = ({ data }) => {\n    try {\n      const result = study(data, true, (done, total) => self.postMessage({ done, total }));\n      self.postMessage({ result });\n    } catch (error) {\n      self.postMessage({ error: error.message });\n    }\n  };\n})();\n'], { type: "text/javascript" }));
+  var presets2 = {
+    baseline: {},
+    close: { clearanceKm: 1 },
+    high: { clearanceKm: 100 },
+    slow: { motion: "slow" },
+    fallback: { returnPct: 90 },
+    inherited: { initialKm: 32 }
+  };
+  var percent = (x) => fmt(x * 100, 1) + "%";
+  var temp = (t) => fmt(fahrenheit(t), 0) + "\xB0F";
+  var amount = (v) => fmt(v, 1) + " km\xB3";
+  var figures = (list) => list.map(([k, v]) => "<div><small>" + k + "</small><b>" + v + "</b></div>").join("");
+  var current;
+  var selected;
+  var task;
+  var clock;
+  for (const [key, [min, max]] of Object.entries(limits2)) {
+    Object.assign($(key), { type: "number", step: "any", min, max, required: true });
+  }
+  function preset(name) {
+    $("preset").value = name;
+    for (const [k, v] of Object.entries({ ...defaults5, ...presets2[name] })) $(k).value = v;
+  }
+  function pause() {
+    clearInterval(clock);
+    clock = null;
+    $("play").textContent = "Play";
+  }
+  function stop(status) {
+    pause();
+    task?.terminate();
+    task = null;
+    $("status").textContent = status;
+    $("stop").disabled = true;
+  }
+  function run() {
+    stop("Computing the four histories\u2026");
+    $("results").hidden = true;
+    const options = {};
+    for (const [k, v] of Object.entries(defaults5)) options[k] = typeof v === "number" ? Number($(k).value) : $(k).value;
+    const worker = new Worker(script);
+    task = worker;
+    $("stop").disabled = false;
+    worker.onerror = (e) => {
+      if (task === worker) stop(e.message);
+    };
+    worker.onmessage = ({ data }) => {
+      if (task !== worker) return;
+      if (data.error) return stop(data.error);
+      if (data.done) {
+        $("status").textContent = "Computed " + data.done + " of " + data.total + " classes\u2026";
+        return;
+      }
+      const type = selected?.type ?? "G", age = selected ? frame().star.age : 0.41;
+      current = data.result;
+      const { s } = current;
+      stop(s.clearanceKm + " km minimum clearance \xB7 " + s.periodHr + " h day \xB7 " + s.depthKm + " km feeder \xB7 " + s.meltPct + "% mobile melt \xB7 " + s.returnPct + "% local fallout");
+      $("results").hidden = false;
+      select(type, age);
+    };
+    worker.postMessage(options);
+  }
+  function frame() {
+    return selected.frames[Number($("age").value)];
+  }
+  function closest(age) {
+    let best = 0;
+    selected.frames.forEach((f, i) => {
+      if (Math.abs(f.star.age - age) < Math.abs(selected.frames[best].star.age - age)) best = i;
+    });
+    return best;
+  }
+  function seek(i) {
+    pause();
+    $("age").value = i;
+    render();
+  }
+  function select(type, age) {
+    pause();
+    selected = current.results.find((r) => r.type === type);
+    $("age").max = selected.frames.length - 1;
+    $("age").value = closest(age);
+    $("classes").replaceChildren();
+    $("summary").innerHTML = current.results.map((r) => {
+      const b = document.createElement("button");
+      const q2 = r.summary, v = q2.volume;
+      b.id = r.type;
+      b.innerHTML = "<b>" + r.type + " class</b><small>" + fmt(r.years, 0) + " yr \xB7 " + fmt(q2.diameterMi, 2) + " mi basin</small>";
+      b.setAttribute("aria-pressed", r === selected);
+      b.onclick = () => select(r.type, frame().star.age);
+      $("classes").append(b);
+      return '<tr class="' + (r === selected ? "current" : "") + '"><td><button data-type="' + r.type + '">' + r.type + (q2.firstLoss === null ? "" : " *") + "</button></td>" + ["feed", "circulated", "vapor", "fallout", "slump", "overflow", "liquidExport"].map((k) => "<td>" + fmt(v[k]) + "</td>").join("") + "</tr>";
+    }).join("");
+    $("phases").replaceChildren();
+    for (const i of selected.milestones) {
+      const b = document.createElement("button");
+      b.textContent = selected.frames[i].star.phase;
+      b.dataset.index = i;
+      b.onclick = () => seek(i);
+      $("phases").append(b);
+    }
+    const { summary: q, ledger: l, geometry: g } = selected;
+    $("ledger").innerHTML = "<h3>" + type + " class \xB7 lifetime totals</h3><p>The finite feeder supplies " + amount(q.volume.feed) + ". Its return flow brings " + fmt(l.carried / 1e21, 2) + " ZJ of heat to the surface. The model sends " + fmt(l.plume / 1e21, 2) + " ZJ into vapor and " + fmt(l.conducted / 1e21, 2) + " ZJ into cooler rock.</p><p>" + (q.volume.slump ? "Supplying the calculated infill from a ring of rock " + fmt(g.limit / 1e3, 2) + " km deep would require material out to " + fmt(q.retreatRadius / 1e3) + " km from the center." : "The surface stays within the estimated wall strength limit.") + '</p><p class="note">One ZJ = 10\xB2\xB9 joules. Maximum relative daily heat residual ' + q.maxError.toExponential(1) + ". Lifetime mass residual " + q.massError.toExponential(1) + ".</p>";
+    render();
+  }
+  function charts() {
+    if (!selected || $("results").hidden) return;
+    const d = frame().day, field = $("field").value;
+    pulse($("pulse"), d, field, Number($("window").value), current.s.periodHr);
+    $("description").textContent = "Zero marks closest approach. " + {
+      temperature: "The surface layer stores heat and can stay molten after the star rises.",
+      column: "Airborne silicate includes vapor and droplets drifting out of the basin.",
+      flux: "Light received per square meter of the opening before vapor absorption.",
+      vapor: "Evaporation continues below the boiling point."
+    }[field];
+    $("legend").innerHTML = evolution($("history"), selected, frame(), $("quantity").value, (t) => seek(closest(t)));
+  }
+  function render() {
+    const { s } = current;
+    const f = frame(), { star, day: d, state: a } = f;
+    const { geometry: b, type, summary: q } = selected;
+    $("stamp").textContent = fmt(star.years, 0) + " yr \xB7 " + fmt(100 * star.age, 2) + "%";
+    for (const button of $("phases").children) button.setAttribute("aria-pressed", button.dataset.index === $("age").value);
+    diagram($("diagram"), selected, f, s);
+    charts();
+    $("facts").innerHTML = figures([
+      ["Daily peak", temp(d.peak)],
+      ["Melting per cycle", fmt(d.meltTime * s.periodHr * 60, 1) + " min"],
+      ["Boiling per cycle", fmt(d.boilTime * s.periodHr * 60, 1) + " min"]
+    ]);
+    const net = (f.feed - d.vapor * (1 - s.returnPct / 100)) * year / density;
+    const fate = net < 0 ? a.gap >= b.limit ? "Wall infill is needed." : "The surface is falling." : net > 0 ? a.gap <= 0 ? "Excess material reaches the rim." : "The basin is filling." : "The material supply balances loss.";
+    $("message").textContent = type + " \xB7 " + star.phase + " \xB7 " + fate + " Fresh supply " + fmt(f.feed * year * 1e3 / density, 2) + " mm/yr. Net vapor loss " + fmt(d.vapor * (1 - s.returnPct / 100) * year * 1e3 / density, 2) + " mm/yr after local fallout.";
+    const alerts = [];
+    if (q.peak > boiling - 20 && q.boilYears / selected.years < 1e-4)
+      alerts.push("The peak approaches the boiling point. A brief crossing can depend on the cycle resolution.");
+    if (q.firstLoss !== null) alerts.push("By about year " + fmt(q.firstLoss, 0) + ", cumulative wall infill reaches one feeder volume. Later values show the demand if the opening stayed the same size. The basin would likely change shape.");
+    if (b.initial > b.limit) alerts.push("The initial void exceeds the strength limit. The model fills the unsupported portion with local rock before the first pass.");
+    if (q.peakColumn * gravity2 > 10132.5) alerts.push("Plume weight exceeds 10% of ambient pressure during this history. Fixed-pressure boiling is uncertain.");
+    $("warning").hidden = !alerts.length;
+    $("warning").textContent = alerts.join(" ");
+    $("pressure").innerHTML = "<p>At " + s.depthKm + " km the surrounding rock exerts <b>" + fmt(b.lithostatic / 1e6) + " MPa</b>. A continuous melt column to the rim supplies " + fmt(b.liquid / 1e6) + " MPa. The " + fmt(b.head / 1e6) + " MPa difference drives seepage through a load-bearing rock matrix.</p><p>The estimated limit for an open vertical wall is <b>" + fmt(b.limit / 1e3, 2) + " km</b>. At 3,000 K silicate vapor supplies only " + fmt(saturation(3e3) / 1e3, 1) + " kPa of partial pressure. Vapor alone cannot hold this deep passage open.</p>";
+    const plume = d.plume, loss = d.conducted + Math.max(0, -d.recharge), sky = Math.max(0, d.outgoing);
+    const sum = sky + plume + loss;
+    $("heat").innerHTML = "<p>The opening receives <b>" + fmt(d.light / 1e3, 2) + " kW/m\xB2</b> on average. The plume intercepts " + percent(d.blocked / d.light) + ' of incoming light before re-emitting in both directions.</p><div class="bar">' + [[sky, "#0d796c"], [plume, "#b14f2b"], [loss, "#856833"]].map(([v, c]) => '<span style="width:' + 100 * v / sum + "%;background:" + c + '"></span>').join("") + "</div><p>Outgoing radiation " + percent(sky / sum) + " \xB7 Vapor " + percent(plume / sum) + " \xB7 Rock " + percent(loss / sum) + '</p><p class="note">Heat leaving the surface includes input from magma. The one-atmosphere boiling estimate is ' + temp(boiling) + ".</p>";
+    const vol = (k) => amount(a[k] * b.area / 1e9);
+    $("now").innerHTML = figures([["New melt supplied", vol("feed")], ["Wall infill", vol("slump")], ["Net vapor removed", amount((a.vapor - a.fallout) * b.area / 1e9)]]);
+  }
+  $("summary").onclick = (e) => {
+    if (e.target.dataset.type) select(e.target.dataset.type, frame().star.age);
+  };
+  $("controls").oninput = (e) => {
+    stop("Settings changed. Run comparison to update.");
+    $("results").hidden = true;
+    if (e.target.id === "preset" && e.target.value !== "custom") preset(e.target.value);
+    else $("preset").value = "custom";
+  };
+  $("controls").onsubmit = (e) => {
+    e.preventDefault();
+    run();
+  };
+  $("reset").onclick = () => {
+    preset("baseline");
+    run();
+  };
+  $("stop").onclick = () => stop("Stopped. Run comparison to restart.");
+  $("age").oninput = () => {
+    pause();
+    render();
+  };
+  $("play").onclick = () => {
+    if (clock) return pause();
+    if ($("age").value === $("age").max) $("age").value = 0;
+    $("play").textContent = "Pause";
+    clock = setInterval(() => {
+      $("age").stepUp();
+      render();
+      if ($("age").value === $("age").max) pause();
+    }, 125);
+  };
+  for (const id of ["window", "field", "quantity"]) $(id).onchange = charts;
+  window.addEventListener("resize", charts);
+  preset("baseline");
+  run();
+})();
+</script></body></html>

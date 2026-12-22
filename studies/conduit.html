@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Sunwell through time · Sunwell Atlas</title>
+<style>
+:root{--ink:#153838;--teal:#0b635b;--muted:#46615f;--clay:#984326;--paper:#fffef8;--line:#d4dbd0}
+*{box-sizing:border-box}body{background:#f4f3eb;color:var(--ink);margin:0;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1300px;margin:auto;padding:0 3%}
+nav,.line,.row{display:flex;align-items:center;gap:9px 13px;flex-wrap:wrap}
+nav,.line{justify-content:space-between}nav{padding-block:12px}
+header{background:#103638;color:ivory}nav a{color:#ffe1ac;text-decoration:none}nav b,.cap{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+nav b:before{content:'☉';font-size:22px;margin-right:10px;color:#ffc379;vertical-align:middle}
+h1,h2,h3{font:normal 43px/1.14 Georgia,serif;letter-spacing:-.02em;margin:5px 0 8px}
+h2{font-size:29px}h3{font-size:21px}
+.cap{margin-top:24px;color:var(--clay)}p{color:var(--muted);margin:6px 0;max-width:96ch}
+.panel,article{background:var(--paper);padding:14px 16px;border:1px solid var(--line);border-radius:8px;min-width:0}
+form{margin-top:15px}form .row{align-items:end}
+label{display:grid;font-size:13px;font-weight:550;gap:4px}
+button,select,input{font:inherit;font-size:14px;border:1px solid #aec1b6;border-radius:5px;background:white;color:inherit;padding:7px 10px;max-width:100%}
+input{width:87px}button,summary,select{cursor:pointer}button.primary,button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:disabled{color:#687b78;background:#e4ebe4;cursor:default}
+:focus-visible{outline:3px solid #bd6f3c;outline-offset:2px}summary{color:var(--teal);font-size:14px;margin:10px 0 0}details .row{margin-top:10px}
+.note,small{color:var(--muted);font-size:13px}#status{color:var(--clay);font-size:14px;margin:8px 0}
+#phases{gap:6px;margin:9px 0 12px}#phases button{font-size:13px;padding:5px 10px}
+#time{display:flex;align-items:center;gap:14px;margin-top:14px}
+#age{width:auto;min-width:0;flex:1;padding:0;accent-color:var(--teal)}#fraction{font-size:18px;font-weight:600}
+#cards,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#cards button{display:block;text-align:left;padding:0;background:var(--paper);border:1px solid var(--line);color:var(--ink);overflow:hidden;border-radius:8px}
+#cards button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+#cards button:hover{border-color:var(--teal)}.bar{padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.bar b{font:normal 21px Georgia,serif}.bar strong{font-size:12px;color:var(--clay)}
+canvas{display:block;width:100%;height:auto}#cards .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 11px 10px}#cards .stats b{font-size:15px;display:block;font-weight:600;color:var(--ink)}
+#caption{margin:9px 0}#callout{padding:10px 14px;border-left:3px solid #a96036;margin:10px 0;background:#efe6d6;font-size:14px}
+#chart{cursor:crosshair;margin-top:8px}.pair{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.scroll{overflow-x:auto;margin:10px 0}table{font-size:14px;border-collapse:collapse;white-space:nowrap;text-align:right;width:100%}
+th,td{padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:13px;font-weight:600}
+th:first-child,td:first-child{text-align:left}tr.current{background:#dce9df}td button{color:var(--teal);background:none;border:none;padding:0;font-weight:650;text-decoration:underline}
+footer{margin:20px 0 40px;padding-top:12px;border-top:1px solid var(--line)}a{color:var(--teal)}
+@media(max-width:920px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}}
+@media(max-width:550px){h1{font-size:34px}h2{font-size:25px}main{padding-inline:12px}.panel{padding:12px}#cards{gap:9px}.bar{padding:7px}.bar b{font-size:18px}.bar strong{font-size:11px}#cards .stats{grid-template-columns:1fr;padding:7px;font-size:13px;gap:3px}#cards .stats b{font-size:14px}#time{gap:6px}#fraction{font-size:15px}}
+</style></head>
+<body>
+<header><nav><b>Sunwell Atlas</b><a href="thermal.html">← Beneath the Sunwell</a><a href="magma.html">The magma beneath a Sunwell →</a></nav></header>
+<main>
+<div class="cap">Geology study &nbsp; / &nbsp; Stellar evolution</div>
+<h1>A Sunwell through time</h1>
+<p>Choose a star to follow its passage through the rock. Each panel shows the nearest sample at the same fraction of a lifetime. Playback slows down during brief evolutionary phases.</p>
+<form id="controls" class="panel">
+<div class="row">
+<label>Star history<select id="fixed"><option value="false">Aging stars</option><option value="true">Fixed mature stars</option></select></label>
+<label>Peak size (×)<input id="expansion"></label><label>G star (K)<input id="solarK"></label>
+<label>Time below (%)<input id="belowPct"></label><label>Wall uptake (%)<input id="workPct"></label>
+<label>Pressure support (%)<input id="supportPct"></label>
+<button class="primary" type="submit">Run comparison</button><button type="button" id="stop" disabled>Stop</button>
+</div>
+<details><summary>Ascent, material transport and resolution</summary>
+<div class="row">
+<label>Ascent time (yr)<input id="transitYr"></label><label>Ascent power (%)<input id="emergencePct"></label>
+<label>Turn depth (km)<input id="turnKm"></label><label>Melt to surface (%)<input id="ventPct"></label>
+<label>Spacing (mi)<input id="spacingMi"></label>
+<label>Resolution<select id="refine"><option value="1">60 layers</option><option value="2">120 layers</option></select></label>
+<button type="button" id="reset">Restore defaults</button>
+</div>
+<p class="note">The starting shaft is 10% wider than the emerging star. The ascent controls test whether forward radiation could pay the opening cost. Later evolution assumes this passage exists. Pressure support offsets a fraction of the surrounding rock pressure. Wall uptake is the share of incident light that heats the rock. Surface transport includes lifting work.</p>
+</details>
+</form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div id="time"><button id="play" class="primary">Play</button><input id="age" type="range" aria-label="Age along the selected track" min="0" step="1"><output id="fraction"></output></div>
+<div id="phases" class="row"></div>
+<div class="line"><p id="lead"></p><label>Section scale<select id="zoom"><option value="1">Same scale</option><option value="3">Mouth ×3</option><option value="0.28">Wide view</option></select></label></div>
+<div id="cards"></div>
+<p id="caption" class="note">Center section at the lowest point of each cycle. The teal line marks sea level and the gold edges show wall heating. Very large disks extend beyond the frame. The opening is drawn at the same scale as the star.</p>
+<div id="callout"></div>
+<div class="panel">
+<div class="line"><h2>Stellar history</h2>
+<div class="row"><label>Quantity<select id="quantity"><option value="diameterMi">Diameter (mi)</option><option value="power">Power (TW)</option><option value="kelvin">Temperature (K)</option><option value="mouth">Mouth diameter (mi)</option><option value="hotRadius">212°F radius (mi)</option><option value="deposition">Wall heat by depth</option></select></label>
+<label>Age window<select id="late"><option value="0">Whole life</option><option value="0.9">Last 10%</option><option value="0.975">Last 2.5%</option></select></label></div></div>
+<canvas id="chart" width="2100" height="480" aria-label="All four stellar histories"></canvas>
+<p class="note" id="chartNote"></p>
+</div>
+<div class="cap">The selected star</div>
+<h2 id="focus"></h2>
+<div class="pair"><article><h3>Could it open and return?</h3><div id="passage"></div></article>
+<article><h3>Where does the rock go?</h3><div id="debris"></div></article></div>
+<div class="pair"><article><h3>Light from below the rim</h3><div id="escape"></div></article>
+<article><h3>Can the walls stand?</h3><div id="stress"></div></article></div>
+<div class="cap">Full lifetime &nbsp; / &nbsp; All four wells</div><h2>How the shafts end up</h2>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Peak diameter</th><th>Final mouth</th><th>Direct escape¹</th><th>Too wide to dip</th><th>Wall removal²</th><th>First plug</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">¹ Fraction of underground radiation that reaches open sky directly. ² Gross rock removed after the initial opening. A plug is the first layer too narrow for the cooled remnant. A dash means it fits geometrically. Check the finer grid before relying on a clear path.</p>
+<p class="note">The share of light heating the walls is uncertain. Try 0.01%, 0.1% and 1% wall uptake to see how much the final width depends on that assumption.</p>
+<footer><p class="note">A conditional model of a cylindrical passage through 150 km of rock. M follows a low-mass blueward path. K and F borrow the scaled solar sequence. The mechanical calculation estimates gradual closure and screens for failure. It does not simulate landslides, explosions, steam or reabsorption of scattered light. The <a href="thermal.html">thermal comparison</a> shows the surrounding rock for a fixed-temperature star.</p></footer>
+</section></main>
+<script>(() => {
+  // ../origins/region.mjs
+  var stepKyr = 5;
+  var defaults = Object.freeze({
+    age: 160,
+    days: 2,
+    count: 2,
+    separation: 110,
+    ratio: 1,
+    seed: 48,
+    width: 112,
+    height: 70
+  });
+  var rowPitch = Math.sqrt(3) / 2;
+
+  // ../origins/geology.mjs
+  var relaxation = 1 - Math.exp(-stepKyr / 45);
+
+  // ../origins/atmosphere.mjs
+  var sigma = 5670374419e-17;
+  var gravity = 9.81;
+  var carbonLoad = 9e3;
+  var pressureStock = gravity * carbonLoad;
+  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;
+  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;
+
+  // ../origins/evolution/stellar.mjs
+  var phases = [
+    ["Young", 0.89, 5596],
+    ["Mature", 1, 5772],
+    ["Late main sequence", 1.37, 5751],
+    ["First giant", 256, 2602],
+    ["Helium burning", 11.2, 4667],
+    ["Late giant", 149, 3200]
+  ];
+  var defaultExpansion = 20;
+  function solarTrack(expansion = defaultExpansion) {
+    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)
+      throw RangeError("Peak expansion must be between 10 and 256");
+    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);
+    return phases.map(([phase, r, t]) => {
+      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;
+      const diameterMi = 10 * ratio;
+      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;
+      return { phase, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };
+    });
+  }
+
+  // ../origins/evolution/columns.mjs
+  var rock = Object.freeze({
+    mantle: 3300,
+    water: 1e3,
+    basalt: 2850,
+    light: 2700,
+    dense: 3550,
+    root: 3250,
+    meltFraction: 0.2,
+    yield: 0.42,
+    extractionCost: 12e5,
+    remeltCost: 55e4,
+    energyPerMelt: 31e5,
+    heatCapacity: 1e3,
+    expansion: 3e-5,
+    cooling: 18,
+    foundering: 5,
+    flexure: 0.12,
+    strengthening: 27,
+    referenceDepth: 2e4,
+    minimumRoot: 4e4,
+    minimumStrength: 0.75
+  });
+  var contrast = rock.mantle - rock.water;
+  var support = (density) => (rock.mantle - density) / (density * contrast);
+  var basalt = support(rock.basalt);
+  var light = support(rock.light);
+  var dense = support(rock.dense);
+  var root = support(rock.root);
+
+  // rift/forcing.mjs
+  var mile = 1609.344;
+  var presets = Object.freeze({
+    M: emitter(3, 3300),
+    K: emitter(7, 4600),
+    G: Object.freeze(solarTrack()[1]),
+    F: emitter(13, 6500)
+  });
+  function emitter(diameterMi, kelvin) {
+    const luminosityW = Math.PI * (diameterMi * mile) ** 2 * sigma * kelvin ** 4;
+    return Object.freeze({ diameterMi, kelvin, luminosityW });
+  }
+  var defaults2 = Object.freeze({
+    seed: 48,
+    width: 384,
+    spacing: 900,
+    type: "M",
+    rate: 6,
+    share: 0.35,
+    runoff: 1,
+    refine: 1,
+    duty: 0.5,
+    altitude: 90,
+    absorption: 0.65,
+    history: "clustered"
+  });
+  var limits = Object.freeze([273.15, 323.15, 373.15].map((t) => sigma * t ** 4));
+
+  // ../origins/evolution/experiment.mjs
+  var scenarios = Object.freeze([
+    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },
+    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },
+    { id: "C", title: "Differentiation", distance: 2, mode: "full" },
+    { id: "D0", title: "Same center", distance: 0, mode: "full" },
+    { id: "D1", title: "One radius", distance: 1, mode: "full" },
+    { id: "D4", title: "Four radii", distance: 4, mode: "full" }
+  ]);
+
+  // rift/plate.mjs
+  var densityFactor = (rock.mantle - rock.basalt) / (rock.mantle - rock.water);
+  var dip = Math.tan(55 * Math.PI / 180);
+
+  // thermal/physics.mjs
+  var mile2 = 1609.344;
+  var cp = rock.heatCapacity;
+  var conductivity = 3.3;
+  var gravity2 = 9.81;
+  var activation = 3e5 / 8.314;
+  var diffusivity = conductivity / (rock.mantle * cp);
+  var rayleighScale = rock.mantle * gravity2 * rock.expansion * 8e4 ** 4 / diffusivity;
+
+  // thermal/forcing.mjs
+  var defaults3 = Object.freeze({
+    diameterMi: 10,
+    kelvin: 5800,
+    lifetime: 1e5,
+    heightMi: 200,
+    spacingMi: 900,
+    uniform: false,
+    formationYr: 4,
+    dwellYr: 0,
+    buriedPct: 100,
+    transitYr: 1,
+    belowPct: 10,
+    wallPct: 0.1,
+    footprintKm: 24,
+    background: 40,
+    hot: true,
+    convection: true,
+    cycles: 1,
+    refine: 1,
+    timeRefine: 1
+  });
+  var examples = Object.freeze(Object.fromEntries(
+    Object.entries(presets).map(([type, { diameterMi, kelvin }]) => [type, {
+      diameterMi,
+      kelvin,
+      lifetime: { M: 1e6, K: 3e5, G: 1e5, F: 45e3 }[type],
+      heightMi: { M: 90, K: 440, G: 1190, F: 2400 }[type]
+    }])
+  ));
+  var bounds = Object.freeze({
+    diameterMi: [0.1, 20],
+    kelvin: [2e3, 8e3],
+    lifetime: [1e3, 1e6],
+    heightMi: [20, 2400],
+    spacingMi: [300, 2e3],
+    formationYr: [0, 1e4],
+    dwellYr: [0, 1e4],
+    buriedPct: [0, 100],
+    transitYr: [0, 1e3],
+    belowPct: [0, 100],
+    wallPct: [0, 100],
+    footprintKm: [4, 120],
+    background: [0, 120]
+  });
+
+  // conduit/tracks.mjs
+  var types = Object.freeze(["M", "K", "G", "F"]);
+  var defaults4 = Object.freeze({
+    expansion: 20,
+    solarK: 5800,
+    spacingMi: 900,
+    belowPct: 10,
+    workPct: 0.1,
+    supportPct: 90,
+    transitYr: 1,
+    emergencePct: 100,
+    turnKm: 32,
+    ventPct: 50,
+    refine: 1,
+    timeRefine: 1,
+    fixed: false
+  });
+  var limits2 = {
+    expansion: [10, 256],
+    solarK: [5400, 6e3],
+    spacingMi: [300, 2e3],
+    belowPct: [0, 100],
+    workPct: [0, 100],
+    supportPct: [0, 100],
+    transitYr: [0, 1e3],
+    emergencePct: [0, 100],
+    turnKm: [4, 80],
+    ventPct: [0, 100]
+  };
+
+  // conduit/wall.mjs
+  var depth = 15e4;
+
+  // conduit/graphics.mjs
+  var colors = ["#ab4931", "#b2741d", "#0e7467", "#4062a0"];
+  var radius = 13e4;
+  function profile(canvas, result, frame, s, zoom) {
+    const c = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
+    const cx = w / 2, y0 = (zoom < 1 ? 0.55 : 0.29) * h, k = w / (2 * radius) * zoom;
+    const r = frame.radius * k, cy = frame.enters ? y0 + s.turnKm * 1e3 * k : y0 - r;
+    c.fillStyle = "#112d3b";
+    c.fillRect(0, 0, w, h);
+    const bottom = y0 + depth * k;
+    if (bottom < h) {
+      c.fillStyle = "#3e3736";
+      c.fillRect(0, bottom, w, h - bottom);
+      if (zoom < 1) {
+        c.fillStyle = "#d9cdc0";
+        c.textAlign = "center";
+        c.font = "23px system-ui";
+        c.fillText("Below modeled depth", cx, bottom + 49);
+      }
+    }
+    const rows = frame.radii;
+    for (let i = 0; i < rows.length; i++) {
+      const a = rows[i] * k, top = y0 + i * result.dz * k;
+      if (top > h) break;
+      const height = result.dz * k + 0.5;
+      const t = i / rows.length;
+      c.fillStyle = "rgb(" + [66 + 65 * t, 77 + 9 * t, 72 - 18 * t].join(",") + ")";
+      c.fillRect(0, top, w, height);
+      c.fillStyle = "#10232d";
+      c.fillRect(cx - a, top, 2 * a, height);
+      const v = frame.heat[i];
+      c.fillStyle = "rgb(" + [149 + 106 * v, 114 + 65 * v, 92 - 32 * v].join(",") + ")";
+      c.fillRect(cx - a - 4, top, 4, height);
+      c.fillRect(cx + a, top, 4, height);
+    }
+    c.fillStyle = "#73c3bc";
+    c.fillRect(0, y0 - 2, cx - frame.mouth * k, 3);
+    c.fillRect(cx + frame.mouth * k, y0 - 2, cx - frame.mouth * k, 3);
+    const tone = frame.kelvin < 3500 ? "#ff9952" : frame.kelvin < 5e3 ? "#ffd48a" : frame.kelvin < 6300 ? "#ffe9b1" : "#dceffc";
+    const glow = c.createRadialGradient(cx, cy, Math.max(0, r * 0.5), cx, cy, r + 16);
+    glow.addColorStop(0, tone + "cc");
+    glow.addColorStop(1, tone + "00");
+    c.fillStyle = glow;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = tone;
+    c.beginPath();
+    c.arc(cx, cy, Math.max(0.6, r), 0, 2 * Math.PI);
+    c.fill();
+    c.font = "bold 22px system-ui";
+    c.fillStyle = "#fff8e6";
+    c.textAlign = "left";
+    const miles = zoom === 1 ? 30 : zoom === 3 ? 10 : 100;
+    c.fillRect(20, h - 23, miles * mile2 * k, 4);
+    c.fillText(miles + " mi", 20, h - 32);
+    if (frame.diameterMi * mile2 * k > w && zoom === 1) {
+      c.textAlign = "right";
+      c.fillStyle = "#102d38";
+      c.fillText("Disk extends past frame", w - 12, 32);
+    }
+  }
+  var value = (f, key) => key === "power" ? f.power / 1e12 : key === "mouth" ? 2 * f.mouth / mile2 : key === "hotRadius" ? f.hotRadius / mile2 : f[key];
+  var stops = [[16, 35, 45], [36, 97, 108], [70, 154, 146], [240, 182, 92], [251, 244, 190]];
+  var palette = Array.from({ length: 257 }, (_, j) => {
+    const i = Math.min(3, Math.floor(j / 64)), v = j / 64 - i;
+    return "rgb(" + stops[i].map((a, k) => Math.round(a + (stops[i + 1][k] - a) * v)).join(",") + ")";
+  });
+  function heatMap(c, frames, x, top, bottom, start) {
+    const n = frames[0].deposition.length;
+    const dy = (bottom - top) / n;
+    c.save();
+    c.beginPath();
+    c.rect(x(start), top, x(1) - x(start), bottom - top);
+    c.clip();
+    for (let j = 0; j < frames.length; j++) {
+      const f = frames[j], prev = frames[j - 1] ?? f, next = frames[j + 1] ?? f;
+      const a = x((f.age + prev.age) / 2), b = x((f.age + next.age) / 2);
+      if (b < x(start)) continue;
+      for (let k = 0; k < n; k++) {
+        const index = 32 * (Math.log10(Math.max(10, f.deposition[k])) - 1);
+        c.fillStyle = palette[Math.min(256, Math.round(index))];
+        c.fillRect(a, top + k * dy, b - a + 0.5, dy + 0.5);
+      }
+    }
+    c.restore();
+    c.textAlign = "right";
+    c.fillStyle = "#42615e";
+    for (let j = 0; j <= 3; j++) c.fillText(depth / 1e3 * j / 3 + " km", x(start) - 8, top + (bottom - top) * j / 3 + 4);
+  }
+  function historyChart(canvas, results, selected2, age, field, start) {
+    const width = Math.max(320, canvas.clientWidth), h = 235;
+    canvas.width = width * 2;
+    canvas.height = h * 2;
+    const c = canvas.getContext("2d");
+    c.scale(2, 2);
+    const l = 62, r = width - 20, top = 14, bottom = h - 35;
+    const x = (a) => l + (a - start) * (r - l) / (1 - start);
+    canvas.onclick = (e) => {
+      const t = ((e.clientX - canvas.getBoundingClientRect().left) * width / canvas.clientWidth - l) / (r - l);
+      canvas.dispatchEvent(new CustomEvent("seek", { detail: start + Math.max(0, Math.min(1, t)) * (1 - start) }));
+    };
+    c.font = "12px system-ui";
+    c.fillStyle = "#42615e";
+    c.textAlign = "center";
+    for (let j = 0; j <= 4; j++) {
+      const t = start + j * (1 - start) / 4;
+      c.fillText(+(100 * t).toFixed(3) + "%", x(t), bottom + 20);
+    }
+    if (field === "deposition") {
+      heatMap(c, selected2.frames, x, top, bottom, start);
+      if (age >= start) {
+        c.strokeStyle = "#fff";
+        c.setLineDash([3, 4]);
+        c.beginPath();
+        c.moveTo(x(age), top);
+        c.lineTo(x(age), bottom);
+        c.stroke();
+      }
+      for (let i = 0; i <= 256; i++) {
+        c.fillStyle = palette[i];
+        c.fillRect(l + 48 + i * (r - l - 125) / 256, h - 10, (r - l - 125) / 256 + 1, 8);
+      }
+      c.fillStyle = "#42615e";
+      c.textAlign = "left";
+      c.fillText("\u226410 W/m", l - 8, h - 1);
+      c.textAlign = "right";
+      c.fillText("\u22651 GW/m", r, h - 1);
+      return;
+    }
+    const series = results.map((v) => v.frames.filter((f) => f.age >= start - 0.01));
+    const log = field !== "kelvin";
+    const transform = (x2) => log ? Math.log10(Math.max(0.01, x2)) : x2;
+    const data = series.flat().map((f) => transform(value(f, field)));
+    const lo = log ? Math.floor(Math.min(...data)) : 0;
+    const hi = log ? Math.max(lo + 1, Math.ceil(Math.max(...data))) : Math.ceil(Math.max(...data) / 1e3) * 1e3;
+    const y = (v) => bottom - (bottom - top) * (v - lo) / (hi - lo);
+    c.font = "12px system-ui";
+    c.lineWidth = 1;
+    c.fillStyle = "#42615e";
+    const count = log ? Math.ceil((hi - lo) / Math.max(1, Math.ceil((hi - lo) / 5))) : 4;
+    for (let j = 0; j <= count; j++) {
+      const v = log ? Math.min(hi, lo + j * Math.max(1, Math.ceil((hi - lo) / 5))) : hi * j / count;
+      c.strokeStyle = "#d3dacf";
+      c.beginPath();
+      c.moveTo(l, y(v));
+      c.lineTo(r, y(v));
+      c.stroke();
+      c.textAlign = "right";
+      c.fillText(log ? v > 3 ? "1e" + v : 10 ** v : Math.round(v), l - 8, y(v) + 4);
+    }
+    c.save();
+    c.beginPath();
+    c.rect(l, top - 2, r - l, bottom - top + 4);
+    c.clip();
+    series.forEach((list, i) => {
+      const active = results[i] === selected2;
+      c.strokeStyle = colors[i];
+      c.lineWidth = active ? 3 : 1.65;
+      c.beginPath();
+      for (const f of list) c.lineTo(x(f.age), y(transform(value(f, field))));
+      c.stroke();
+    });
+    if (age >= start) {
+      c.strokeStyle = "#153838";
+      c.lineWidth = 1;
+      c.setLineDash([3, 4]);
+      c.beginPath();
+      c.moveTo(x(age), top);
+      c.lineTo(x(age), bottom);
+      c.stroke();
+    }
+    c.restore();
+    c.textAlign = "left";
+    c.font = "bold 13px system-ui";
+    results.forEach((v, i) => {
+      c.fillStyle = colors[i];
+      c.fillText("\u25CF " + v.type, l + i * 49, h - 2);
+    });
+    c.textAlign = "right";
+    c.fillStyle = "#445e5c";
+    c.font = "12px system-ui";
+    if (width > 440) c.fillText("Fraction of lifetime", r, h - 2);
+  }
+
+  // conduit/view.mjs
+  var $ = (id) => document.getElementById(id);
+  var fmt = (v, d = 1) => v.toLocaleString("en-US", { maximumFractionDigits: d });
+  var pct = (v) => v == null ? "\u2014" : fmt(v * 100, 2) + "%";
+  var mi = (m) => fmt(m / mile2) + " mi";
+  var km3 = (v) => fmt(v / 1e9, 0) + " km\xB3";
+  var zJ = (v) => fmt(v / 1e21, 3) + " ZJ";
+  var url = URL.createObjectURL(new Blob(['(() => {\n  // ../origins/evolution/columns.mjs\n  var rock = Object.freeze({\n    mantle: 3300,\n    water: 1e3,\n    basalt: 2850,\n    light: 2700,\n    dense: 3550,\n    root: 3250,\n    meltFraction: 0.2,\n    yield: 0.42,\n    extractionCost: 12e5,\n    remeltCost: 55e4,\n    energyPerMelt: 31e5,\n    heatCapacity: 1e3,\n    expansion: 3e-5,\n    cooling: 18,\n    foundering: 5,\n    flexure: 0.12,\n    strengthening: 27,\n    referenceDepth: 2e4,\n    minimumRoot: 4e4,\n    minimumStrength: 0.75\n  });\n  var contrast = rock.mantle - rock.water;\n  var support = (density) => (rock.mantle - density) / (density * contrast);\n  var basalt = support(rock.basalt);\n  var light = support(rock.light);\n  var dense = support(rock.dense);\n  var root = support(rock.root);\n\n  // thermal/physics.mjs\n  var year = 31557600;\n  var mile = 1609.344;\n  var oceanK = 273.15;\n  var crust = 8e3;\n  var cp = rock.heatCapacity;\n  var latent = 4e5;\n  var conductivity = 3.3;\n  var gravity = 9.81;\n  var adiabatic = 4e-4;\n  var activation = 3e5 / 8.314;\n  function material(z) {\n    const pressure = gravity * (rock.basalt * Math.min(z, crust) + rock.mantle * Math.max(0, z - crust)) / 1e9;\n    const isCrust = z < crust;\n    const solidus = isCrust ? 1253 : 273.15 + 1085.7 + 132.9 * pressure - 5.1 * pressure ** 2;\n    const span2 = isCrust ? 220 : 380;\n    const density = isCrust ? rock.basalt : rock.mantle;\n    return { density, solidus, span: span2, begin: cp * solidus, end: cp * (solidus + span2) + latent };\n  }\n  function enthalpy(m, t) {\n    return cp * t + latent * Math.max(0, Math.min(1, (t - m.solidus) / m.span));\n  }\n  function viscosity(t, melt) {\n    return Math.max(1e17, Math.min(1e26, 1e20 * Math.exp(activation * (1 / t - 1 / 1623) - 20 * melt)));\n  }\n  function geotherm(z, hot) {\n    const base = hot ? 1623 : 473;\n    return oceanK + (base - oceanK) * Math.min(1, z / 8e4) + adiabatic * Math.max(0, z - 8e4);\n  }\n  var diffusivity = conductivity / (rock.mantle * cp);\n  var rayleighScale = rock.mantle * gravity * rock.expansion * 8e4 ** 4 / diffusivity;\n\n  // ../origins/region.mjs\n  var stepKyr = 5;\n  var defaults = Object.freeze({\n    age: 160,\n    days: 2,\n    count: 2,\n    separation: 110,\n    ratio: 1,\n    seed: 48,\n    width: 112,\n    height: 70\n  });\n  var rowPitch = Math.sqrt(3) / 2;\n\n  // ../origins/geology.mjs\n  var relaxation = 1 - Math.exp(-stepKyr / 45);\n\n  // ../origins/atmosphere.mjs\n  var sigma = 5670374419e-17;\n  var gravity2 = 9.81;\n  var carbonLoad = 9e3;\n  var pressureStock = gravity2 * carbonLoad;\n  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;\n  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;\n\n  // ../origins/evolution/stellar.mjs\n  var phases = [\n    ["Young", 0.89, 5596],\n    ["Mature", 1, 5772],\n    ["Late main sequence", 1.37, 5751],\n    ["First giant", 256, 2602],\n    ["Helium burning", 11.2, 4667],\n    ["Late giant", 149, 3200]\n  ];\n  var defaultExpansion = 20;\n  function solarTrack(expansion = defaultExpansion) {\n    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)\n      throw RangeError("Peak expansion must be between 10 and 256");\n    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);\n    return phases.map(([phase, r, t]) => {\n      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;\n      const diameterMi = 10 * ratio;\n      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;\n      return { phase, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };\n    });\n  }\n\n  // rift/forcing.mjs\n  var mile2 = 1609.344;\n  var presets = Object.freeze({\n    M: emitter(3, 3300),\n    K: emitter(7, 4600),\n    G: Object.freeze(solarTrack()[1]),\n    F: emitter(13, 6500)\n  });\n  function emitter(diameterMi, kelvin) {\n    const luminosityW = Math.PI * (diameterMi * mile2) ** 2 * sigma * kelvin ** 4;\n    return Object.freeze({ diameterMi, kelvin, luminosityW });\n  }\n  var defaults2 = Object.freeze({\n    seed: 48,\n    width: 384,\n    spacing: 900,\n    type: "M",\n    rate: 6,\n    share: 0.35,\n    runoff: 1,\n    refine: 1,\n    duty: 0.5,\n    altitude: 90,\n    absorption: 0.65,\n    history: "clustered"\n  });\n  var limits = Object.freeze([273.15, 323.15, 373.15].map((t) => sigma * t ** 4));\n\n  // ../origins/evolution/experiment.mjs\n  var scenarios = Object.freeze([\n    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },\n    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },\n    { id: "C", title: "Differentiation", distance: 2, mode: "full" },\n    { id: "D0", title: "Same center", distance: 0, mode: "full" },\n    { id: "D1", title: "One radius", distance: 1, mode: "full" },\n    { id: "D4", title: "Four radii", distance: 4, mode: "full" }\n  ]);\n\n  // rift/plate.mjs\n  var densityFactor = (rock.mantle - rock.basalt) / (rock.mantle - rock.water);\n  var dip = Math.tan(55 * Math.PI / 180);\n\n  // thermal/forcing.mjs\n  var defaults3 = Object.freeze({\n    diameterMi: 10,\n    kelvin: 5800,\n    lifetime: 1e5,\n    heightMi: 200,\n    spacingMi: 900,\n    uniform: false,\n    formationYr: 4,\n    dwellYr: 0,\n    buriedPct: 100,\n    transitYr: 1,\n    belowPct: 10,\n    wallPct: 0.1,\n    footprintKm: 24,\n    background: 40,\n    hot: true,\n    convection: true,\n    cycles: 1,\n    refine: 1,\n    timeRefine: 1\n  });\n  var examples = Object.freeze(Object.fromEntries(\n    Object.entries(presets).map(([type, { diameterMi, kelvin }]) => [type, {\n      diameterMi,\n      kelvin,\n      lifetime: { M: 1e6, K: 3e5, G: 1e5, F: 45e3 }[type],\n      heightMi: { M: 90, K: 440, G: 1190, F: 2400 }[type]\n    }])\n  ));\n  var bounds = Object.freeze({\n    diameterMi: [0.1, 20],\n    kelvin: [2e3, 8e3],\n    lifetime: [1e3, 1e6],\n    heightMi: [20, 2400],\n    spacingMi: [300, 2e3],\n    formationYr: [0, 1e4],\n    dwellYr: [0, 1e4],\n    buriedPct: [0, 100],\n    transitYr: [0, 1e3],\n    belowPct: [0, 100],\n    wallPct: [0, 100],\n    footprintKm: [4, 120],\n    background: [0, 120]\n  });\n  function power(s) {\n    return Math.PI * (s.diameterMi * mile) ** 2 * sigma * s.kelvin ** 4;\n  }\n\n  // conduit/tracks.mjs\n  var types = Object.freeze(["M", "K", "G", "F"]);\n  var defaults4 = Object.freeze({\n    expansion: 20,\n    solarK: 5800,\n    spacingMi: 900,\n    belowPct: 10,\n    workPct: 0.1,\n    supportPct: 90,\n    transitYr: 1,\n    emergencePct: 100,\n    turnKm: 32,\n    ventPct: 50,\n    refine: 1,\n    timeRefine: 1,\n    fixed: false\n  });\n  var limits2 = {\n    expansion: [10, 256],\n    solarK: [5400, 6e3],\n    spacingMi: [300, 2e3],\n    belowPct: [0, 100],\n    workPct: [0, 100],\n    supportPct: [0, 100],\n    transitYr: [0, 1e3],\n    emergencePct: [0, 100],\n    turnKm: [4, 80],\n    ventPct: [0, 100]\n  };\n  function settings(input = {}) {\n    for (const k of Object.keys(input)) if (!Object.hasOwn(defaults4, k)) throw RangeError("Unknown option " + k);\n    const s = { ...defaults4, ...input };\n    for (const [k, [lo, hi]] of Object.entries(limits2)) {\n      if (!Number.isFinite(s[k]) || s[k] < lo || s[k] > hi) throw RangeError("Invalid " + k);\n    }\n    if (![1, 2].includes(s.refine) || ![1, 2, 4].includes(s.timeRefine) || typeof s.fixed !== "boolean")\n      throw RangeError("Invalid integration mode");\n    return s;\n  }\n  function track(type, s) {\n    if (!types.includes(type)) throw RangeError("Unknown class");\n    const star = { ...examples[type] };\n    if (type === "G") star.kelvin = s.solarK;\n    const d = star.diameterMi, t = star.kelvin;\n    let knots;\n    if (type === "M") {\n      knots = [\n        [0, 0.92 * d, 0.98 * t, "Young"],\n        [0.5, d, t, "Mature"],\n        [0.88, 1.09 * d, 1.09 * t, "Late main sequence"],\n        [0.955, 1.12 * d, 1.34 * t, "Blue dwarf"],\n        [0.978, 0.89 * d, 1.78 * t, "Contraction"],\n        [0.99, 0.12 * d, 2.5 * t, "Hot remnant"],\n        [1, 0.065 * d, 1.7 * t, "Return"]\n      ];\n    } else {\n      const times = [0, 0.41, 0.81, 0.978, 0.979, 0.993];\n      knots = solarTrack(s.expansion).map(({ phase, diameterMi, kelvin }, i) => [\n        times[i],\n        diameterMi * d / 10,\n        i >= 3 ? Math.max(2602, kelvin * t / 5772) : kelvin * t / 5772,\n        phase\n      ]);\n      knots.push([0.995, 0.19, t * 4.1, "Hot remnant"], [1, 0.13, t * 1.5, "Return"]);\n    }\n    if (s.fixed) knots = [[0, d, t, "Mature"], [1, d, t, "End of control"]];\n    function at(age) {\n      if (!Number.isFinite(age) || age < 0 || age > 1) throw RangeError("Invalid relative age");\n      let j = 0;\n      while (j + 1 < knots.length - 1 && age >= knots[j + 1][0]) j++;\n      const a = knots[j], b = knots[j + 1];\n      const x = (age - a[0]) / (b[0] - a[0]), u = x * x * (3 - 2 * x);\n      const mix = (k) => a[k] * (b[k] / a[k]) ** u;\n      const diameterMi = mix(1), kelvin = mix(2), radius = diameterMi * mile / 2;\n      return {\n        age,\n        years: age * star.lifetime,\n        diameterMi,\n        kelvin,\n        radius,\n        power: power({ diameterMi, kelvin }),\n        phase: age === 1 ? b[3] : a[3]\n      };\n    }\n    return { type, star, knots, at };\n  }\n\n  // conduit/rays.mjs\n  function direction(radii, dz, z, sign, weight, hits) {\n    const n = radii.length;\n    const first = Math.max(0, Math.min(n - 1, Math.floor(z / dz)));\n    let mu = 0;\n    if (z < 0) mu = -z / Math.sqrt(z * z + radii[0] * radii[0]);\n    const enter = mu;\n    for (let i = first; i >= 0 && i < n; i += sign) {\n      const distance = Math.abs((sign === 1 ? i + 1 : i) * dz - z);\n      const next = distance / Math.sqrt(distance * distance + radii[i] * radii[i]);\n      if (next > mu) {\n        hits[i] += weight * (next - mu);\n        mu = next;\n      }\n    }\n    return { end: weight * (1 - mu), plane: weight * enter };\n  }\n  function ray(radii, dz, z, weight, hits) {\n    if (!Number.isFinite(z) || z >= radii.length * dz) throw RangeError("Emitter below modeled shaft");\n    const down = direction(radii, dz, z, 1, weight / 2, hits);\n    const sky = z < 0 ? weight / 2 : direction(radii, dz, z, -1, weight / 2, hits).end;\n    return { sky, ground: down.plane, base: down.end };\n  }\n  function clearance(radii, dz, turn, r) {\n    let gap = Infinity;\n    for (let i = 0; i < radii.length && i * dz < turn + r; i++) {\n      const below = Math.max(0, i * dz - turn);\n      gap = Math.min(gap, radii[i] - Math.sqrt(Math.max(0, r * r - below * below)));\n    }\n    return Math.min(gap, radii.length * dz - turn - r);\n  }\n  function shine(radii, dz, turn, radius, height, below, points, hits) {\n    const gap = clearance(radii, dz, turn, radius);\n    const enters = gap >= 0 && below > 0;\n    const duty = enters ? below : 0;\n    hits.fill(0);\n    let sky = 0, ground = 0, base = 0;\n    function sample(z, weight) {\n      const f = ray(radii, dz, z, weight, hits);\n      sky += f.sky;\n      ground += f.ground;\n      base += f.base;\n    }\n    for (let i = 0; i < points; i++) {\n      const u = Math.sin(Math.PI * 0.5 * (i + 0.5) / points);\n      const low = enters ? 0 : radius;\n      if (duty < 1) sample(-(low + (Math.max(height, radius) - low) * u), (1 - duty) / points);\n      if (duty > 0) sample(turn * u, duty / points);\n    }\n    return { gap, enters, sky, ground, base };\n  }\n\n  // conduit/wall.mjs\n  var depth = 15e4;\n  var skin = 100;\n  var strength = 15e7;\n  function open(s, source) {\n    const n = 60 * s.refine, dz = depth / n;\n    const initial = 1.1 * source.radius;\n    const radii = new Float64Array(n).fill(initial), bank = new Float64Array(n);\n    const rows = [];\n    let openingJ = 0, initialKg = 0;\n    for (let i = 0; i < n; i++) {\n      const z = (i + 0.5) * dz, m = material(z), t0 = geotherm(z, true);\n      const pressure = gravity * (2850 * Math.min(8e3, z) + 3300 * Math.max(0, z - 8e3));\n      const difference = pressure * (1 - s.supportPct / 100);\n      const liquidus = m.solidus + m.span;\n      const heat = enthalpy(m, liquidus) - enthalpy(m, t0);\n      const lift = gravity * z * s.ventPct / 100;\n      const cost = m.density * (heat + lift);\n      const capacity = 2 * Math.PI * dz * skin * m.density * heat;\n      const tau = skin ** 2 * m.density * heat / (conductivity * (liquidus - t0));\n      const row = {\n        z,\n        t0,\n        liquidus,\n        heat,\n        lift,\n        cost,\n        capacity,\n        tau,\n        density: m.density,\n        difference,\n        risk: t0 < 1e3 && 2 * difference > strength\n      };\n      rows.push(row);\n      openingJ += Math.PI * initial ** 2 * dz * cost;\n      initialKg += Math.PI * initial ** 2 * dz * m.density;\n    }\n    const headW = source.power * s.emergencePct / 200;\n    return {\n      initial,\n      radii,\n      bank,\n      rows,\n      dz,\n      initialKg,\n      openingJ,\n      initialM3: Math.PI * initial ** 2 * depth,\n      headJ: headW * s.transitYr * year,\n      minRiseYr: headW ? openingJ / (headW * year) : null,\n      removedKg: 0,\n      closedKg: 0,\n      removedM3: 0,\n      closedM3: 0,\n      conductedJ: 0,\n      meltJ: 0,\n      liftJ: 0,\n      excessJ: 0,\n      closureJ: 0,\n      usedJ: 0\n    };\n  }\n  function heatFront(row, r, bank, power2, dt, dz, limit) {\n    const { tau, capacity, cost } = row, full = capacity * r;\n    const steady = power2 * tau;\n    const fraction = -Math.expm1(-dt / tau);\n    const next = bank + (steady - bank) * fraction;\n    if (next <= full || steady <= full) {\n      return { r, bank: next, conducted: power2 * dt - (next - bank), excess: 0 };\n    }\n    const delay = tau * Math.log1p((full - bank) / (steady - full));\n    const remaining = Math.max(0, dt - delay);\n    const available = (power2 - full / tau) * remaining;\n    const cross = Math.PI * dz * cost, width = capacity / (2 * cross);\n    const x = r + width;\n    const add = available / cross / (Math.sqrt(x * x + available / cross) + x);\n    const radius = Math.min(limit, r + add);\n    const consumed = (radius - r) * (cross * (r + radius) + capacity);\n    return {\n      r: radius,\n      bank: capacity * radius,\n      conducted: power2 * dt - (full - bank) - available,\n      excess: radius === limit ? Math.max(0, available - consumed) : 0\n    };\n  }\n  function stepWall(state, s, flux, hits, dt, limit) {\n    const { rows, radii, dz, bank } = state;\n    for (let i = 0; i < rows.length; i++) {\n      const row = rows[i], before = radii[i], power2 = flux * hits[i] * s.workPct / 100;\n      const front = heatFront(row, before, bank[i], power2, dt, dz, limit);\n      const volume = Math.PI * dz * (front.r - before) * (front.r + before);\n      const moved = volume * row.density;\n      state.removedM3 += volume;\n      state.removedKg += moved;\n      state.usedJ += power2 * dt;\n      state.meltJ += moved * row.heat;\n      state.liftJ += moved * row.lift;\n      state.conductedJ += front.conducted;\n      state.excessJ += front.excess;\n      const fraction = front.bank / (row.capacity * front.r);\n      const bulk = row.t0 + fraction * (row.liquidus - row.t0) * skin / (front.r + skin);\n      const closed = Math.exp(-row.difference * dt / (2 * viscosity(bulk, 0)));\n      const radius = Math.max(1e-6, front.r * closed);\n      const fill = Math.PI * dz * (front.r - radius) * (front.r + radius);\n      state.closedM3 += fill;\n      state.closedKg += fill * row.density;\n      bank[i] = front.bank * (radius / front.r);\n      state.closureJ += front.bank - bank[i];\n      radii[i] = radius;\n    }\n  }\n  function inspect(state, remnantRadius) {\n    const { radii, bank, rows, dz } = state;\n    let volume = 0, mass = 0, stored = 0, plugJ = 0, firstPlug = null, risk = 0;\n    for (let i = 0; i < rows.length; i++) {\n      const v = Math.PI * dz * radii[i] ** 2;\n      volume += v;\n      mass += v * rows[i].density;\n      stored += bank[i];\n      if (rows[i].risk) risk += dz;\n      if (radii[i] < remnantRadius) {\n        if (firstPlug === null) firstPlug = i * dz;\n        plugJ += (Math.PI * dz * remnantRadius ** 2 - v) * rows[i].cost;\n      }\n    }\n    const massError = Math.abs(mass + state.closedKg - state.removedKg - state.initialKg) / (state.initialKg + state.removedKg);\n    const energyError = Math.abs(state.usedJ - stored - state.meltJ - state.liftJ - state.excessJ - state.conductedJ - state.closureJ) / Math.max(1, state.usedJ);\n    if (!(massError < 1e-9 && energyError < 1e-7)) throw Error("Wall budget failed. Mass " + massError + ", heat " + energyError);\n    return { massError, energyError, stored, plugJ, firstPlug, volume, risk };\n  }\n\n  // conduit/study.mjs\n  var total = (a) => a.reduce((x, y) => x + y, 0);\n  function hotRadius(source, height, duty, points) {\n    const z = new Float64Array(points);\n    const low = duty ? 0 : source.radius;\n    for (let i = 0; i < points; i++) z[i] = low + (Math.max(height, source.radius) - low) * Math.sin(Math.PI / 2 * (i + 0.5) / points);\n    function hot(r) {\n      let flux = 0;\n      for (const h of z) {\n        const d = r * r + h * h;\n        flux += h / (d * Math.sqrt(d));\n      }\n      return flux * source.power * (1 - duty) * 0.65 / (4 * Math.PI * points) > sigma * 373.15 ** 4;\n    }\n    let lo = 0, hi = 1e5;\n    if (!hot(0)) return 0;\n    while (hot(hi)) hi *= 2;\n    for (let j = 0; j < 26; j++) {\n      const mid = (lo + hi) / 2;\n      if (hot(mid)) lo = mid;\n      else hi = mid;\n    }\n    return lo;\n  }\n  function simulate(type, input = {}, fields = false) {\n    const s = settings(input), life = track(type, s);\n    const first = life.at(0), vent = open(s, first), { radii, rows, dz } = vent;\n    const hits = new Float64Array(rows.length);\n    const height = life.star.heightMi * mile, limit = s.spacingMi * mile / 2;\n    const points = 32 * s.refine, turn = s.turnKm * 1e3;\n    const frames = [], milestones = [];\n    const budget2 = { emitted: 0, sky: 0, ground: 0, base: 0, incident: 0, below: 0, upFromWell: 0 };\n    let blocked = 0, firstBlock = null, peakPower = 0, peakDiameter = 0, steps = 0;\n    function lighting(star) {\n      return shine(radii, dz, turn, star.radius, height, s.belowPct / 100, points, hits);\n    }\n    function snapshot(age, knot) {\n      const star = life.at(age), f = lighting(star);\n      peakPower = Math.max(peakPower, star.power);\n      peakDiameter = Math.max(peakDiameter, star.diameterMi);\n      const state = {\n        ...star,\n        sky: f.sky,\n        ground: f.ground,\n        base: f.base,\n        incident: total(hits),\n        gap: f.gap,\n        enters: f.enters,\n        mouth: radii[0],\n        widest: Math.max(...radii),\n        lostM3: vent.removedM3,\n        filledM3: vent.closedM3,\n        overflowJ: vent.excessJ,\n        hotRadius: hotRadius(star, height, f.enters ? s.belowPct / 100 : 0, points)\n      };\n      if (fields) {\n        state.radii = Float32Array.from(radii);\n        state.heat = Float32Array.from(rows, (row, i) => vent.bank[i] / (row.capacity * radii[i]));\n        state.deposition = Float32Array.from(hits, (v) => v * star.power * s.workPct / 100 / dz);\n      }\n      if (knot) milestones.push(frames.length);\n      frames.push(state);\n    }\n    function interval2(a, b) {\n      let age = a;\n      const seconds = year * life.star.lifetime;\n      while (age < b - 1e-14) {\n        let step = Math.min(b - age, (b - a) / s.timeRefine, 250 / (s.timeRefine * life.star.lifetime));\n        const start = life.at(age);\n        lighting(start);\n        for (let i = 0; i < hits.length; i++) {\n          const work = start.power * s.workPct / 100 * hits[i];\n          if (!work) continue;\n          const stock = Math.PI * dz * rows[i].cost * Math.max(radii[i], 1e3) ** 2;\n          if (radii[i] < limit) step = Math.min(step, 0.12 * stock / (work * seconds * s.timeRefine));\n        }\n        if (!(step > 0) || ++steps > 2e5) throw Error("Wall integration could not advance");\n        const src = life.at(age + step / 2), f = lighting(src);\n        const dt = step * seconds, J = src.power * dt;\n        budget2.emitted += J;\n        budget2.sky += J * f.sky;\n        budget2.ground += J * f.ground;\n        budget2.base += J * f.base;\n        budget2.incident += J * total(hits);\n        if (f.enters) {\n          const duty = s.belowPct / 100;\n          budget2.below += J * duty;\n          budget2.upFromWell += J * Math.max(0, f.sky - (1 - duty) / 2);\n        } else if (s.belowPct > 0) {\n          if (firstBlock === null) firstBlock = age;\n          blocked += step;\n        }\n        stepWall(vent, s, src.power, hits, dt, limit);\n        age += step;\n      }\n    }\n    snapshot(0, true);\n    for (let i = 1; i < life.knots.length; i++) {\n      const a = life.knots[i - 1][0], b = life.knots[i][0];\n      const stepsInPhase = Math.max(16, Math.ceil((b - a) * 160));\n      for (let j = 1; j <= stepsInPhase; j++) {\n        const end = j === stepsInPhase ? b : a + (b - a) * j / stepsInPhase;\n        interval2(frames.at(-1).age, end);\n        snapshot(end, j === stepsInPhase);\n      }\n    }\n    const remnant = track(type, { ...s, fixed: false }).at(1);\n    const final = inspect(vent, remnant.radius);\n    const rayError = Math.abs(budget2.emitted - budget2.sky - budget2.ground - budget2.base - budget2.incident) / budget2.emitted;\n    if (!(rayError < 1e-10)) throw Error("Light budget failed");\n    const summary = {\n      ...final,\n      rayError,\n      peakPower,\n      peakDiameter,\n      steps,\n      blocked,\n      firstBlock,\n      initial: vent.initial,\n      initialM3: vent.initialM3,\n      openingJ: vent.openingJ,\n      headJ: vent.headJ,\n      minRiseYr: vent.minRiseYr,\n      remnantRadius: remnant.radius,\n      returnJ: remnant.power * s.transitYr * year / 2,\n      removedM3: vent.removedM3,\n      closedM3: vent.closedM3,\n      removedKg: vent.removedKg,\n      closedKg: vent.closedKg,\n      ventedM3: (vent.initialM3 + vent.removedM3) * s.ventPct / 100,\n      usedJ: vent.usedJ,\n      liftJ: vent.liftJ,\n      meltJ: vent.meltJ,\n      excessJ: vent.excessJ,\n      conductedJ: vent.conductedJ,\n      closureJ: vent.closureJ,\n      secondaryJ: budget2.incident - vent.usedJ\n    };\n    return {\n      type,\n      lifetime: life.star.lifetime,\n      dz,\n      material: rows.map((r) => ({ risk: r.risk, z: r.z })),\n      frames,\n      milestones,\n      budget: budget2,\n      summary\n    };\n  }\n  function study(input = {}, fields = false, progress) {\n    const s = settings(input);\n    const results = types.map((type, i) => {\n      const r = simulate(type, s, fields);\n      progress?.(i + 1, types.length);\n      return r;\n    });\n    return { s, results };\n  }\n\n  // conduit/worker.mjs\n  self.onmessage = ({ data }) => {\n    try {\n      const result = study(data, true, (done, total2) => self.postMessage({ done, total: total2 }));\n      const arrays = result.results.flatMap((r) => r.frames.flatMap((f) => [f.radii.buffer, f.heat.buffer, f.deposition.buffer]));\n      self.postMessage({ result }, arrays);\n    } catch (e) {\n      self.postMessage({ error: e.message });\n    }\n  };\n})();\n'], { type: "text/javascript" }));
+  var output;
+  var selected;
+  var worker;
+  var playing;
+  for (const [key, [min, max]] of Object.entries(limits2))
+    Object.assign($(key), { type: "number", min, max, step: "any", required: true });
+  function reset() {
+    for (const [key, value2] of Object.entries(defaults4)) if ($(key)) $(key).value = value2;
+  }
+  function pause() {
+    clearInterval(playing);
+    playing = null;
+    $("play").textContent = "Play";
+  }
+  function stop(message) {
+    pause();
+    worker?.terminate();
+    worker = null;
+    $("stop").disabled = true;
+    $("status").textContent = message;
+  }
+  function run() {
+    stop("Starting\u2026");
+    const options = {};
+    for (const k of Object.keys(defaults4)) if ($(k)) options[k] = k === "fixed" ? $(k).value === "true" : Number($(k).value);
+    $("results").hidden = true;
+    const task = new Worker(url);
+    worker = task;
+    $("stop").disabled = false;
+    task.onerror = (e) => {
+      if (worker === task) stop(e.message);
+    };
+    task.onmessage = ({ data }) => {
+      if (worker !== task) return;
+      if (data.error) return stop(data.error);
+      if (data.done) {
+        $("status").textContent = "Calculated " + data.done + " of " + data.total + " classes\u2026";
+        return;
+      }
+      output = data.result;
+      const { s } = output;
+      stop("G reference 10 mi at " + fmt(s.solarK) + " K \xB7 " + fmt(s.spacingMi) + " mi spacing \xB7 " + s.turnKm + " km turn depth \xB7 " + s.transitYr + " yr ascent \xB7 " + s.emergencePct + "% ascent power \xB7 " + s.ventPct + "% vented");
+      $("results").hidden = false;
+      select("G", s.fixed ? 0.5 : 0.41);
+    };
+    task.postMessage(options);
+  }
+  function nearIndex(r, age) {
+    let lo = 0, hi = r.frames.length - 1;
+    while (hi - lo > 1) {
+      const mid = hi + lo >> 1;
+      if (r.frames[mid].age > age) hi = mid;
+      else lo = mid;
+    }
+    return Math.abs(r.frames[lo].age - age) < Math.abs(r.frames[hi].age - age) ? lo : hi;
+  }
+  function select(type, age) {
+    pause();
+    selected = output.results.find((v) => v.type === type);
+    $("age").max = selected.frames.length - 1;
+    $("age").value = nearIndex(selected, age);
+    $("phases").replaceChildren();
+    for (const i of selected.milestones) {
+      const b = document.createElement("button");
+      b.textContent = i === 0 && output.s.fixed ? "Start" : selected.frames[i].phase;
+      b.dataset.index = i;
+      b.onclick = () => seek(i);
+      $("phases").append(b);
+    }
+    lifetime();
+    render();
+  }
+  function seek(index) {
+    pause();
+    $("age").value = index;
+    render();
+  }
+  function lifetime() {
+    const { s, results } = output;
+    const { summary: q, budget: b, type, lifetime: lifetime2 } = selected;
+    $("focus").textContent = type + " class \xB7 " + fmt(lifetime2, 0) + " years";
+    const possible = q.headJ >= q.openingJ;
+    const rise = q.minRiseYr === null ? "There is no forward heating." : "The minimum ascent time is " + fmt(q.minRiseYr, 3) + " yr at the chosen power.";
+    const plug = q.firstPlug === null ? "The cooled remnant fits the full path." : "The first plug lies " + mi(q.firstPlug) + " below the rim. Clearing all plugs costs about " + fmt(q.plugJ / 1e18, 2) + " EJ. The descending remnant could direct " + fmt(q.returnJ / 1e18, 2) + " EJ ahead of it.";
+    $("passage").innerHTML = "<p><b>" + (possible ? "Enough energy in principle." : "Opening requires additional energy.") + "</b> The initial " + mi(2 * q.initial) + " shaft costs " + zJ(q.openingJ) + " to open. The forward hemisphere supplies " + zJ(q.headJ) + ". " + rise + "</p><p>" + plug + " The return test uses the compact remnant even in the fixed control.</p>";
+    const total = q.initialM3 + q.removedM3;
+    $("debris").innerHTML = "<p>The opening removes " + km3(q.initialM3) + ". Later heating removes " + km3(q.removedM3) + ". Inward creep fills " + km3(q.closedM3) + ", leaving " + km3(q.volume) + " of passage.</p><p>At the assumed split, " + km3(q.ventedM3) + " reaches the surface and " + km3(total - q.ventedM3) + " intrudes underground. These are gross source volumes. Rock can be reworked.</p>";
+    $("escape").innerHTML = "<p>" + (b.below ? "<b>" + pct(b.upFromWell / b.below) + "</b> of light emitted below the surface escapes directly upward." : "No underground exposure occurred.") + " Across the entire life, " + pct(b.incident / b.emitted) + " of light hits walls, " + pct(b.ground / b.emitted) + " hits the surrounding plane, " + pct(b.sky / b.emitted) + " goes skyward and " + pct(b.base / b.emitted) + " reaches the deep boundary.</p><p>Only " + s.workPct + "% of wall light heats rock here. The fate of the rest, including reflection, vapor and secondary radiation, remains open.</p>";
+    $("stress").innerHTML = "<p>" + (q.risk ? "<b>Failure risk.</b> The stress screen flags " + mi(q.risk) + " of cool wall." : "No cool wall crosses the strength threshold.") + " The estimate assumes " + s.supportPct + "% pressure support and a 150 MPa strength threshold. Collapse could interrupt a geometrically clear descent.</p><p>" + (q.excessJ ? "The wall reached the spacing boundary. " + zJ(q.excessJ) + " cannot be assigned within this territory." : "Wall heating supplies " + zJ(q.usedJ) + ". Melting consumes " + zJ(q.meltJ) + " and lifting material consumes " + zJ(q.liftJ) + ".") + "</p>";
+    $("summary").innerHTML = results.map((v) => {
+      const { summary: q2, budget: b2 } = v;
+      const cells = [
+        fmt(q2.peakDiameter) + " mi",
+        mi(2 * v.frames.at(-1).mouth),
+        b2.below ? pct(b2.upFromWell / b2.below) : "\u2014",
+        s.belowPct ? pct(q2.blocked) : "No dips",
+        km3(q2.removedM3),
+        q2.firstPlug === null ? "\u2014" : mi(q2.firstPlug)
+      ];
+      return '<tr class="' + (v === selected ? "current" : "") + '"><td><button data-type="' + v.type + '">' + v.type + (q2.headJ < q2.openingJ ? " *" : "") + "</button></td>" + cells.map((t) => "<td>" + t + "</td>").join("") + "</tr>";
+    }).join("");
+  }
+  function chart() {
+    if (!selected || $("results").hidden) return;
+    const field = $("quantity").value, start = Number($("late").value);
+    const age = selected.frames[Number($("age").value)].age;
+    historyChart($("chart"), output.results, selected, age, field, start);
+    if (field === "deposition") {
+      $("chartNote").textContent = selected.type + " class \xB7 Wall heat per meter of depth, averaged over a cycle. The scale is logarithmic. Dark areas include shadowed rock. Select a time to inspect it above.";
+      return;
+    }
+    $("chartNote").textContent = (field === "kelvin" ? "Linear scale. " : "Logarithmic scale with a 0.01 display floor. ") + "Select the chart to move through time. " + (field === "hotRadius" ? "The 212\xB0F radius uses daily mean light and 65% absorption on an airless plane. It is a heating screen outside the mouth." : "Use the last 2.5% window to inspect the giant peaks and contraction.");
+  }
+  function render() {
+    const { s, results } = output;
+    const f = selected.frames[Number($("age").value)];
+    $("fraction").textContent = fmt(100 * f.age, 3) + "%";
+    $("lead").textContent = selected.type + " \xB7 " + f.phase + " \xB7 " + fmt(f.years, 0) + " years \xB7 " + fmt(f.power / 1e12) + " TW";
+    for (const b of $("phases").children) b.setAttribute("aria-pressed", b.dataset.index === $("age").value);
+    for (const r of results) {
+      const a = r.frames[nearIndex(r, f.age)], id = r.type;
+      const state = !s.belowPct ? "Above rim" : a.enters ? "Fits" : "Too wide";
+      $(id).setAttribute("aria-pressed", r === selected);
+      $(id + "State").textContent = state;
+      profile($(id + "Map"), r, a, s, Number($("zoom").value));
+      $(id + "Stats").innerHTML = [
+        ["Age (yr)", fmt(a.years, 0)],
+        ["Star width", fmt(a.diameterMi, 2) + " mi"],
+        ["Temperature", fmt(a.kelvin, 0) + " K"],
+        ["Mouth width", mi(a.mouth * 2)]
+      ].map(([k, v]) => "<small>" + k + "<b>" + v + "</b></small>").join("");
+    }
+    const warnings = results.filter((r) => r.summary.headJ < r.summary.openingJ).map((r) => r.type);
+    const hot = f.hotRadius > f.mouth ? "The airless 212\xB0F threshold reaches " + mi(f.hotRadius) + " from the center." : "The airless 212\xB0F threshold lies inside the mouth.";
+    $("callout").textContent = (warnings.length ? "* " + warnings.join(", ") + " need an inherited route or extra opening energy. " : "") + (s.belowPct && f.gap < 0 ? "The " + selected.type + " star cannot complete a full dip at this size. " : "") + hot + (f.hotRadius > s.spacingMi * mile2 / 2 ? " It passes the midpoint to the next well. " : " ") + (f.overflowJ > 0 ? "Heating reached the edge of this territory. Wider openings are unresolved. " : "") + (f.diameterMi > s.spacingMi ? "The star itself exceeds the spacing. Treat this phase as outside the single-well model." : "");
+    chart();
+  }
+  for (const type of types) {
+    const b = document.createElement("button");
+    b.id = type;
+    b.innerHTML = '<span class="bar"><b>' + type + ' class</b><strong id="' + type + 'State"></strong></span><canvas width="600" height="520" id="' + type + 'Map"></canvas><span class="stats" id="' + type + 'Stats"></span>';
+    b.onclick = () => select(type, selected.frames[Number($("age").value)].age);
+    $("cards").append(b);
+  }
+  $("summary").onclick = (e) => {
+    if (e.target.dataset.type) $(e.target.dataset.type).click();
+  };
+  $("age").oninput = () => {
+    pause();
+    render();
+  };
+  $("play").onclick = () => {
+    if (playing) return pause();
+    if ($("age").value === $("age").max) $("age").value = 0;
+    $("play").textContent = "Pause";
+    playing = setInterval(() => {
+      $("age").stepUp();
+      render();
+      if ($("age").value === $("age").max) pause();
+    }, 85);
+  };
+  $("chart").addEventListener("seek", (e) => seek(nearIndex(selected, e.detail)));
+  $("zoom").onchange = render;
+  $("late").onchange = $("quantity").onchange = chart;
+  window.addEventListener("resize", chart);
+  $("controls").oninput = () => {
+    stop("Settings changed. Run comparison to update.");
+    $("results").hidden = true;
+  };
+  $("controls").onsubmit = (e) => {
+    e.preventDefault();
+    run();
+  };
+  $("stop").onclick = () => stop("Stopped. Run comparison to restart.");
+  $("reset").onclick = () => {
+    reset();
+    run();
+  };
+  reset();
+  run();
+})();
+</script></body></html>

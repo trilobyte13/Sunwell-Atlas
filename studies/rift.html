@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat and rifting · Sunwell Atlas</title>
+<style>
+:root{--ink:#153a3b;--sea:#0c685d;--edge:#d3d9ce;--paper:#fffef8;--clay:#974422}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4f3ea;font:15px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#113639;color:ivory}nav,main{max-width:1280px;margin:auto;padding:0 3%}nav{padding-block:15px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav a{color:#ffe4b3;text-decoration:none}nav b,.cap{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+nav b:before{content:'☉';color:#f5bf73;font-size:21px;vertical-align:middle;margin-right:10px}.cap{color:var(--clay);margin-top:26px}
+h1,h2,h3{font:normal 43px/1.15 Georgia,serif;letter-spacing:-.02em;margin:.14em 0}h2{font-size:30px}h3{font-size:23px}
+p{margin:.45em 0;color:#455d5c;max-width:90ch}
+form,article{background:var(--paper);border:1px solid var(--edge);border-radius:8px;padding:14px 18px}
+form{margin:18px 0 8px}.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+label{display:grid;gap:4px;font-size:13px;font-weight:550}select,input,button{font:inherit;color:inherit;background:white;border:1px solid #abbdb2;border-radius:5px;padding:8px 10px;min-width:0;max-width:100%}
+input{width:90px}select,button,summary{cursor:pointer}button{background:var(--sea);color:white;border-color:var(--sea);font-size:14px}
+button:disabled{background:#dfe5db;color:#526a66;border-color:#c6d2c8;cursor:default}
+:focus-visible{outline:3px solid #c16c33;outline-offset:2px}
+summary{margin:10px 0 0;font-size:14px;color:var(--sea)}details .row{margin-top:10px}
+#status,#probe{font-size:14px;min-height:22px}#status{color:var(--clay)}
+#results{margin-top:14px}#story{font-size:17px;color:#234848;max-width:none;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+article{padding:13px;min-width:0}canvas{display:block;width:100%;height:auto;border-radius:4px;background:#113639;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats small{color:#46615e}.stats b{display:block;font-size:18px;font-weight:500;color:var(--ink)}
+#legend{display:flex;flex-wrap:wrap;gap:6px 15px;align-items:center;font-size:13px}#legend i{display:inline-block;width:13px;height:13px;border-radius:2px;margin-right:4px;vertical-align:-2px}
+#legend i.bar{flex:1;height:10px;min-width:80px}#probe{margin-top:8px;color:var(--sea)}
+.scroll{overflow:auto;margin:8px 0 18px}table{font-size:14px;border-collapse:collapse;width:100%;white-space:nowrap}
+td,th{text-align:right;padding:8px 10px;border-bottom:1px solid var(--edge)}th{font-size:13px;font-weight:600;color:#44615c}
+td:first-child,th:first-child{text-align:left}tbody tr:last-child{background:#e1eae0}#pairs tr:last-child{background:none}
+#pairs tr.selected{background:#e1eae0}#controls{justify-content:space-between}#controls .row{align-items:end}
+.note{font-size:14px}footer{margin:26px 0 48px;border-top:1px solid var(--edge);padding-top:12px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}h1{font-size:35px}form{padding:12px}.row{gap:10px}.stats b{font-size:16px}}
+</style></head>
+<body><header><nav><b>Sunwell Atlas</b><a href="landscape.html">← Land in motion</a><a href="thermal.html">Beneath the Sunwell →</a></nav></header>
+<main>
+<div class="cap">Geology study &nbsp; / &nbsp; 07 generations</div>
+<h1>Heat and rifting</h1>
+<p>Can three distant suns leave a continuous rift? Follow 21 wells through the same stretch of ocean. Compare heat that stays near each feeder with heat carried along a weak belt in the mantle.</p>
+<form id="form">
+<div class="row">
+<label>Well spacing (mi)<input id="spacing" type="number" min="300" max="1500" required></label>
+<label>Living stars<select id="type"><option value="M">M · 3 mi</option><option value="K">K · 7 mi</option><option value="G">G · 10 mi</option><option value="F">F · 13 mi</option></select></label>
+<label>Lit height (mi)<input id="altitude" type="number" min="20" max="2400" required></label>
+<label>Earlier wells<select id="history"><option value="clustered">Near old sites</option><option value="staggered">Along the gaps</option></select></label>
+<label>Seed<input id="seed" type="number" min="0" max="99999" required></label>
+<label>Grid<select id="width"><option value="192">20 mi · quick</option><option value="384">10 mi · standard</option><option value="768">5 mi · fine</option></select></label>
+<button>Run comparison</button><button type="button" id="stop" disabled>Stop</button>
+</div>
+<details><summary>Stellar examples, heat, extension and erosion</summary>
+<p class="note">Load a tested height and spacing, then run the comparison. Keep other settings unchanged.</p>
+<div class="row">
+<button type="button" data-case="M 90 900">M · 90 mi high</button><button type="button" data-case="K 440 900">K · 440 mi high</button>
+<button type="button" data-case="G 1190 1500">G · 1,190 mi high</button><button type="button" data-case="F 2400 1500">F · 2,400 mi high</button>
+</div><div class="row">
+<label>Heat moved (%)<input id="share" type="number" min="0" max="100" required></label>
+<label>Maximum opening (mm/yr)<input id="rate" type="number" min="0" max="12" step=".1" required></label>
+<label>Runoff multiplier<input id="runoff" type="number" min="0" max="3" step=".1" required></label>
+<label>Time visible (%)<input id="duty" type="number" min="5" max="100" required></label>
+<label>Light absorbed (%)<input id="absorption" type="number" min="10" max="100" required></label>
+</div><p class="note">Heat transport redistributes the same energy. Extension is imposed where the mantle is warm. Set the rate to zero to isolate heating. Stars rise together once every five million years. The crust receives a one-million-year pulse. Runoff uses a 40,000-year wet window per pulse.</p></details>
+</form>
+<div id="status" role="status"></div>
+<div id="results" hidden>
+<div id="controls" class="row">
+<div class="row"><label>Compare<select id="compare"><option value="1">Heat transport during extension</option><option value="2">Extension with shared heat</option><option value="0">Both effects together</option></select></label>
+<label>Epoch<select id="epoch"><option value="active">Last generation · 31 Myr</option><option value="cooled">Cooled · 91 Myr</option></select></label></div>
+<label>Area<select id="area"><option value="all">Entire survey</option><option value="0">West ×3</option><option value="1">Center ×3</option><option value="2">East ×3</option></select></label>
+<label>Map layer<select id="layer"><option value="bed">Land and seabed</option><option value="light">Radiative temperature</option><option value="heat">Mantle warming</option><option value="fault">Fault displacement</option><option value="fresh">New axial basalt</option><option value="age">Mean age of axial basalt</option><option value="old">Inherited crust</option><option value="cut">Cumulative erosion</option></select></label>
+</div>
+<div id="story"></div>
+<div class="grid" id="maps">
+<article><h3 id="leftTitle"></h3><canvas id="left" width="1280" height="400" aria-label="Control case"></canvas><div class="stats" id="leftStats"></div></article>
+<article><h3 id="rightTitle"></h3><canvas id="right" width="1280" height="400" aria-label="Shared heat with extension"></canvas><div class="stats" id="rightStats"></div></article>
+</div>
+<div id="legend"></div><div id="probe">Point at either map to compare the same location.</div>
+<label style="display:flex;align-items:center"><input style="width:auto" type="checkbox" id="scars">Show earlier wells as small rings</label>
+<p class="note" id="caption"></p>
+<div class="cap">Controlled comparison</div><h2>What the rock records</h2>
+<div class="scroll"><table><thead><tr><th>Scenario</th><th>Mean opening</th><th>Least opening</th><th>New basalt</th><th>40 mi relief</th><th>Eroded</th><th>Land</th></tr></thead><tbody id="data"></tbody></table></div>
+<p class="note">Opening measures accumulated separation along the central belt. It includes thinning and magma emplacement. A positive minimum alone cannot establish seafloor spreading. Relief measures the average height difference between dry cells 40 miles apart.</p>
+<div class="cap">Simultaneous sunlight</div><h2>How far apart could two suns shine?</h2>
+<p id="guide"></p>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Diameter</th><th>Temperature</th><th>Midpoint above 212°F</th><th>Midpoint at 32–122°F</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<p class="note">These are equal pairs. The maps sum all three living stars. The calculation averages absorbed light over a day before estimating an airless equilibrium. It omits atmospheric warming, clouds, water, seasonal extremes and giants. The temperature bands screen for excessive heating and darkness. They cannot establish habitability.</p>
+</div>
+<footer><p class="note">A controlled experiment on a 3,840 × 1,200 mile ocean. All cases share the same feeder mass, initial seafloor and buried roots. The fault belt and maximum stretching rate are assumptions. The model tests their consequences without solving the forces that would initiate them.</p></footer>
+</main><script>(() => {
+  // ../origins/evolution/terrain.mjs
+  var sea = [
+    [-5600, "#0a2133"],
+    [-3800, "#154562"],
+    [-1700, "#19667a"],
+    [-270, "#3a969d"],
+    [0, "#a5d1bf"],
+    [1e-3, "#eed98e"],
+    [450, "#b2bf70"],
+    [1800, "#5e955e"],
+    [3400, "#6c7948"],
+    [5200, "#b79360"],
+    [7300, "#996042"],
+    [9300, "#d3b79d"],
+    [12500, "#fff9e8"]
+  ];
+  var mantle = [[0, "#102a42"], [15e3, "#197778"], [4e4, "#d7bc7b"], [7e4, "#c6653b"], [1e5, "#853b42"]];
+  var scales = {
+    bed: sea,
+    root: mantle,
+    old: mantle,
+    stable: [[0, "#11384f"], [1, "#fac978"]],
+    melt: [[0, "#13415c"], [1, "#6b3941"], [50, "#d45227"], [100, "#f39a3f"], [200, "#fff2a1"]]
+  };
+  function terrain(canvas, frame, field, s, windowMi, markers = []) {
+    const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+    const values = frame.map[field], w = s.width, h = s.height;
+    const scale = scales[field].map(([v, c]) => [v, ...c.slice(1).match(/../g).map((n) => parseInt(n, 16))]);
+    const img = ctx.createImageData(W, H);
+    const step = windowMi / s.miles * w / W;
+    const pixelMi = windowMi / W;
+    for (let y = 0; y < H; y++) {
+      const fy = Math.min(h - 1.00001, Math.max(0, (y + 0.5 - H / 2) * step + (h - 1) / 2));
+      const iy = Math.floor(fy), b = fy - iy;
+      for (let x = 0; x < W; x++) {
+        const fx = Math.min(w - 1.00001, Math.max(0, (x + 0.5 - W / 2) * step + (w - 1) / 2));
+        const ix = Math.floor(fx), a = fx - ix, k = iy * w + ix;
+        const v0 = values[k], v1 = values[k + 1], v2 = values[k + w], v3 = values[k + w + 1];
+        const tx = (1 - b) * (v1 - v0) + b * (v3 - v2);
+        const ty = (1 - a) * (v2 - v0) + a * (v3 - v1);
+        const v = field === "stable" ? values[Math.round(fy) * w + Math.round(fx)] : (1 - b) * (v0 + a * (v1 - v0)) + b * (v2 + a * (v3 - v2));
+        let j = 1;
+        while (j < scale.length - 1 && v > scale[j][0]) j++;
+        const p = scale[j - 1], q = scale[j], u = Math.max(0, Math.min(1, (v - p[0]) / (q[0] - p[0])));
+        const shade = field === "bed" ? 1 + 0.32 * Math.tanh((tx + ty) * w / (s.miles * 150)) : 1;
+        const idx = (y * W + x) * 4;
+        const shore = field === "bed" && Math.abs(v) < 0.7 * step * Math.hypot(tx, ty);
+        for (let l = 1; l <= 3; l++) img.data[idx + l - 1] = shore ? [245, 229, 166][l - 1] : (p[l] + u * (q[l] - p[l])) * shade;
+        img.data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    for (const site of markers) {
+      ctx.beginPath();
+      ctx.arc(W / 2 + site.x / pixelMi, H / 2 + site.y / pixelMi, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#1c242e";
+      ctx.strokeStyle = "#fff2c9";
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#fff7dc";
+    const mi = windowMi > 1e3 ? 200 : 100;
+    ctx.fillRect(30, H - 30, mi / pixelMi, 4);
+    ctx.font = "bold 19px system-ui";
+    ctx.fillText(mi + " mi", 30, H - 40);
+  }
+
+  // ../origins/region.mjs
+  var stepKyr = 5;
+  var defaults = Object.freeze({
+    age: 160,
+    days: 2,
+    count: 2,
+    separation: 110,
+    ratio: 1,
+    seed: 48,
+    width: 112,
+    height: 70
+  });
+  var rowPitch = Math.sqrt(3) / 2;
+
+  // ../origins/geology.mjs
+  var relaxation = 1 - Math.exp(-stepKyr / 45);
+
+  // ../origins/atmosphere.mjs
+  var sigma = 5670374419e-17;
+  var gravity = 9.81;
+  var carbonLoad = 9e3;
+  var pressureStock = gravity * carbonLoad;
+  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;
+  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;
+
+  // ../origins/evolution/stellar.mjs
+  var phases = [
+    ["Young", 0.89, 5596],
+    ["Mature", 1, 5772],
+    ["Late main sequence", 1.37, 5751],
+    ["First giant", 256, 2602],
+    ["Helium burning", 11.2, 4667],
+    ["Late giant", 149, 3200]
+  ];
+  var defaultExpansion = 20;
+  function solarTrack(expansion = defaultExpansion) {
+    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)
+      throw RangeError("Peak expansion must be between 10 and 256");
+    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);
+    return phases.map(([phase, r, t]) => {
+      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;
+      const diameterMi = 10 * ratio;
+      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;
+      return { phase, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };
+    });
+  }
+  function directLight(star, distanceMi, heightMi = 200) {
+    if (!(Number.isFinite(distanceMi) && distanceMi >= 0 && Number.isFinite(heightMi) && heightMi >= 0))
+      throw RangeError("Invalid distance or height");
+    const height = Math.max(heightMi, star.diameterMi / 2 + 5);
+    const range = Math.hypot(distanceMi, height);
+    return { centerMi: height, wattsM2: star.luminosityW * height / (4 * Math.PI * range ** 3 * 1609.344 ** 2) };
+  }
+
+  // ../origins/evolution/columns.mjs
+  var rock = Object.freeze({
+    mantle: 3300,
+    water: 1e3,
+    basalt: 2850,
+    light: 2700,
+    dense: 3550,
+    root: 3250,
+    meltFraction: 0.2,
+    yield: 0.42,
+    extractionCost: 12e5,
+    remeltCost: 55e4,
+    energyPerMelt: 31e5,
+    heatCapacity: 1e3,
+    expansion: 3e-5,
+    cooling: 18,
+    foundering: 5,
+    flexure: 0.12,
+    strengthening: 27,
+    referenceDepth: 2e4,
+    minimumRoot: 4e4,
+    minimumStrength: 0.75
+  });
+  var contrast = rock.mantle - rock.water;
+  var support = (density) => (rock.mantle - density) / (density * contrast);
+  var basalt = support(rock.basalt);
+  var light = support(rock.light);
+  var dense = support(rock.dense);
+  var root = support(rock.root);
+
+  // rift/forcing.mjs
+  var mile = 1609.344;
+  var presets = Object.freeze({
+    M: emitter(3, 3300),
+    K: emitter(7, 4600),
+    G: Object.freeze(solarTrack()[1]),
+    F: emitter(13, 6500)
+  });
+  function emitter(diameterMi, kelvin) {
+    const luminosityW = Math.PI * (diameterMi * mile) ** 2 * sigma * kelvin ** 4;
+    return Object.freeze({ diameterMi, kelvin, luminosityW });
+  }
+  var defaults2 = Object.freeze({
+    seed: 48,
+    width: 384,
+    spacing: 900,
+    type: "M",
+    rate: 6,
+    share: 0.35,
+    runoff: 1,
+    refine: 1,
+    duty: 0.5,
+    altitude: 90,
+    absorption: 0.65,
+    history: "clustered"
+  });
+  var limits = Object.freeze([273.15, 323.15, 373.15].map((t) => sigma * t ** 4));
+  function pairBand(s, type) {
+    const star = presets[type];
+    const center = 2 * directLight(star, 0, s.altitude).wattsM2 * s.duty * s.absorption;
+    const crossing = (flux) => 2 * s.altitude * Math.sqrt(Math.max(0, (center / flux) ** (2 / 3) - 1));
+    return { type, hot: crossing(limits[1]), cold: crossing(limits[0]), steam: crossing(limits[2]) };
+  }
+
+  // rift/view.mjs
+  var $ = (id) => document.getElementById(id);
+  var fmt = (n, d = 0) => n == null ? "\u2014" : n.toLocaleString("en-US", { maximumFractionDigits: d });
+  var pct = (x) => x == null ? "\u2014" : fmt(x * 100, 1) + "%";
+  var temp = (flux) => Math.pow(flux / sigma, 0.25) * 1.8 - 459.67;
+  var url = URL.createObjectURL(new Blob(['(() => {\n  // ../origins/region.mjs\n  var span = 336;\n  var stepKyr = 5;\n  var clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));\n  var defaults = Object.freeze({\n    age: 160,\n    days: 2,\n    count: 2,\n    separation: 110,\n    ratio: 1,\n    seed: 48,\n    width: 112,\n    height: 70\n  });\n  var rowPitch = Math.sqrt(3) / 2;\n  function dimensions(count) {\n    const rows = Math.ceil(count / Math.ceil(Math.sqrt(count * 1.6 * rowPitch)));\n    const cols = Math.ceil(count / rows);\n    return { cols, rows };\n  }\n  function siteStrength(well, time) {\n    return well.peak * clamp((time - well.birth) / 15) * clamp((well.death - time) / 20);\n  }\n  function random(seed, id, channel) {\n    let h = seed ^ Math.imul(id + 1, 2654435761) ^ Math.imul(channel + 17, 2246822507);\n    h = Math.imul(h ^ h >>> 16, 2146121005);\n    h = Math.imul(h ^ h >>> 15, 2221713035);\n    return ((h ^ h >>> 16) >>> 0) / 4294967296;\n  }\n  function sites({ count = 2, age, separation, ratio, seed }) {\n    function well(id, name, x, y, birth, death, peak) {\n      const w = { id, name, x, y, birth, death, peak };\n      w.power = siteStrength(w, age);\n      return w;\n    }\n    if (count === 1) return [well(0, "Central", 0, 0, 5, 255, 1)];\n    if (count === 2) return [\n      well(0, "West", -separation / 2, 0, 5, 255, 1),\n      well(1, "East", separation / 2, 0, 65, 425, ratio)\n    ];\n    const { cols, rows } = dimensions(count);\n    const locations = [];\n    for (let row = 0; row < rows; row++) {\n      const length = Math.floor((row + 1) * count / rows) - Math.floor(row * count / rows);\n      const start = row % 2 ? 0 : cols - length;\n      for (let col = start; col < start + length; col++) locations.push({ row, col });\n    }\n    return locations.map(({ row, col }, i) => {\n      const x = (col - (cols - 1) / 2 + (row % 2 ? 0.25 : -0.25)) * separation;\n      const y = (row - (rows - 1) / 2) * separation * rowPitch;\n      const birth = i === 0 ? 5 : 5 * (1 + Math.floor(random(seed, i, 0) * 26));\n      const lifetime = 5 * (38 + Math.floor(random(seed, i, 1) * 49));\n      const power = 0.75 + 0.5 * random(seed, i, 2);\n      return well(i, "Well " + (i + 1), x, y, birth, birth + lifetime, power);\n    });\n  }\n  function coordinates(config, k) {\n    const { width, height } = config;\n    const dx = (config.miles ?? span) / width;\n    return [(k % width + 0.5 - width / 2) * dx, (Math.floor(k / width) + 0.5 - height / 2) * dx];\n  }\n\n  // ../origins/geology.mjs\n  var relaxation = 1 - Math.exp(-stepKyr / 45);\n  function noise(seed, x, y) {\n    function lattice(i, j) {\n      let h = seed ^ Math.imul(i, 522133279) ^ Math.imul(j, 1451696867);\n      h = Math.imul(h ^ h >>> 16, 2146121005);\n      h = Math.imul(h ^ h >>> 15, 2221713035);\n      return ((h ^ h >>> 16) >>> 0) / 2147483648 - 1;\n    }\n    const smooth = (t) => t * t * (3 - 2 * t);\n    let weight = 0.5, sum2 = 0;\n    for (let scale = 52; scale > 3; scale *= 0.5) {\n      const a = x / scale, b = y / scale, i = Math.floor(a), j = Math.floor(b);\n      const u = smooth(a - i), v = smooth(b - j);\n      sum2 += weight * ((1 - v) * ((1 - u) * lattice(i, j) + u * lattice(i + 1, j)) + v * ((1 - u) * lattice(i, j + 1) + u * lattice(i + 1, j + 1)));\n      [x, y] = [0.8 * x - 0.6 * y + 83, 0.6 * x + 0.8 * y - 43];\n      weight *= 0.61;\n    }\n    return sum2;\n  }\n  function foundation(config) {\n    const { width, height, seed } = config, n = width * height;\n    const field2 = () => new Float64Array(n);\n    const basement = field2(), strength = field2(), roughness = field2();\n    let volume = 0;\n    for (let k = 0; k < n; k++) {\n      const [x, y] = coordinates(config, k);\n      basement[k] = -3900 + 1100 * noise(seed, x, y);\n      volume -= basement[k];\n      strength[k] = 1e-3 * (1 + noise(seed + 23, x, y) * 0.72);\n      roughness[k] = noise(seed + 11, x, y);\n    }\n    return { basement, strength, roughness, volume, wells: sites(config) };\n  }\n\n  // ../origins/evolution/columns.mjs\n  var rock = Object.freeze({\n    mantle: 3300,\n    water: 1e3,\n    basalt: 2850,\n    light: 2700,\n    dense: 3550,\n    root: 3250,\n    meltFraction: 0.2,\n    yield: 0.42,\n    extractionCost: 12e5,\n    remeltCost: 55e4,\n    energyPerMelt: 31e5,\n    heatCapacity: 1e3,\n    expansion: 3e-5,\n    cooling: 18,\n    foundering: 5,\n    flexure: 0.12,\n    strengthening: 27,\n    referenceDepth: 2e4,\n    minimumRoot: 4e4,\n    minimumStrength: 0.75\n  });\n  function columns(size) {\n    const names = [\n      "input",\n      "basalt",\n      "light",\n      "firstLight",\n      "dense",\n      "root",\n      "strengthened",\n      "returned",\n      "supplied",\n      "spent",\n      "heat",\n      "lost",\n      "sag",\n      "disrupted",\n      "processed"\n    ];\n    return Object.fromEntries(names.map((name) => [name, new Float64Array(size)]));\n  }\n  var contrast = rock.mantle - rock.water;\n  var support = (density) => (rock.mantle - density) / (density * contrast);\n  var basalt = support(rock.basalt);\n  var light = support(rock.light);\n  var dense = support(rock.dense);\n  var root = support(rock.root);\n  function coldSupport(c, i) {\n    return basalt * c.basalt[i] + light * c.light[i] + dense * c.dense[i] + root * c.root[i];\n  }\n  function crustDepth(c, i) {\n    return c.basalt[i] / rock.basalt + c.light[i] / rock.light + c.dense[i] / rock.dense;\n  }\n  var thermalLift = (joules) => rock.expansion * joules / (rock.mantle * rock.heatCapacity);\n  function emplace(c, i, source2, energy, hydration, first, strip = true) {\n    c.input[i] += source2;\n    c.supplied[i] += energy;\n    const melt = Math.min(source2 * rock.meltFraction, energy / rock.extractionCost);\n    const left = energy - melt * rock.extractionCost;\n    const depth = crustDepth(c, i) + 0.5 * melt / rock.basalt;\n    const burial = Math.min(1, Math.max(0, (depth - 4e3) / 12e3));\n    const reworked = Math.min(melt * 0.65 * hydration * burial, left / rock.remeltCost);\n    const felsic = reworked * rock.yield;\n    const used = melt * rock.extractionCost + reworked * rock.remeltCost;\n    c.spent[i] += used;\n    c.heat[i] += energy - used;\n    c.processed[i] += melt;\n    c.basalt[i] += melt - reworked;\n    c.light[i] += felsic;\n    if (first) c.firstLight[i] += felsic;\n    c.dense[i] += reworked - felsic;\n    const dose = melt / (rock.referenceDepth * rock.basalt);\n    const damage = strip ? 1.1 * dose : 0;\n    const survival = Math.exp(-damage);\n    const stripped = c.root[i] * (1 - survival);\n    c.disrupted[i] += stripped;\n    c.strengthened[i] *= survival;\n    if (c.inherited) c.inherited[i] *= survival;\n    const residue = melt * (1 / rock.meltFraction - 1);\n    const deposited = residue * 0.86 * hydration;\n    const retained = deposited * (damage ? -Math.expm1(-damage) / damage : 1);\n    c.disrupted[i] += deposited - retained;\n    c.root[i] += retained - stripped;\n    c.returned[i] += source2 - melt - retained + stripped;\n  }\n  function interval(dt) {\n    const cooling = -Math.expm1(-dt / rock.cooling);\n    const foundering = -Math.expm1(-dt / rock.foundering);\n    const flex = -Math.expm1(-dt / rock.flexure);\n    const lag = (1 / rock.dense - dense) * (rock.flexure / (rock.foundering - rock.flexure) * (flex - foundering) - (1 - flex) * foundering);\n    return { dt, cooling, foundering, flex, lag };\n  }\n  function relax(c, i, { dt, cooling, foundering, flex, lag }) {\n    const initialDense = c.dense[i];\n    const initialHeat = thermalLift(c.heat[i]);\n    const sink = initialDense * foundering;\n    c.dense[i] -= sink;\n    c.returned[i] += sink;\n    const released = c.heat[i] * cooling;\n    c.heat[i] -= released;\n    c.lost[i] += released;\n    const coolTime = dt + rock.cooling * Math.log1p(-initialHeat * cooling / (450 + initialHeat));\n    c.strengthened[i] += (c.root[i] - c.strengthened[i]) * -Math.expm1(-coolTime / rock.strengthening);\n    const equilibriumSag = crustDepth(c, i) - coldSupport(c, i);\n    c.sag[i] += (equilibriumSag - c.sag[i]) * flex + initialDense * lag;\n  }\n  function budget(c, cellM2) {\n    const out = {};\n    for (const name of [\n      "input",\n      "processed",\n      "basalt",\n      "light",\n      "firstLight",\n      "dense",\n      "root",\n      "returned",\n      "disrupted",\n      "supplied",\n      "spent",\n      "heat",\n      "lost"\n    ]) {\n      let sum2 = 0;\n      for (const value of c[name]) {\n        if (!(value >= 0 && Number.isFinite(value))) throw Error("Invalid stock " + name);\n        sum2 += value;\n      }\n      out[name] = sum2 * cellM2;\n    }\n    out.massError = Math.abs(out.input - out.basalt - out.light - out.dense - out.root - out.returned) / Math.max(1, out.input);\n    out.heatError = Math.abs(out.supplied - out.spent - out.heat - out.lost) / Math.max(1, out.supplied);\n    if (!(out.massError < 1e-10 && out.heatError < 1e-10)) throw Error("Column budget did not close");\n    return out;\n  }\n\n  // ../origins/evolution/experiment.mjs\n  var radiusMi = 75;\n  var scenarios = Object.freeze([\n    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },\n    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },\n    { id: "C", title: "Differentiation", distance: 2, mode: "full" },\n    { id: "D0", title: "Same center", distance: 0, mode: "full" },\n    { id: "D1", title: "One radius", distance: 1, mode: "full" },\n    { id: "D4", title: "Four radii", distance: 4, mode: "full" }\n  ]);\n  function normalizeParcel(s, weights, sum2) {\n    if (!(sum2 > 0)) throw Error("Empty feeder footprint");\n    const areaCells = Math.PI * (radiusMi * s.width / s.miles) ** 2;\n    const scale = areaCells * s.meltDepthM * rock.basalt / (sum2 * rock.meltFraction);\n    for (let i = 0; i < weights.length; i++) weights[i] *= scale;\n    return weights;\n  }\n  function ocean(z, volume) {\n    let level = 0;\n    for (let j = 0; j < 32; j++) {\n      let water = 0, wet = 0;\n      for (const h of z) if (h < level) {\n        water += level - h;\n        wet++;\n      }\n      const error = Math.abs(water - volume) / volume;\n      if (error < 1e-11) return { level, error, wet };\n      if (!wet) break;\n      level += (volume - water) / wet;\n    }\n    throw Error("No sea level solution");\n  }\n  function applyPulse(s, base, c, mass, { first = false, differentiate = true, strip = true } = {}) {\n    const steps = 20 * s.refine;\n    const full = interval(1 / steps), half = interval(0.5 / steps), quiet = interval(1);\n    for (let i = 0; i < mass.length; i++) {\n      if (!mass[i]) {\n        if (c.input[i]) relax(c, i, quiet);\n        continue;\n      }\n      const wet = differentiate ? 0.85 + 0.15 * base.roughness[i] : 0;\n      const dm = mass[i] / steps;\n      relax(c, i, half);\n      for (let j = 0; j < steps; j++) {\n        emplace(c, i, dm, dm * rock.meltFraction * rock.energyPerMelt, wet, first, strip);\n        relax(c, i, j === steps - 1 ? half : full);\n      }\n    }\n  }\n  function coolColumns(c, years) {\n    const step = interval(years);\n    for (let i = 0; i < c.input.length; i++) if (c.input[i]) relax(c, i, step);\n  }\n\n  // fractures.mjs\n  function fractureNetwork(s, { aligned = false } = {}) {\n    const fabric = new Float64Array(s.width * s.height);\n    let age = 0;\n    const phase = random(s.seed, 0, 911) * 2 * Math.PI;\n    const strike = aligned ? 0 : (random(s.seed, 0, 701) - 0.5) * Math.PI;\n    return function supply(site) {\n      if (site.start < age) throw RangeError("Out of order source");\n      const decay = Math.exp(-(site.start - age) / 65);\n      age = site.start;\n      const local = Math.sin(phase + site.x / 135 + site.y / 190);\n      const theta = strike + (aligned ? 0.12 : 0.52) * local;\n      const cs = Math.cos(theta), sn = Math.sin(theta);\n      const turn = (0.45 + random(s.seed, site.id, 912) * 0.65) * (local >= 0 ? 1 : -1);\n      const ca = Math.cos(turn), sa = Math.sin(turn);\n      const branch2 = random(s.seed, site.id, 913) * 1.8 - 0.9;\n      const weights = new Float64Array(fabric.length);\n      let sum2 = 0;\n      for (let i = 0; i < weights.length; i++) {\n        fabric[i] *= decay;\n        const [x, y] = coordinates(s, i);\n        const dx = (x - site.x) / radiusMi, dy = (y - site.y) / radiusMi;\n        const u = dx * cs + dy * sn, v = dy * cs - dx * sn;\n        if (Math.abs(u) > 7 || Math.abs(v) > 5) continue;\n        const axis = (t) => 0.32 * (Math.sin(1.6 * t + phase) - Math.sin(phase)) + 0.25 * local * Math.max(0, t - 0.65);\n        const along = (u - branch2) * ca + (v - axis(branch2)) * sa;\n        const across = (v - axis(branch2)) * ca - (u - branch2) * sa;\n        const primary = Math.exp(-((u / 1.85) ** 2 + ((v - axis(u)) / 0.53) ** 2));\n        const secondary = Math.exp(-((along / 1.17) ** 2 + (across / 0.43) ** 2));\n        const sheet = 0.57 * primary + 0.45 * secondary;\n        weights[i] = 0.2 * Math.exp(-u * u - v * v) + sheet * (1 + 0.65 * fabric[i]);\n        fabric[i] = Math.min(1, fabric[i] + sheet);\n        sum2 += weights[i];\n      }\n      return normalizeParcel(s, weights, sum2);\n    };\n  }\n\n  // rock.mjs\n  var layer = (n) => ({ mafic: new Float64Array(n), felsic: new Float64Array(n) });\n  var thickness = (a, i) => a.mafic[i] / rock.basalt + a.felsic[i] / rock.light;\n  var supportM = (rock.mantle / rock.basalt - 1) / (rock.mantle - rock.water);\n  var supportF = (rock.mantle / rock.light - 1) / (rock.mantle - rock.water);\n  var support2 = (a, i) => supportM * a.mafic[i] + supportF * a.felsic[i];\n  var dry = 1 - rock.water / rock.mantle;\n  function terrainState(n) {\n    const field2 = () => new Float64Array(n);\n    return {\n      bed: field2(),\n      solid: layer(n),\n      sediment: layer(n),\n      meltMoved: field2(),\n      cut: field2(),\n      maxWaterError: 0,\n      peakError: 0,\n      flowVolume: 0,\n      riverVolume: 0,\n      lavaVolume: 0,\n      marineVolume: 0\n    };\n  }\n  function move(a, i, b, j, fraction) {\n    const m = a.mafic[i] * fraction, f = a.felsic[i] * fraction;\n    a.mafic[i] -= m;\n    a.felsic[i] -= f;\n    b.mafic[j] += m;\n    b.felsic[j] += f;\n    return m / rock.basalt + f / rock.light;\n  }\n  function excavate(g, i, to, j, depth) {\n    let actual = 0;\n    for (const src of [g.sediment, g.solid]) {\n      const available = thickness(src, i);\n      if (available > 0) actual += move(src, i, to, j, Math.min(1, (depth - actual) / available));\n      if (actual >= depth) break;\n    }\n    return actual;\n  }\n  function datum(base, c, background, broad) {\n    const n = c.input.length;\n    const field2 = new Float64Array(n);\n    for (let i = 0; i < n; i++) {\n      const reference = coldSupport(c, i);\n      const transient = crustDepth(c, i) - c.sag[i] - reference;\n      field2[i] = base.basement[i] + broad * background[i] + thermalLift(c.heat[i]) + transient + reference - supportM * c.basalt[i] - supportF * c.light[i];\n    }\n    return field2;\n  }\n  function surface(g, field2, volume) {\n    const z = g.bed;\n    for (let i = 0; i < z.length; i++) z[i] = field2[i] + support2(g.solid, i) + support2(g.sediment, i);\n    const sea = ocean(z, volume);\n    for (let i = 0; i < z.length; i++) {\n      z[i] -= sea.level;\n      if (z[i] > 0) z[i] *= dry;\n    }\n    g.sea = sea.level * dry;\n    g.maxWaterError = Math.max(g.maxWaterError, sea.error);\n  }\n  function audit(g, c) {\n    for (const [key, source2] of [["mafic", c.basalt], ["felsic", c.light]]) {\n      let expected = 0, kept = 0;\n      for (let i = 0; i < source2.length; i++) {\n        const a = g.solid[key][i], b = g.sediment[key][i];\n        if (!(a >= 0 && b >= 0 && Number.isFinite(a + b))) throw Error("Invalid " + key + " stock at " + i);\n        expected += source2[i];\n        kept += a + b;\n      }\n      g.peakError = Math.max(g.peakError, Math.abs(kept - expected) / Math.max(1, expected));\n    }\n    if (!(g.peakError < 1e-9 && g.maxWaterError < 1e-9))\n      throw Error("Landscape budget failed at relative mass " + g.peakError + " and water " + g.maxWaterError);\n  }\n\n  // spreading.mjs\n  var gravity = 9.81;\n  var seconds = 315576e8;\n  var maxResponse = (rock.mantle - rock.light) / (rock.mantle - rock.water);\n  var densityRatio = rock.basalt / rock.light;\n  function mobility(depth, heat, viscosity) {\n    const channel = Math.min(14e3, Math.max(0, depth - 16e3));\n    const warm = thermalLift(heat);\n    return rock.basalt * gravity * channel ** 3 / (12 * viscosity) * seconds * warm / (warm + 600);\n  }\n  function spread(s, g, c, dt, nonlinear = false, protectLid = false) {\n    const { width: w, dx, viscosity } = s, z = g.bed, n = z.length;\n    const { mafic: m, felsic: f } = g.solid;\n    const rate = new Float64Array(n), active = [], dm = new Float64Array(n), df = new Float64Array(n);\n    let max = 0;\n    for (let i = 0; i < n; i++) {\n      const d = mobility(thickness(g.solid, i), c.heat[i], viscosity) / (dx * dx);\n      if (d > 1e-8) {\n        rate[i] = d;\n        active.push(i);\n        max = Math.max(max, d);\n      }\n    }\n    if (!active.length) return;\n    const steps = Math.max(1, Math.ceil(dt * max * maxResponse * densityRatio / 0.2));\n    const step = dt / steps, touched = [], seen = new Uint8Array(n);\n    function mark(i) {\n      if (!seen[i]) {\n        touched.push(i);\n        seen[i] = 1;\n      }\n    }\n    function transfer(i, j, fraction, cap) {\n      const drop = z[i] - z[j];\n      if (drop <= 0) return;\n      const share = Math.min(cap, fraction * drop);\n      const a = share * m[i], b = share * f[i];\n      dm[i] -= a;\n      dm[j] += a;\n      df[i] -= b;\n      df[j] += b;\n      mark(i);\n      mark(j);\n      g.flowVolume += a / rock.basalt + b / rock.light;\n    }\n    for (let t = 0; t < steps; t++) {\n      for (const i of active) {\n        const depth = thickness(g.solid, i);\n        if (depth <= 16e3) continue;\n        let k = rate[i] * step / depth;\n        if (nonlinear) {\n          const west = i % w ? z[i - 1] - z[i] : 0;\n          const east = i % w !== w - 1 ? z[i + 1] - z[i] : 0;\n          const north = i >= w ? z[i - w] - z[i] : 0;\n          const south = i + w < n ? z[i + w] - z[i] : 0;\n          const slope2 = (west * west + east * east + north * north + south * south) / (2 * dx * dx);\n          const h = Math.min(14e3, depth - 16e3);\n          const stressScale = rock.basalt * gravity * h / (2 * 5e6);\n          k *= Math.min(1, stressScale * stressScale * slope2);\n        }\n        const cap = protectLid ? Math.min(0.23, (depth - 16e3) / (4 * depth)) : 0.23;\n        if (i % w) transfer(i, i - 1, k, cap);\n        if (i % w !== w - 1) transfer(i, i + 1, k, cap);\n        if (i >= w) transfer(i, i - w, k, cap);\n        if (i + w < n) transfer(i, i + w, k, cap);\n      }\n      for (const i of touched) {\n        m[i] += dm[i];\n        f[i] += df[i];\n        const density = z[i] > 0 ? rock.mantle : rock.mantle - rock.water;\n        z[i] += ((rock.mantle / rock.basalt - 1) * dm[i] + (rock.mantle / rock.light - 1) * df[i]) / density;\n        dm[i] = df[i] = seen[i] = 0;\n      }\n      touched.length = 0;\n    }\n  }\n\n  // ../origins/drainage.mjs\n  var diagonal = Math.SQRT2;\n  function drainage(z, width) {\n    const n = z.length, down = new Int32Array(n).fill(-1);\n    const rim = new Float64Array(n), seen = new Uint8Array(n), heap = new Int32Array(n);\n    const land = [], basins = [], basin = new Int32Array(n).fill(-1);\n    const slope = new Float64Array(n), distance = new Float64Array(n);\n    let size = 0;\n    function push(k, h, parent) {\n      seen[k] = 1;\n      rim[k] = h;\n      down[k] = parent;\n      let i = size++;\n      while (i > 0) {\n        const p = i - 1 >> 1;\n        if (rim[heap[p]] <= h) break;\n        heap[i] = heap[p];\n        i = p;\n      }\n      heap[i] = k;\n    }\n    function pop() {\n      const k = heap[0], last = heap[--size];\n      let i = 0;\n      for (; ; ) {\n        let child = 2 * i + 1;\n        if (child >= size) break;\n        if (child + 1 < size && rim[heap[child + 1]] < rim[heap[child]]) child++;\n        if (rim[last] <= rim[heap[child]]) break;\n        heap[i] = heap[child];\n        i = child;\n      }\n      heap[i] = last;\n      return k;\n    }\n    function neighbors(k, visit) {\n      const x = k % width;\n      for (let y = k - width; y <= k + width; y += width) {\n        if (y < 0 || y >= n) continue;\n        const length = y === k ? 1 : diagonal;\n        if (x) visit(y - 1, length);\n        if (y !== k) visit(y, 1);\n        if (x < width - 1) visit(y + 1, length);\n      }\n    }\n    for (let k = 0; k < n; k++) {\n      if (z[k] < 0) continue;\n      let sea = -1, length = Infinity;\n      neighbors(k, (j, d) => {\n        if (z[j] < 0 && d < length) {\n          sea = j;\n          length = d;\n        }\n      });\n      if (sea >= 0) push(k, z[k], sea);\n    }\n    while (size) {\n      const k = pop();\n      land.push(k);\n      neighbors(k, (j) => {\n        if (z[j] >= 0 && !seen[j]) push(j, Math.max(z[j], rim[k]), k);\n      });\n    }\n    for (let k = 0; k < n; k++)\n      if (z[k] >= 0 && !seen[k]) throw Error("Drainage requires an ocean outlet");\n    for (const k of land) {\n      if (rim[k] > z[k]) {\n        if (basin[k] !== -1) continue;\n        const id = basins.length, cells = [k];\n        basin[k] = id;\n        for (let t = 0; t < cells.length; t++) neighbors(cells[t], (j) => {\n          if (z[j] >= 0 && basin[j] === -1 && rim[j] === rim[k] && z[j] < rim[j]) {\n            cells.push(j);\n            basin[j] = id;\n          }\n        });\n        cells.sort((a, b) => z[a] - z[b]);\n        let capacity = 0;\n        for (const j of cells) {\n          capacity += 1e3 * (rim[j] - z[j]);\n          down[j] = down[k];\n        }\n        basins.push({ cells, capacity, outlet: down[k], sill: rim[k] });\n        continue;\n      }\n      neighbors(k, (j, len) => {\n        const fall = (rim[k] - rim[j]) / len;\n        if (fall > slope[k]) {\n          slope[k] = fall;\n          down[k] = j;\n        }\n      });\n      const d = Math.abs(down[k] - k);\n      distance[k] = d === width || d === 1 ? 1 : diagonal;\n    }\n    return { land: Int32Array.from(land), down, slope, distance, basins, basin };\n  }\n\n  // rivers.mjs\n  function fan(s, g, load, mouth) {\n    const w = s.width, x0 = mouth % w, y0 = Math.floor(mouth / w);\n    const seen = /* @__PURE__ */ new Set([mouth]), queue = [mouth], weights = [];\n    let total2 = 0;\n    for (let p = 0; p < queue.length; p++) {\n      const k = queue[p], x = k % w, y = Math.floor(k / w);\n      const weight = Math.exp(-s.dx * Math.hypot(x - x0, y - y0) / 24e3);\n      total2 += weight;\n      weights.push(weight);\n      for (const j of [k - 1, k + 1, k - w, k + w]) {\n        if (j < 0 || j >= g.bed.length || seen.has(j) || g.bed[j] >= 0 || Math.abs(j % w - x) > 1) continue;\n        if (s.dx * Math.hypot(j % w - x0, Math.floor(j / w) - y0) > 55e3) continue;\n        seen.add(j);\n        queue.push(j);\n      }\n    }\n    const m = load.mafic[mouth] / total2, f = load.felsic[mouth] / total2;\n    for (let p = 0; p < queue.length; p++) {\n      g.sediment.mafic[queue[p]] += m * weights[p];\n      g.sediment.felsic[queue[p]] += f * weights[p];\n    }\n    g.marineVolume += thickness(load, mouth);\n  }\n  function routeSediment(s, g, wetMyr, rain = null) {\n    if (!wetMyr || !s.runoff) return;\n    const z = g.bed;\n    const { land, down, slope, distance, basin } = drainage(z, s.width);\n    const units = new Float64Array(z.length);\n    const load = layer(z.length), outlets = /* @__PURE__ */ new Set();\n    for (let p = land.length - 1; p >= 0; p--) {\n      const k = land[p], j = down[k];\n      units[k] += rain ? rain[k] : 1;\n      const area = units[k];\n      units[j] += area;\n      const ds = (distance[k] || 1) * s.dx;\n      const fall = slope[k] * distance[k];\n      const width = rain ? Math.min(8e3, 0.08 * Math.sqrt(area) * s.dx) : 8e3;\n      const fraction = Math.min(1, width / s.dx);\n      const response = 2.5 * wetMyr * s.runoff * Math.sqrt(area) * s.dx / ds * fraction;\n      const incision = Math.max(0, fall) * -Math.expm1(-response);\n      if (basin[k] < 0 && incision > 0) {\n        const cut = excavate(g, k, load, k, incision);\n        g.riverVolume += cut;\n        g.cut[k] += cut;\n      }\n      const catchmentScale = rain ? 16093.44 : s.dx;\n      const length = 2e4 + 18e4 * Math.min(1, Math.sqrt(area) * slope[k] / (0.04 * catchmentScale));\n      const retained = basin[k] >= 0 ? 1 : -Math.expm1(-ds / length);\n      move(load, k, g.sediment, k, retained);\n      move(load, k, load, j, 1);\n      if (z[j] < 0) outlets.add(j);\n    }\n    for (const k of outlets) if (thickness(load, k) > 0) fan(s, g, load, k);\n    for (const k of land) if (thickness(load, k) > 1e-8) throw Error("Unrouted load at " + k);\n  }\n\n  // ../origins/evolution/shape.mjs\n  function coastShape(bed, width, dx) {\n    const n = bed.length, labels = new Uint32Array(n), queue = new Uint32Array(n);\n    let count = 0, big = 0, size = 0, land = 0, substantial = 0;\n    for (let i = 0; i < n; i++) {\n      let visit = function(j) {\n        if (!labels[j] && bed[j] >= 0) {\n          queue[tail++] = j;\n          labels[j] = count;\n        }\n      };\n      if (bed[i] < 0 || labels[i]) continue;\n      let tail = 0;\n      count++;\n      visit(i);\n      for (let head = 0; head < tail; head++) {\n        const k = queue[head];\n        if (k % width) visit(k - 1);\n        if (k % width !== width - 1) visit(k + 1);\n        if (k >= width) visit(k - width);\n        if (k + width < n) visit(k + width);\n      }\n      land += tail;\n      if (tail * dx * dx >= 250) substantial++;\n      if (tail > size) {\n        size = tail;\n        big = count;\n      }\n    }\n    const out = {\n      islands: count,\n      over250Mi2: substantial,\n      largestMi2: size * dx * dx,\n      largestFraction: land ? size / land : 0,\n      cells: size,\n      axisRatio: null,\n      compactness: null,\n      perimeterMi: null\n    };\n    if (!size) return out;\n    let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, edges = 0;\n    for (let k = 0; k < n; k++) if (labels[k] === big) {\n      const x = k % width, y = Math.floor(k / width);\n      sx += x;\n      sy += y;\n      sxx += x * x;\n      syy += y * y;\n      sxy += x * y;\n      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {\n        if (i + x < 0 || i + x >= width || labels[k + j * width + i] !== big)\n          edges += i * j ? Math.SQRT1_2 : 1;\n      }\n    }\n    const a = sxx / size - (sx / size) ** 2 + 1 / 12;\n    const b = syy / size - (sy / size) ** 2 + 1 / 12;\n    const d = Math.hypot(a - b, 2 * (sxy / size - sx * sy / (size * size)));\n    const p = edges * Math.PI / 8;\n    out.perimeterMi = p * dx;\n    if (size >= 25) {\n      out.axisRatio = Math.sqrt((a + b + d) / (a + b - d));\n      out.compactness = 4 * Math.PI * size / (p * p);\n    }\n    return out;\n  }\n\n  // ../origins/atmosphere.mjs\n  var sigma = 5670374419e-17;\n  var gravity2 = 9.81;\n  var carbonLoad = 9e3;\n  var pressureStock = gravity2 * carbonLoad;\n  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;\n  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;\n\n  // ../origins/evolution/stellar.mjs\n  var phases = [\n    ["Young", 0.89, 5596],\n    ["Mature", 1, 5772],\n    ["Late main sequence", 1.37, 5751],\n    ["First giant", 256, 2602],\n    ["Helium burning", 11.2, 4667],\n    ["Late giant", 149, 3200]\n  ];\n  var defaultExpansion = 20;\n  function solarTrack(expansion = defaultExpansion) {\n    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)\n      throw RangeError("Peak expansion must be between 10 and 256");\n    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);\n    return phases.map(([phase, r, t]) => {\n      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;\n      const diameterMi = 10 * ratio;\n      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;\n      return { phase, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };\n    });\n  }\n  function directLight(star, distanceMi, heightMi = 200) {\n    if (!(Number.isFinite(distanceMi) && distanceMi >= 0 && Number.isFinite(heightMi) && heightMi >= 0))\n      throw RangeError("Invalid distance or height");\n    const height = Math.max(heightMi, star.diameterMi / 2 + 5);\n    const range = Math.hypot(distanceMi, height);\n    return { centerMi: height, wattsM2: star.luminosityW * height / (4 * Math.PI * range ** 3 * 1609.344 ** 2) };\n  }\n\n  // survey.mjs\n  var defaults2 = Object.freeze({\n    seed: 48,\n    width: 192,\n    refine: 1,\n    viscosity: 3e20,\n    expansion: 20,\n    runoff: 1,\n    peakYears: 100,\n    absorption: 0.65\n  });\n  function summarize(s, g) {\n    const area = (s.miles / s.width) ** 2, factor = area * 1.609344 ** 2 / 1e3;\n    const sediment = Float32Array.from(g.bed, (_, i) => thickness(g.sediment, i));\n    const heights = g.bed.filter((h) => h >= 0).sort();\n    const shape = coastShape(g.bed, s.width, s.miles / s.width);\n    const shelf = g.bed.reduce((n, z) => n + Number(z < 0 && z >= -200), 0) * area;\n    const sum2 = sediment.reduce((a, b) => a + b, 0);\n    const out = {\n      land: area * heights.length,\n      shelf,\n      shape,\n      high: heights.at(-1) ?? null,\n      p95: heights[Math.floor(0.95 * heights.length)] ?? null,\n      level: g.sea,\n      flowKm3: g.flowVolume * factor,\n      erodedKm3: g.riverVolume * factor,\n      marineKm3: g.marineVolume * factor,\n      sedimentKm3: sum2 * factor,\n      movedKm3: g.lavaVolume * factor,\n      massError: g.peakError,\n      waterError: g.maxWaterError\n    };\n    if (s.fields) out.map = {\n      bed: Float32Array.from(g.bed),\n      sediment,\n      cut: Float32Array.from(g.cut),\n      moved: Float32Array.from(g.meltMoved)\n    };\n    return out;\n  }\n\n  // rift/forcing.mjs\n  var mile = 1609.344;\n  var presets = Object.freeze({\n    M: emitter(3, 3300),\n    K: emitter(7, 4600),\n    G: Object.freeze(solarTrack()[1]),\n    F: emitter(13, 6500)\n  });\n  function emitter(diameterMi, kelvin) {\n    const luminosityW = Math.PI * (diameterMi * mile) ** 2 * sigma * kelvin ** 4;\n    return Object.freeze({ diameterMi, kelvin, luminosityW });\n  }\n  var defaults3 = Object.freeze({\n    seed: 48,\n    width: 384,\n    spacing: 900,\n    type: "M",\n    rate: 6,\n    share: 0.35,\n    runoff: 1,\n    refine: 1,\n    duty: 0.5,\n    altitude: 90,\n    absorption: 0.65,\n    history: "clustered"\n  });\n  var generations = 7;\n  var intervalMyr = 5;\n  var coolingMyr = 60;\n  function settings(input = {}) {\n    const s = { ...defaults3, ...input };\n    if (typeof s.type !== "string" || !Object.hasOwn(presets, s.type) || !["clustered", "staggered"].includes(s.history) || !Number.isInteger(s.seed) || s.seed < 0 || s.seed > 99999 || ![192, 384, 768].includes(s.width) || ![1, 2, 4].includes(s.refine))\n      throw RangeError("Unrecognized stellar class, seed or grid");\n    for (const [key, min, max] of [\n      ["spacing", 300, 1500],\n      ["rate", 0, 12],\n      ["share", 0, 1],\n      ["runoff", 0, 3],\n      ["duty", 0.05, 1],\n      ["altitude", 20, 2400],\n      ["absorption", 0.1, 1]\n    ]) {\n      if (!Number.isFinite(s[key]) || s[key] < min || s[key] > max)\n        throw RangeError("Invalid " + key);\n    }\n    const miles = 3840;\n    return {\n      ...s,\n      version: 1,\n      height: s.width * 5 / 16,\n      miles,\n      dx: mile * miles / s.width,\n      meltDepthM: rock.referenceDepth,\n      viscosity: 3e20\n    };\n  }\n  function catalog(s) {\n    const phase = 2 * Math.PI * random(s.seed, 0, 111);\n    const axis = (x) => 38 * Math.sin(x / 225 + phase) + 13 * Math.sin(x / 97 - phase);\n    const waves = Array.from({ length: generations }, (_, wave) => Array.from({ length: 3 }, (_2, pos) => {\n      const id = wave * 3 + pos;\n      const shift = s.history === "staggered" ? [-3, 1, -1, 3, -2, 2, 0][wave] / 7 : 0;\n      const excursion = shift * Math.min(s.spacing, 2 * (1600 - s.spacing));\n      const x = (pos - 1) * s.spacing + excursion + (random(s.seed, id, 112) - 0.5) * Math.min(160, s.spacing * 0.2);\n      return { id, x, y: axis(x) + (random(s.seed, id, 113) - 0.5) * 150, start: intervalMyr * wave };\n    }));\n    const nearest = waves.flatMap((sites2) => sites2.map((p) => Math.min(...sites2.filter((q) => q !== p).map((q) => Math.hypot(p.x - q.x, p.y - q.y)))));\n    return {\n      axis,\n      waves,\n      minimum: Math.min(...nearest),\n      mean: nearest.reduce((x, y) => x + y, 0) / nearest.length\n    };\n  }\n  var limits = Object.freeze([273.15, 323.15, 373.15].map((t) => sigma * t ** 4));\n  function illumination(s, sites2) {\n    const flux = new Float64Array(s.width * s.height);\n    const unit = s.miles / s.width;\n    const factor = directLight(presets[s.type], 0, s.altitude).wattsM2 * s.duty * s.absorption;\n    const dx2 = new Float64Array(s.width);\n    for (const site of sites2) {\n      for (let x = 0; x < s.width; x++) dx2[x] = (((x + 0.5 - s.width / 2) * unit - site.x) / s.altitude) ** 2;\n      for (let y = 0; y < s.height; y++) {\n        const a = 1 + (((y + 0.5 - s.height / 2) * unit - site.y) / s.altitude) ** 2;\n        for (let x = 0; x < s.width; x++) {\n          const d = a + dx2[x];\n          flux[y * s.width + x] += factor / (d * Math.sqrt(d));\n        }\n      }\n    }\n    return flux;\n  }\n  function distributeHeat(s, target, sites2, energy, age) {\n    const cell = s.miles / s.width;\n    function profile(n, center, radius) {\n      const a = new Float64Array(n);\n      let sum2 = 0;\n      for (let i = 0; i < n; i++) {\n        a[i] = Math.exp(-((((i + 0.5 - n / 2) * cell - center) / radius) ** 2));\n        sum2 += a[i];\n      }\n      if (!(sum2 > 0)) throw Error("Empty mantle footprint");\n      for (let i = 0; i < n; i++) a[i] /= sum2;\n      return a;\n    }\n    for (const site of sites2) {\n      const rx = Math.min(340, 75 + 80 * age / 1.609344);\n      const ry = Math.min(125, 75 + 25 * age / 1.609344);\n      const x = profile(s.width, site.x, rx), y = profile(s.height, site.y, ry);\n      for (let row = 0; row < s.height; row++) {\n        const scale = y[row] * energy / sites2.length;\n        for (let col = 0; col < s.width; col++) target[row * s.width + col] += scale * x[col];\n      }\n    }\n  }\n  var deltaK = (heat) => thermalLift(heat) / (15e4 * rock.expansion);\n\n  // rift/plate.mjs\n  var initialM = 7e3;\n  var reserveShare = 0.15;\n  var densityFactor = (rock.mantle - rock.basalt) / (rock.mantle - rock.water);\n  var dip = Math.tan(55 * Math.PI / 180);\n  var relaxationMyr = 7;\n  var taper = (x) => Math.min(1, Math.max(0, x));\n  var total = (a) => a.reduce((x, y) => x + y, 0);\n  function plate(s, axis) {\n    const n = s.width * s.height;\n    const field2 = () => new Float64Array(n);\n    const center = new Float64Array(s.width);\n    const width = new Float64Array(s.width);\n    const footwall = field2(), hanging = field2();\n    for (let x = 0; x < s.width; x++) {\n      const miles = (x + 0.5 - s.width / 2) * s.miles / s.width;\n      center[x] = axis(miles) * 1609.344;\n      width[x] = 57e3 + 12500 * Math.sin(miles / 103) + 8e3 * Math.cos(miles / 61);\n      let up = 0, down = 0;\n      for (let y = 0; y < s.height; y++) {\n        const i = y * s.width + x;\n        const a = Math.abs((y + 0.5 - s.height / 2) * s.dx - center[x]) - width[x];\n        const outside = taper(0.5 + a / s.dx);\n        footwall[i] = outside * Math.exp(-Math.max(a, 0) / 39e3);\n        hanging[i] = (1 - outside) * Math.exp(Math.min(a, 0) / 39e3);\n        up += footwall[i];\n        down += hanging[i];\n      }\n      for (let i = x; i < n; i += s.width) footwall[i] = (footwall[i] - hanging[i] * up / down) / (1 + up / down);\n    }\n    return {\n      center,\n      width,\n      shape: footwall,\n      old: field2().fill(initialM),\n      fresh: field2(),\n      birth: field2(),\n      opening: new Float64Array(s.width),\n      offset: new Float64Array(s.width),\n      velocity: field2(),\n      fill: field2(),\n      added: 0,\n      offered: 0\n    };\n  }\n  function advect(s, p, g) {\n    const w = s.width, n = p.old.length, v = p.velocity;\n    const stocks = [p.old, p.fresh, p.birth, g.solid.mafic, g.solid.felsic, g.sediment.mafic, g.sediment.felsic];\n    for (const a of stocks) {\n      for (let i = 0; i < n - w; i++) if (v[i] < 0) {\n        const transfer = -v[i] * a[i + w];\n        a[i + w] -= transfer;\n        a[i] += transfer;\n      }\n      for (let i = n - w - 1; i >= 0; i--) if (v[i] > 0) {\n        const remaining = 1 + (i >= w ? Math.min(0, v[i - w]) : 0);\n        const transfer = v[i] / remaining * a[i];\n        a[i] -= transfer;\n        a[i + w] += transfer;\n      }\n    }\n  }\n  function deform(s, p, g, c, heat, time, dt, available) {\n    const w = s.width, n = p.old.length, dx = s.dx;\n    const fraction = s.rate * 1e3 * dt / (2 * dx);\n    if (fraction > 0.45) throw RangeError("Reduce the rift time step");\n    p.offered += available;\n    let requested = 0;\n    const decay = Math.exp(-dt / relaxationMyr);\n    for (let x = 0; x < w; x++) {\n      p.offset[x] *= decay;\n      const y0 = p.center[x], half = p.width[x];\n      const row = y0 / dx + s.height / 2 - 0.5;\n      const k = x + Math.floor(row) * w, mix = row - Math.floor(row);\n      const hot = deltaK(heat[k] * (1 - mix) + heat[k + w] * mix);\n      const shield = (c.strengthened[k] * (1 - mix) + c.strengthened[k + w] * mix) / (rock.root * rock.minimumRoot);\n      const coupling = hot / (hot + 80) / (1 + shield);\n      const edge = taper(Math.min(x + 0.5, w - x - 0.5) * dx / 4e5);\n      const opening = s.rate * 1e3 * dt * coupling * edge;\n      p.opening[x] += opening;\n      const fillRate = 0.85 * hot / (hot + 45);\n      let previous = 0;\n      for (let i = x, y = 0; i < n; i += w, y++) {\n        const d = (y + 1 - s.height / 2) * dx - y0;\n        const outer = taper((s.height * dx / 2 - Math.abs(d + y0)) / 37e4);\n        const face = Math.min(1, Math.max(-1, d / half)) * outer * opening / (2 * dx);\n        p.velocity[i] = face;\n        p.fill[i] = Math.max(0, face - previous) * initialM * fillRate;\n        requested += p.fill[i];\n        previous = face;\n      }\n    }\n    const factor = requested > 0 ? Math.min(1, available / requested) : 0;\n    advect(s, p, g);\n    for (let x = 0; x < w; x++) {\n      let filled = 0, extension = 0;\n      for (let i = x; i < n; i += w) {\n        const added = p.fill[i] * factor;\n        p.fresh[i] += added;\n        p.birth[i] += added * (time + dt / 2);\n        filled += added;\n        extension = Math.max(extension, Math.abs(p.velocity[i]) * 2 * dx);\n      }\n      p.added += filled;\n      const heave = Math.max(0, extension - filled * dx / initialM) / 2;\n      p.offset[x] += 0.16 * dip * heave * relaxationMyr * (1 - decay) / dt;\n    }\n  }\n  function relief(p, i) {\n    const x = i % p.center.length;\n    return p.shape[i] * p.offset[x];\n  }\n  function support3(p, i) {\n    return (p.old[i] + p.fresh[i] - initialM) * densityFactor + relief(p, i);\n  }\n  function checkPlate(p, time) {\n    for (let i = 0; i < p.old.length; i++) {\n      if (!(p.old[i] >= 0 && p.fresh[i] >= 0 && p.birth[i] >= 0 && p.birth[i] <= time * p.fresh[i] + 1e-6))\n        throw Error("Invalid crust or age moment");\n    }\n    const error = Math.max(\n      Math.abs(total(p.old) / (initialM * p.old.length) - 1),\n      Math.abs(total(p.fresh) - p.added) / Math.max(1, p.added)\n    );\n    if (!(error < 1e-9 && p.added <= p.offered * (1 + 1e-10))) throw Error("Plate budget failed");\n    return error;\n  }\n\n  // rift/model.mjs\n  var sum = (values) => values.reduce((a, b) => a + b, 0);\n  var activeEnd = (generations - 1) * intervalMyr + 1;\n  var field = (n) => new Float64Array(n);\n  function branch(s, axis, share, rate, name) {\n    const n = s.width * s.height;\n    return { name, share, rate, g: terrainState(n), p: plate(s, axis), level: field(n), error: 0 };\n  }\n  function topography(b, background, volume) {\n    const { p, heat, level, baseHeat, g } = b;\n    for (let i = 0; i < level.length; i++) {\n      level[i] = background[i] + support3(p, i) + thermalLift(heat[i] - baseHeat[i]);\n    }\n    surface(g, level, volume);\n  }\n  function deliver(s, base, c, supply, sites2, branches) {\n    const mass = field(c.input.length);\n    for (const site of sites2) {\n      const parcel2 = supply(site);\n      for (let i = 0; i < mass.length; i++) mass[i] += parcel2[i];\n    }\n    const available = sum(mass) * reserveShare * rock.meltFraction / rock.basalt;\n    for (let i = 0; i < mass.length; i++) mass[i] *= 1 - reserveShare;\n    const priorM = c.basalt.slice(), priorF = c.light.slice(), residual = c.heat.slice();\n    applyPulse(s, base, c, mass, { first: sites2[0].start === 0 });\n    const decay = Math.exp(-1 / rock.cooling);\n    for (let i = 0; i < mass.length; i++) residual[i] = Math.max(0, c.heat[i] - decay * residual[i]);\n    for (const b of branches) {\n      for (let i = 0; i < mass.length; i++) {\n        b.g.solid.mafic[i] += c.basalt[i] - priorM[i];\n        b.g.solid.felsic[i] += c.light[i] - priorF[i];\n      }\n    }\n    return { available, energy: sum(residual), sites: sites2, start: sites2[0].start + 0.5 };\n  }\n  function evolve(s, b, base, c, level, time, dt, available, rain) {\n    const { p, g, heat } = b;\n    if (b.rate) deform({ ...s, rate: b.rate }, p, g, c, heat, time, dt, available);\n    else p.offered += available;\n    topography(b, level, base.volume);\n    spread(s, g, { heat }, dt, true, true);\n    if (rain && s.runoff) {\n      topography(b, level, base.volume);\n      routeSediment(s, g, 0.04 * dt, rain);\n    }\n  }\n  function check(b, c) {\n    audit(b.g, c);\n    const ref = sum(c.heat);\n    b.error = Math.max(b.error, Math.abs(sum(b.heat) - ref) / Math.max(1, ref));\n    if (!(b.error < 1e-9)) throw Error("Lateral heat budget failed");\n  }\n  function measure(s, b, axis, flux, time, fields) {\n    const { p, g, heat } = b, area = (s.dx / 1e3) ** 2, w = s.width;\n    const stats = summarize({ ...s, fields: false }, g);\n    const reach = Math.round(40 * w / s.miles);\n    let mild = 0, hot = 0, steam = 0, count = 0, local = 0, low = Infinity, gap = Infinity;\n    let opening = 0, samples = 0, peak = 0;\n    for (let x = 0; x < w; x++) {\n      const mi = (x + 0.5 - w / 2) * s.miles / w;\n      if (Math.abs(mi) > s.spacing) continue;\n      const k = x + w * Math.floor(axis(mi) * w / s.miles + s.height / 2);\n      low = Math.min(low, p.opening[x]);\n      gap = Math.min(gap, deltaK(heat[k]));\n      opening += p.opening[x];\n      samples++;\n    }\n    for (let i = 0; i < g.bed.length; i++) {\n      peak = Math.max(peak, Math.abs(relief(p, i)));\n      if (g.bed[i] < 0) continue;\n      if (flux) {\n        if (flux[i] > limits[1]) hot++;\n        else if (flux[i] >= limits[0]) mild++;\n        if (flux[i] >= limits[2]) steam++;\n      }\n      for (const j of [i % w + reach < w ? i + reach : -1, i + reach * w]) {\n        if (g.bed[j] >= 0) {\n          local += Math.abs(g.bed[i] - g.bed[j]);\n          count++;\n        }\n      }\n    }\n    const land = stats.land / (s.miles / w) ** 2;\n    const report = {\n      ...stats,\n      time,\n      share: b.share,\n      rate: b.rate,\n      name: b.name,\n      mild: flux && land ? mild / land : null,\n      hot: flux && land ? hot / land : null,\n      steam: flux && land ? steam / land : null,\n      localRelief: count ? local / count : null,\n      minimumK: gap,\n      meanOpeningKm: opening / samples / 1e3,\n      minimumOpeningKm: low / 1e3,\n      maxOffsetM: peak,\n      newKm3: p.added * area / 1e3,\n      availableKm3: p.offered * area / 1e3,\n      plateError: checkPlate(p, time),\n      heatError: b.error\n    };\n    if (fields) report.map = {\n      bed: Float32Array.from(g.bed),\n      fault: Float32Array.from(p.old, (_, i) => relief(p, i)),\n      heat: Float32Array.from(heat, deltaK),\n      fresh: Float32Array.from(p.fresh),\n      age: Float32Array.from(p.birth, (v, i) => p.fresh[i] > 1 ? time - v / p.fresh[i] : -1),\n      cut: Float32Array.from(g.cut),\n      old: Float32Array.from(p.old)\n    };\n    return report;\n  }\n  function runRift(input = {}, progress) {\n    const { fields = false, ...parameters } = input;\n    const s = settings(parameters);\n    const { waves, axis, mean, minimum } = catalog(s);\n    const base = foundation(s), n = base.basement.length, c = columns(n);\n    const supply = fractureNetwork(s, { aligned: true });\n    const branches = [\n      branch(s, axis, 0, 0, "Local heat"),\n      branch(s, axis, 0, s.rate, "Local heat + strain"),\n      branch(s, axis, s.share, 0, "Shared heat"),\n      branch(s, axis, s.share, s.rate, "Shared heat + strain")\n    ];\n    const zero = field(n), shared = field(n), pulses = [];\n    for (const b of branches) {\n      b.baseHeat = c.heat;\n      b.heat = b.share ? shared : c.heat;\n    }\n    function heatAt(t) {\n      if (!s.share) return;\n      for (let i = 0; i < n; i++) shared[i] = c.heat[i] * (1 - s.share);\n      for (const pulse of pulses) {\n        const age = t - pulse.start;\n        const energy = pulse.energy * s.share * Math.exp(-(age - 0.5) / rock.cooling);\n        distributeHeat(s, shared, pulse.sites, energy, age);\n      }\n    }\n    let time = 0, flux;\n    const tick = 1 / (s.refine * (s.rate * 1e3 > 0.9 * s.dx ? 2 : 1));\n    function step(dt, available = 0, rain = null) {\n      const level = datum(base, c, zero, 0);\n      for (const b of branches) evolve(s, b, base, c, level, time, dt, available, rain);\n      time += dt;\n    }\n    function cool(dt) {\n      coolColumns(c, dt);\n      heatAt(time + dt);\n    }\n    function snapshot(light2) {\n      const level = datum(base, c, zero, 0);\n      return branches.map((b) => {\n        check(b, c);\n        topography(b, level, base.volume);\n        return measure(s, b, axis, light2, time, fields);\n      });\n    }\n    for (const [wave, sites2] of waves.entries()) {\n      const pulse = deliver(s, base, c, supply, sites2, branches);\n      pulses.push(pulse);\n      heatAt(time + 1);\n      flux = illumination(s, sites2);\n      const rain = Float64Array.from(flux, (q) => Math.min(\n        1,\n        Math.max(0, (q - limits[0]) / 70),\n        Math.max(0, (limits[2] - q) / 220)\n      ));\n      for (let t = 0; t < 1; t += tick) step(tick, pulse.available * tick, rain);\n      for (const b of branches) check(b, c);\n      progress?.(wave + 1, generations + 1);\n      if (time === activeEnd) break;\n      for (let t = 1; t < intervalMyr; t += tick) {\n        cool(tick);\n        step(tick);\n      }\n    }\n    const active = snapshot(flux);\n    for (let elapsed = 0; elapsed < coolingMyr; ) {\n      const dt = Math.min(4 / s.refine, coolingMyr - elapsed);\n      cool(dt);\n      const level = datum(base, c, zero, 0);\n      for (const b of branches) {\n        const decay = Math.exp(-dt / relaxationMyr);\n        for (let x = 0; x < s.width; x++) b.p.offset[x] *= decay;\n        topography(b, level, base.volume);\n        spread(s, b.g, { heat: b.heat }, dt, true, true);\n      }\n      time += dt;\n      elapsed += dt;\n    }\n    const cooled = snapshot(null);\n    progress?.(generations + 1, generations + 1);\n    return {\n      s,\n      mean,\n      minimum,\n      waves,\n      active,\n      cooled,\n      budget: budget(c, s.dx ** 2),\n      flux: fields ? Float32Array.from(flux) : void 0\n    };\n  }\n\n  // rift/worker.mjs\n  self.onmessage = ({ data }) => {\n    try {\n      const result = runRift({ ...data, fields: true }, (step, total2) => self.postMessage({ step, total: total2 }));\n      const buffers = [result.flux.buffer];\n      for (const branch2 of [...result.active, ...result.cooled]) {\n        for (const a of Object.values(branch2.map)) buffers.push(a.buffer);\n      }\n      self.postMessage({ result }, buffers);\n    } catch (e) {\n      self.postMessage({ error: e.message });\n    }\n  };\n})();\n'], { type: "text/javascript" }));
+  var percent = ["duty", "share", "absorption"];
+  var controls = Array.from($("form").querySelectorAll("input,select"));
+  for (const el of controls) el.value = percent.includes(el.id) ? Math.round(defaults2[el.id] * 100) : defaults2[el.id];
+  var job;
+  var result;
+  var scales2 = {
+    light: [[-Infinity, "#102f48", "Below 32\xB0F"], [32, "#98bf73", "32\u2013122\xB0F"], [122, "#e8a652", "122\u2013212\xB0F"], [212, "#a63527", "Above 212\xB0F"]],
+    heat: [[0, "#0a253b", "Under 5 K"], [5, "#1b7074", "5\u201325 K"], [25, "#9dbd86", "25\u201375 K"], [75, "#e3ba6e", "75\u2013150 K"], [150, "#c25837", "150 K or more"]],
+    fault: [[-Infinity, "#1b5777", "Down >250 m"], [-250, "#81afa4", "Down 10\u2013250 m"], [-10, "#eee5cc", "Within 10 m"], [10, "#d59a54", "Up 10\u2013250 m"], [250, "#a64c32", "Up >250 m"]],
+    fresh: [[0, "#113249", "Under 1 m"], [1, "#216a73", "1\u2013100 m"], [100, "#91ba91", "100\u2013500 m"], [500, "#ebbc71", "500\u20131,000 m"], [1e3, "#c35c36", "1 km or more"]],
+    age: [[-1, "#113249", "Under 1 m of basalt"], [0, "#f6d786", "0\u201310 Myr"], [10, "#cb774f", "10\u201320 Myr"], [20, "#86434a", "20\u201340 Myr"], [40, "#91ba91", "40 Myr or older"]],
+    cut: [[0, "#103046", "Under 1 m"], [1, "#1e757b", "1\u201330 m"], [30, "#98bc87", "30\u2013100 m"], [100, "#edbd6e", "100\u2013200 m"], [200, "#ad4b33", "200 m or more"]],
+    old: [[0, "#973b31", "Under 4 km"], [4e3, "#d77b40", "4\u20136 km"], [6e3, "#dab979", "6\u20136.99 km"], [6990, "#17445d", "Near 7 km"], [7010, "#508d89", "Thickened"]]
+  };
+  var notes = {
+    bed: "Elevations share a fixed sea-level scale. Each case conserves the same water volume.",
+    light: "Averaged absorbed sunlight across both land and ocean. The gold contour traces the coast. The living sources are identical in both cases.",
+    heat: "Equivalent excess temperature averaged over a 150 km mantle column. This proxies weakening at depth.",
+    fault: "Residual vertical displacement on each side of two prescribed normal faults. Thinning and thickening are counted separately.",
+    fresh: "Basalt added at the extending axis from a finite reserve. The rest of the opening thins existing crust.",
+    age: "Mass-weighted time since the axial basalt was added. Mixed ages share a cell.",
+    old: "The initial 7 km oceanic sheet moves away from the axis and shortens at the outer margins.",
+    cut: "Gross erosion accumulated during seven wet windows. Sediment can be deposited and eroded again."
+  };
+  function value(frame, layer, i) {
+    return layer === "light" ? temp(result.flux[i]) : frame.map[layer][i];
+  }
+  function viewport() {
+    const { s, waves } = result;
+    const zoom = $("area").value === "all" ? 1 : 3;
+    const width = s.width / zoom, height = s.height / zoom;
+    const cell = s.miles / s.width;
+    const site = zoom === 1 ? { x: 0, y: 0 } : waves.at(-1)[Number($("area").value)];
+    const offset = (span2, size, pos) => Math.max(0, Math.min(span2 - size, Math.round((span2 - size) / 2 + pos / cell)));
+    const x = offset(s.width, width, site.x), y = offset(s.height, height, site.y);
+    return { width, height, x, y, miles: cell * width, cell };
+  }
+  function draw(side, frame, layer) {
+    const canvas = $(side), ctx = canvas.getContext("2d"), { s, waves } = result;
+    const stats = $("epoch").value === "active" ? [["Land", fmt(frame.land) + " mi\xB2"], ["32\u2013122\xB0F", pct(frame.mild)], ["Above 122\xB0F", pct(frame.hot)]] : [["Land", fmt(frame.land) + " mi\xB2"], ["High point", fmt(frame.high) + " m"], ["Shelf", fmt(frame.shelf) + " mi\xB2"]];
+    $(side + "Title").textContent = frame.name;
+    $(side + "Stats").innerHTML = stats.map(([label, v]) => "<small>" + label + "<b>" + v + "</b></small>").join("");
+    canvas.setAttribute("aria-label", frame.name + " \xB7 " + $("layer").selectedOptions[0].textContent);
+    const area = viewport();
+    if (layer === "bed") {
+      const bed = new Float32Array(area.width * area.height);
+      for (let row = 0; row < area.height; row++) {
+        const i = (row + area.y) * s.width + area.x;
+        bed.set(frame.map.bed.subarray(i, i + area.width), row * area.width);
+      }
+      terrain(canvas, { map: { bed } }, "bed", area, area.miles);
+    } else drawLayer(ctx, canvas, frame, area, layer);
+    for (const wave of $("scars").checked ? waves : [waves.at(-1)]) {
+      const last = wave === waves.at(-1);
+      for (const site of wave) {
+        const x = (site.x / area.cell + s.width / 2 - area.x) * canvas.width / area.width;
+        const y = (site.y / area.cell + s.height / 2 - area.y) * canvas.height / area.height;
+        ctx.beginPath();
+        ctx.arc(x, y, last ? 6 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#162831";
+        ctx.strokeStyle = last ? "#fff2c9" : "#f7c679";
+        ctx.lineWidth = 2;
+        if (last) ctx.fill();
+        ctx.stroke();
+      }
+    }
+  }
+  function drawLayer(ctx, canvas, frame, area, layer) {
+    const { s } = result;
+    const small = document.createElement("canvas");
+    small.width = s.width;
+    small.height = s.height;
+    const c = small.getContext("2d"), img = c.createImageData(s.width, s.height);
+    const scale = scales2[layer].map(([a, b]) => [a, ...b.slice(1).match(/../g).map((v) => parseInt(v, 16)), 255]);
+    const bed = frame.map.bed;
+    for (let i = 0; i < bed.length; i++) {
+      const v = value(frame, layer, i);
+      let j = 0;
+      while (j + 1 < scale.length && v >= scale[j + 1][0]) j++;
+      const coast = layer === "light" && bed[i] >= 0 && (bed[i - s.width] < 0 || bed[i + s.width] < 0 || i % s.width && bed[i - 1] < 0 || i % s.width !== s.width - 1 && bed[i + 1] < 0);
+      const color = scale[j];
+      img.data[4 * i] = coast ? 255 : color[1];
+      img.data[4 * i + 1] = coast ? 229 : color[2];
+      img.data[4 * i + 2] = coast ? 166 : color[3];
+      img.data[4 * i + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(small, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height);
+  }
+  function render() {
+    if (!result) return;
+    const { s, minimum, mean } = result, epoch = $("epoch").value;
+    const active = epoch === "active";
+    $("layer").querySelector('[value="light"]').disabled = !active;
+    if (!active && $("layer").value === "light") $("layer").value = "bed";
+    const layer = $("layer").value, frames = result[epoch];
+    const a = frames[Number($("compare").value)], b = frames[3];
+    draw("left", a, layer);
+    draw("right", b, layer);
+    $("story").textContent = "Nearest living neighbor averaged " + fmt(mean) + " mi across seven generations. The closest pair was " + fmt(minimum) + " mi apart.";
+    $("legend").innerHTML = layer === "bed" ? '\u22125.6 km <i class="bar" style="background:linear-gradient(90deg,#0a2133,#19667a 22%,#a5d1bf 31%,#eed98e 31%,#5e955e 42%,#996042 72%,#fff9e8)"></i> 12.5 km and higher' : scales2[layer].map(([, color, label]) => '<span><i style="background:' + color + '"></i>' + label + "</span>").join("");
+    $("caption").textContent = notes[layer];
+    $("probe").textContent = "Point at either map to compare the same location. Dots mark the last three " + (active ? "suns." : "extinct wells.");
+    $("data").innerHTML = frames.map((r) => "<tr>" + [
+      r.name,
+      fmt(r.meanOpeningKm, 1) + " km",
+      fmt(1e3 * r.minimumOpeningKm) + " m",
+      fmt(r.newKm3) + " km\xB3",
+      fmt(r.localRelief) + " m",
+      fmt(r.erodedKm3) + " km\xB3",
+      fmt(r.land) + " mi\xB2"
+    ].map((v) => "<td>" + v + "</td>").join("") + "</tr>").join("");
+    $("guide").textContent = "Two identical stars at " + fmt(s.altitude) + " mi height, visible " + pct(s.duty) + " of the time with " + pct(s.absorption) + " absorption. The distances below are between the stars.";
+    $("pairs").innerHTML = Object.entries(presets).map(([type, star]) => {
+      const { hot, cold, steam } = pairBand(s, type);
+      return '<tr class="' + (s.type === type ? "selected" : "") + '">' + [
+        type,
+        star.diameterMi + " mi",
+        fmt(star.kelvin) + " K",
+        steam ? "Under " + fmt(steam) + " mi" : "Never",
+        cold ? fmt(hot) + "\u2013" + fmt(cold) + " mi" : "Too cold"
+      ].map((v) => "<td>" + v + "</td>").join("") + "</tr>";
+    }).join("");
+  }
+  function inspect(e) {
+    if (!result) return;
+    const { s } = result, r = e.currentTarget.getBoundingClientRect();
+    const area = viewport();
+    const x = area.x + Math.floor((e.clientX - r.left) * area.width / r.width);
+    const y = area.y + Math.floor((e.clientY - r.top) * area.height / r.height);
+    if (x < 0 || y < 0 || x >= s.width || y >= s.height) return;
+    const layer = $("layer").value, frames = result[$("epoch").value];
+    const units = { light: "\xB0F", age: " Myr", heat: " K" }[layer] ?? " m";
+    $("probe").textContent = [Number($("compare").value), 3].map((k) => {
+      const f = frames[k], v = value(f, layer, y * s.width + x);
+      return f.name + "  " + (layer === "age" && v < 0 ? "no sample" : fmt(v, 1) + units);
+    }).join("     \u2022     ");
+  }
+  function stop(message) {
+    job?.terminate();
+    job = null;
+    $("stop").disabled = true;
+    $("status").textContent = message;
+  }
+  function run() {
+    stop("Preparing comparison\u2026");
+    const options = Object.fromEntries(controls.map((el) => [el.id, typeof defaults2[el.id] === "string" ? el.value : Number(el.value) / (percent.includes(el.id) ? 100 : 1)]));
+    const worker = new Worker(url);
+    job = worker;
+    $("stop").disabled = false;
+    $("results").hidden = true;
+    worker.onerror = (e) => {
+      if (job === worker) stop(e.message);
+    };
+    worker.onmessage = ({ data }) => {
+      if (job !== worker) return;
+      if (data.error) return stop(data.error);
+      if (data.step) {
+        $("status").textContent = data.step >= data.total - 1 ? "Cooling and checking rock budgets\u2026" : "Completed generation " + data.step + " of " + (data.total - 1) + "\u2026";
+        return;
+      }
+      result = data.result;
+      const s = result.s;
+      stop("Seed " + s.seed + " \xB7 " + s.type + " \xB7 " + s.altitude + " mi high \xB7 " + s.spacing + " mi spacing \xB7 " + pct(s.share) + " heat moved \xB7 " + s.rate + " mm/yr maximum \xB7 " + s.width + " cells across");
+      render();
+      $("results").hidden = false;
+    };
+    worker.postMessage(options);
+  }
+  $("stop").onclick = () => stop("Stopped. Run comparison to restart.");
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    run();
+  };
+  function edited() {
+    stop("Settings changed. Run comparison to update the maps.");
+    $("results").hidden = true;
+  }
+  $("form").oninput = edited;
+  for (const btn of document.querySelectorAll("[data-case]")) btn.onclick = () => {
+    const [type, altitude, spacing] = btn.dataset.case.split(" ");
+    $("type").value = type;
+    $("altitude").value = altitude;
+    $("spacing").value = spacing;
+    edited();
+  };
+  for (const id of ["epoch", "layer", "compare", "area", "scars"]) $(id).onchange = render;
+  for (const id of ["left", "right"]) $(id).onpointermove = inspect;
+  run();
+})();
+</script></body></html>

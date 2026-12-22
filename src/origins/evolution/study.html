@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land after the last sun · Sunwell Atlas</title>
+<style>
+:root{--ink:#173537;--muted:#526b6b;--edge:#d5dad3;--paper:#f5f3ea;--white:#fffefa;--teal:#006961;--orange:#a14424}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);margin:0;font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1250px;margin:auto;padding:0 3%}
+header{background:#123538;color:#f9f4e7}
+nav,.row,.mast,.settings,.legend,.dates{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{padding-block:16px;justify-content:space-between}
+a{color:var(--teal)}
+nav a{color:#ecddbc;text-decoration:none}
+nav a:hover{text-decoration:underline}
+.brand,.kicker{letter-spacing:.16em;font-size:11px;text-transform:uppercase;font-weight:750}
+.brand{display:flex;align-items:center;gap:11px;font-size:13px}
+.brand:before{content:"";border:1px solid #f5bd62;border-radius:50%;background:radial-gradient(#f5bd62 30%,transparent 33%);width:24px;height:24px;display:inline-block}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.12;margin:0}
+h1{font-size:clamp(33px,4vw,51px);letter-spacing:-.04em}
+h2{font-size:28px}
+h3{font-size:15px;margin:0}
+p{margin:6px 0;color:var(--muted)}
+.kicker{color:var(--orange);margin-bottom:8px}
+.mast{justify-content:space-between;padding:28px 0 20px}
+.settings,label{font-size:13px;color:var(--muted);font-weight:550}
+.settings{align-items:end;gap:10px}
+.settings input{display:block;margin-top:3px;width:90px}
+button,input,select{font:inherit;color:var(--ink);padding:8px 11px;border-radius:6px;border:1px solid #b8c6c1;background:var(--white)}
+button,select,input[type=range]{cursor:pointer}
+button:hover{border-color:var(--teal);background:#edf5ee}
+button[aria-pressed=true],.apply{background:var(--teal);color:white;border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cc7e2c;outline-offset:2px}
+.apply:hover{background:#10504c}
+.panel{background:var(--white);border:1px solid var(--edge);border-radius:12px;padding:18px;min-width:0}
+.row{justify-content:space-between}
+.grid{display:grid;grid-template-columns:1.38fr 1fr;gap:16px;margin-bottom:16px}
+.dates{gap:6px;margin:0 0 16px}
+.dates button{font-size:13px;padding:8px 12px;flex:auto}
+.status{font-size:13px;color:var(--muted);margin-left:auto}
+canvas{display:block;width:100%;height:auto;border-radius:5px;margin:12px 0}
+.small,.legend{font-size:12px;color:var(--muted)}
+.legend{gap:8px}
+.ramp{height:8px;flex:1;border-radius:3px}
+.figure{display:flex;flex-direction:column}
+#probe{font-size:13px;min-height:24px;color:var(--ink)}
+#map{cursor:crosshair;aspect-ratio:1.6;background:#143543}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.metric{border-top:1px solid var(--edge);padding-top:8px}
+.metric strong{font:normal 28px Georgia,serif;display:block;white-space:nowrap}
+.metric span{font-size:12px;color:var(--muted)}
+#section{margin-top:5px}
+.dot{width:11px;height:11px;display:inline-block;margin-right:4px;border-radius:2px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px;border-bottom:1px solid #e4e6df}
+th{color:var(--muted);font-weight:550;font-size:12px}
+th:first-child,td:first-child{text-align:left;padding-left:2px}
+tr.active{background:#e7f3eb}
+td button{padding:5px 8px;font-size:13px}
+summary{cursor:pointer;font-weight:600}
+details{font-size:14px;padding:12px 0 0}
+#giants{margin:32px 0 14px;padding-top:24px;border-top:1px solid #b8c6c1}
+.sungrid{grid-template-columns:0.77fr 1.23fr}
+#expansion{width:100%;padding:0;accent-color:#a14424}
+output{font:normal 32px Georgia,serif;color:var(--orange)}
+#presets{justify-content:start;gap:6px;margin:6px 0 14px}
+#presets button{font-size:13px;padding:6px 9px}
+footer{padding:10px 0 36px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.panel{padding:14px}nav .row{gap:10px;font-size:13px}.mast{padding-top:20px}.metric strong{font-size:25px}}
+@media(max-width:450px){.dates button{flex:1 0 30%;padding:7px 4px}.row{gap:8px}.panel{padding:10px}.stats{gap:8px}nav{gap:8px}.metric strong{font-size:22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body><header><nav><span class="brand">Sunwell Atlas</span><div class="row"><a href="#compare">Compare cases</a><a href="#giants">Giant expansion ↓</a></div></nav></header>
+<main>
+<div class="mast">
+<div><div class="kicker">Origins &nbsp; / &nbsp; Geological study 01</div><h1>Land after the last sun</h1>
+<p>Two deep feeders, 40 million years apart. What survives when the heat fades?</p></div>
+<form class="settings" id="settings"><label>Seed<input type="number" required id="seed" min="0" max="99999" value="48"></label>
+<label>Melt depth (km)<input type="number" required id="depth" min="0" max="50" step="0.5" value="20"></label>
+<button class="apply">Run study</button></form></div>
+<div class="row" style="margin-bottom:12px"><label>Case &nbsp;<select id="case"></select></label><span class="status" id="status" role="status">Preparing the comparison…</span></div>
+<div id="dates" class="dates" aria-label="Observation times"></div>
+<div class="grid" id="plots">
+<section class="panel figure">
+<div class="row"><h3>Survey basin</h3><label>Map &nbsp;<select id="layer">
+<option value="bed">Elevation</option><option value="equilibrated">Cold elevation</option>
+<option value="cold">Cold support</option><option value="light">Light crust</option>
+<option value="first">First generation · light crust</option>
+<option value="root">Depleted root</option><option value="stable">Strong root candidates</option></select></label></div>
+<canvas id="map" width="960" height="600" aria-label="Geological map with a marked west to east section"></canvas>
+<div class="legend"><span id="min"></span><span class="ramp" id="ramp"></span><span id="max"></span></div>
+<p id="probe">Point to the map for a column reading.</p>
+<span class="small">1,200 × 750 miles · 192 × 120 cells · The dashed line marks the section.</span>
+</section>
+<section class="panel">
+<div class="stats" id="stats"></div>
+<h3>West to east · added crust and mantle root</h3><p class="small">Thickness in km below the bed. The dashed line marks the 40 km root criterion, measured from the base of added crust.</p>
+<canvas id="section" width="720" height="332" aria-label="West to east column thickness profile"></canvas>
+<div class="legend" id="layers"></div>
+<p id="interpret"></p><p class="small" id="diagnostic"></p>
+</section></div>
+<section class="panel" id="compare">
+<div class="row"><h2>Same ocean, different histories</h2><span class="small" id="age"></span></div>
+<p>Select a case to inspect its map. B and C have identical inputs. The D cases move the second feeder.</p>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Spacing</th><th>Land (mi²)</th><th>Cold land (mi²)</th><th>Cold support (km³)</th><th>Largest strong root (mi²)</th></tr></thead><tbody id="cases"></tbody></table></div>
+<p id="contrast"></p>
+<details open><summary>History of the selected case</summary>
+<div class="scroll"><table><thead><tr><th>Age (Myr)</th><th>Sea rise (m)</th><th>Peak bed (m)</th><th>Max depth (m)</th><th>Max thermal lift (m)</th><th>Land (mi²)</th><th>Light crust (kg)</th></tr></thead><tbody id="series"></tbody></table></div></details>
+<details><summary>Rock and heat budgets</summary>
+<div class="scroll"><table><thead><tr><th>Age (Myr)</th><th>Source (kg)</th><th>Retained (kg)</th><th>Returned (kg)</th><th>Heat in (J)</th><th>Processing (J)</th><th>Stored (J)</th><th>Released (J)</th></tr></thead><tbody id="ledger"></tbody></table></div><p id="balance"></p></details>
+<details><summary>How to read the experiment</summary>
+<p>The same submerged bed and water volume underlie all six cases. Each pulse delivers material for one million years. Melt depth specifies potential basalt thickness at the center of one feeder. Each feeder has a 75-mile characteristic radius. Sea level is solved across the basin.</p>
+<p>Cold elevation removes temporary heat and equilibrates loading immediately, keeping the current rock inventory. Cold support integrates the resulting bed change relative to the initial floor. The actual cooled bed evolves as dense residue sinks.</p>
+<p>Strong root candidates have at least 40 km of depleted mantle, at least 75% stiffened mass and less than 100 m of residual stellar thermal lift. Contiguous area uses shared sides. A strong root can lie below the sea. This test omits erosion, lateral tectonics and climate feedback. The parameters are exploratory.</p></details>
+</section>
+<section id="giants"><div class="kicker">Stellar evolution &nbsp; / &nbsp; Solar analogue</div><h2>How far should a giant expand?</h2>
+<p>Vary the giant envelope while holding stellar temperatures and deep heat supply fixed.</p></section>
+<div class="grid sungrid">
+<section class="panel">
+<div class="row"><label for="expansion">Peak diameter ÷ mature diameter</label><output for="expansion" id="factor"></output></div>
+<input type="range" min="10" max="256" id="expansion" step="1" value="20">
+<div class="row" id="presets"></div><p id="starNote"></p>
+<p class="small">A 10-mile mature sun sets the reference. The full track uses the radius ratios in <a href="https://arxiv.org/pdf/0801.4031#page=3">Schröder &amp; Smith, Table 1</a>. Smaller peaks compress post-main-sequence growth logarithmically.</p>
+</section>
+<section class="panel"><h3>Direct light at 1,000 miles</h3>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Width (mi)</th><th>Temp (K)</th><th>Power</th><th>Height (mi)</th><th>W/m²</th></tr></thead><tbody id="flux"></tbody></table></div>
+<p class="small">Instantaneous light on flat ground without air or obstruction. The center stays 200 miles high or rises enough to clear the ground by 5 miles. Power is relative to the mature sun. These samples do not predict climate or stage duration.</p>
+</section></div>
+<footer class="small">Sunwell Atlas · CPU reference study · Myr means million years. Results use a prescribed formation history.</footer>
+</main><script>/* STUDY */</script></body></html>

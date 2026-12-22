@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>A winter coast · Sunwell Atlas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--navy:#102e36;--sea:#076b60;--ink:#193d3e;--faint:#526960;--clay:#a44b2a;--rule:#d0dad0;--paper:#fffef8}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:var(--ink);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--navy);color:#fff5e4}nav,main{max-width:1320px;padding:0 3%;margin:auto}
+nav,.row,.line{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+nav,.line{justify-content:space-between}nav{padding-block:14px}nav a{color:#ffdda1;text-decoration:none}
+nav b::before{content:"☉";color:#ffcf8c;font-size:22px;margin-right:9px;vertical-align:middle}
+nav b,.cap{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:730}
+.cap{color:var(--clay);margin-top:20px}
+h1,h2,h3{font:normal 44px/1.13 Georgia,serif;margin:5px 0}
+h2{font-size:27px}h3{font-size:22px}p{margin:7px 0;max-width:100ch;color:var(--faint)}
+article,form,details.data{background:var(--paper);border-radius:10px;padding:14px 17px;border:1px solid var(--rule);min-width:0}
+form{margin:14px 0 7px}form .row,.filters{align-items:flex-end}
+label{display:grid;gap:3px;font-size:13px;font-weight:550}
+button,select,input{font:inherit;font-size:14px;padding:7px 9px;border:1px solid #a9bcb2;background:white;border-radius:5px;color:var(--ink);max-width:100%}
+input{width:90px}button,select,summary{cursor:pointer}button:hover{border-color:var(--sea)}
+.primary{background:var(--sea);color:white}button:disabled{background:#e9ede7;color:#707b76;cursor:default}
+:focus-visible{outline:3px solid #d38b42;outline-offset:2px}
+summary{color:var(--sea);font-weight:600}form details{margin-top:10px}details .row{margin-top:8px}
+small,.note,#status{font-size:13px;color:var(--faint)}#status{margin:8px 0;color:var(--clay)}
+#stats,.plots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+#stats article{padding:11px 15px}#stats b{display:block;font:normal 27px Georgia,serif;margin-top:4px}
+#stats article:first-child{background:var(--navy);color:white}#stats article:first-child small{color:#b0e5d8}
+.plots{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+svg{width:100%;display:block;font-size:12px;overflow:visible}svg text{fill:#486460}
+#profile{cursor:crosshair}#profile line{pointer-events:none}
+#filters{margin-top:14px}
+#choices{background:#e0ede5;border-left:4px solid var(--sea);padding:10px 14px;margin-top:9px}
+#choices button{border-color:#97b9aa;padding:3px 7px;margin:3px}
+#choices button[aria-pressed=true]{background:var(--sea);color:white}
+#warning{background:#faeade;border-left:4px solid #af542a;padding:9px 13px;margin:12px 0}
+.scroll{overflow:auto;max-height:475px}
+table{border-collapse:collapse;min-width:100%;text-align:right;white-space:nowrap;font-size:14px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--rule)}th{position:sticky;top:0;background:var(--paper)}
+td:first-child,th:first-child{text-align:left}tr.selected{background:#e0ede5}
+td button{padding:3px 8px}footer{margin:16px 0 30px}
+#legend span{white-space:nowrap}#legend b{color:#116e61}#legend i{color:#3f659d;font-style:normal;font-weight:bold}
+@media(max-width:920px){.plots{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){body{font-size:14px}h1{font-size:36px}h2{font-size:24px}#stats b{font-size:21px}
+article,form,details.data,#stats article{padding:10px}.row,.line{gap:8px}#stats,.plots{gap:7px}nav a{font-size:13px}input{width:83px}}
+</style></head><body>
+<header><nav><b>Sunwell Atlas</b><a href="season.html">← Winter below the rim</a></nav></header>
+<main>
+<div class="cap">Sunwell geology &nbsp; / &nbsp; Seasonal climate</div>
+<h1>A winter coast</h1>
+<p>Where can the sun disappear for months while the land stays mild? Follow a single well from its incandescent basin to the frozen outer sea. Compare an inland plain with a coast that stores summer heat.</p>
+<form id="settings">
+<div class="row">
+<label>Experiment<select id="preset">
+<option value="coast">Coastal plain</option><option value="FmonthsDeep">F star · Winter harbor</option><option value="inland">Inland plain</option>
+<option value="shelf">Shallow sea</option><option value="deep">Deep mixing</option>
+<option value="still">Still air</option><option value="strong">Strong transport</option>
+<option value="cold">No basin or basal heat</option><option value="weeks">Weeks below</option>
+<option value="months">Months below</option><option value="extreme">Long winter</option>
+<option value="custom">Custom</option></select></label>
+<label>Star<select id="type"><option>M</option><option>K</option><option>G</option><option>F</option></select></label>
+<label>Day (h)<input id="periodHr"></label><label>Year (days)<input id="yearDays"></label>
+<label>Swing (%)<input id="swing"></label><label>Sea (%)<input id="sea"></label>
+<label>Mixed depth (m)<input id="depth"></label>
+<button class="primary" type="submit">Run climate</button><button type="button" id="stop" disabled>Stop</button>
+</div>
+<details id="physics"><summary>Heat transport, light and numerical settings</summary>
+<div class="row">
+<label>Air mixing (km²/s)<input id="diffusion"></label><label>IR emissivity<input id="emissivity"></label>
+<label>Basin heat (%)<input id="capture"></label><label>Basal (W/m²)<input id="geothermal"></label>
+<label>Optical depth<input id="opacity"></label><label>Night limit (lux)<input id="threshold"></label>
+<label>Magma (m/s)<input id="speed"></label>
+<label>Basin radius (km)<input id="radiusKm"></label><label>Extra site (mi)<input id="extra"></label>
+<label>Prior cycles<input id="cycles"></label><label>Resolution<select id="refine"><option value="1">Standard</option><option value="2">Double</option></select></label>
+<button type="button" id="reset">Restore defaults</button>
+</div>
+<p class="note">A radius of zero scales the basin with stellar power. Enter 25 to 300 km to override it. Set extra site to zero to use only the standard stations. Basin heat controls the fraction of lake and plume radiation absorbed by the surrounding air. Optical depth affects visible light only.</p>
+</details></form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div class="line"><h2 id="heading">On the coast</h2>
+<div class="row"><button id="closer" aria-label="Closer to the well">←</button>
+<label>Distance from well<select id="site"></select></label>
+<button id="farther" aria-label="Farther from the well">→</button></div></div>
+<div id="stats"></div>
+<div class="plots" id="plots">
+<article><h3>Through the year</h3>
+<p class="note" id="legend"><b>Land</b> · <i>Surface water</i> · Shading marks burial and the longest night.</p>
+<svg id="yearPlot" role="img" aria-label="Land and ocean temperatures by day relative to midwinter"></svg>
+<p class="note" id="seasonText"></p></article>
+<article><h3>Outward from the well</h3>
+<p class="note">Annual land temperatures in °F. Select a distance to explore.</p>
+<svg id="profile" role="img" aria-label="Temperature range and days of continuous darkness at each sampled distance"></svg>
+<p class="note" id="energy"></p></article>
+</div>
+<div id="warning" hidden></div>
+<article id="filters">
+<div class="line"><h3>Which sites fit?</h3>
+<div class="row filters"><label>Dark days or more<input type="number" min="0" max="2922" value="30" id="days"></label>
+<label>Yearly low ≥ °F<input type="number" value="0" id="low"></label>
+<label>Yearly high ≤ °F<input type="number" value="104" id="high"></label></div></div>
+<div id="choices" role="status"></div>
+<p class="note">These are adjustable climate preferences. Sites with boiling seas, annual land or water drift of 1 K or more, or net ice change of 10 cm or more are excluded. This screen cannot establish habitability.</p>
+</article>
+<details class="data" id="data"><summary>All sampled distances and annual changes</summary>
+<div class="scroll"><table><thead><tr><th>Distance</th><th>Dark days</th><th>Dim. lux</th><th>Night low °F</th><th>Low °F</th><th>Mean °F</th><th>High °F</th><th>Frost days</th><th>Peak ice (m)</th><th>Δ land °F</th><th>Δ ice (m)</th><th>Fit</th></tr></thead>
+<tbody id="table"></tbody></table></div></details>
+<footer><p class="note" id="audit"></p>
+<p class="note">Each year repeats one measured cycle around an isolated, mature star. Temperatures represent a land and air column next to a mixed ocean. The water line shows liquid under ice when present. This model omits wind direction, storms, terrain, neighboring sunlight, long-term basin depletion and the transport of steam. All days here are 24 hours.</p></footer>
+</section></main>
+<script>/* APP */</script></body></html>

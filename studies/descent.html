@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When the sun sinks · Sunwell Atlas</title>
+<style>
+:root{--ink:#183c3d;--sea:#08685d;--warm:#a54728;--paper:#fffef8;--line:#d4dbd1;--faint:#496460}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e36;color:#fff5e4}
+main,nav{max-width:1300px;margin:auto;padding:0 3%}
+nav,.row,.line{display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap}nav,.line{justify-content:space-between}
+nav{padding-block:12px}nav a{color:#ffdda1;text-decoration:none}nav b:before{content:'☉';font-size:22px;color:#ffcf8c;vertical-align:middle;margin-right:9px}
+.cap,nav b{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:720}.cap{margin:21px 0 4px;color:var(--warm)}
+h1,h2,h3{font:normal 44px/1.12 Georgia,serif;letter-spacing:-.02em;margin:4px 0 8px}
+h2{font-size:28px}h3{font-size:22px}
+p{max-width:100ch;margin:7px 0;color:var(--faint)}
+a{color:var(--sea)}
+.panel{min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:15px 17px}
+form{margin:15px 0 7px}form .row{align-items:end}
+label{display:grid;gap:3px;font-size:13px;font-weight:560}
+select,input,button{background:white;border-radius:5px;border:1px solid #a9bcb2;max-width:100%;font:inherit;font-size:14px;color:inherit;padding:7px 10px}
+button,summary,select{cursor:pointer}button:hover{border-color:var(--sea)}
+.primary,button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+button:disabled{color:#727b77;background:#e9ede7;cursor:default}
+input{width:101px}summary{margin-top:10px;color:var(--sea);font-size:14px}
+details .row{margin-top:10px}
+:focus-visible{outline:3px solid #b37632;outline-offset:2px}
+.note,small,#status{font-size:13px;color:var(--faint)}#status{margin:7px 0 12px;color:var(--warm)}
+#blocked,#alert{padding:12px 16px;background:#f5e4d3;color:#783a21;border-left:4px solid #b25b2e;margin:12px 0}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 13px}
+#metrics b{font:normal 28px/1.28 Georgia,serif;display:block}
+#metrics .panel{padding:10px 15px}#metrics .panel:nth-child(3){background:#dceddf}
+#hero,.pair{display:grid;grid-template-columns:4fr 6fr;gap:14px}
+#section{border-radius:10px;overflow:hidden;display:grid;align-content:center;min-width:0;background:#102934}
+#section p{color:#c4d8d6;padding:0 14px 5px}
+canvas{display:block;max-width:100%;width:100%;height:auto}
+#chart{cursor:crosshair;margin:4px 0}
+.pair{grid-template-columns:1fr 1fr;margin-block:14px}
+#timebar{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+#time{flex:1;min-width:120px;padding:0;accent-color:var(--sea)}
+#jumps{margin:10px 0;gap:7px}#jumps button{font-size:13px;padding:5px 8px}
+#readout{font-weight:610;font-size:14px}
+#verdict{border-left:4px solid var(--sea);background:#deede4;padding:12px 15px;margin:14px 0 0}
+#sources{display:flex;gap:12px;flex-wrap:wrap;margin:9px 0 4px}#sources b{display:block;font-size:15px}
+#sources span{flex:1;min-width:84px}
+#legend{margin:0}.sea{color:var(--sea)}.warm{color:var(--warm)}
+.scroll{overflow-x:auto;margin:9px 0}
+table{border-collapse:collapse;white-space:nowrap;text-align:right;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:9px}td:first-child,th:first-child{text-align:left}
+th{font-size:13px;color:var(--faint)}tr.current{background:#e0eee6}
+td button{padding:0;color:var(--sea);font-weight:bold;border:none;text-decoration:underline;background:none}
+footer{margin:24px 0 42px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:920px){#hero,.pair{grid-template-columns:1fr}#section canvas{max-width:510px;margin:auto}#metrics{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){main{padding:0 12px}h1{font-size:34px}h2{font-size:24px}.panel{padding:10px}#metrics .panel{padding:9px}#metrics b{font-size:23px}#metrics small{font-size:12px}#readout{width:100%}form .row{gap:7px 9px}}
+</style></head>
+<body>
+<header><nav><b>Sunwell Atlas</b><a href="magma.html">← Magma and vapor</a><a href="season.html">Winter below the rim →</a></nav></header>
+<main>
+<div class="cap">Sunwell geology &nbsp; / &nbsp; Descent and night</div>
+<h1>When the sun sinks</h1>
+<p>Follow the star through the rim and into magma. Compare the light reaching a distant plain when liquid closes over the star and when a clear channel stays open. The star keeps its full luminosity throughout the cycle.</p>
+<form id="settings" class="panel">
+<div class="row">
+<label>Experiment<select id="preset"><option value="reference">Narrow basin</option><option value="wider">Wider basin</option><option value="long">Long immersion</option><option value="patchy">Long · hot spots</option><option value="bright">Long · bright plume</option><option value="cool">Cool surface</option><option value="near">Nearer plain</option><option value="far">Distant plain</option><option value="custom">Custom</option></select></label>
+<label>Star<select id="type"><option>M</option><option>K</option><option>G</option><option>F</option></select></label>
+<label>Stage<select id="stage"></select></label>
+<label>Cycle (h)<input id="periodHr"></label>
+<label>Center below (%)<input id="belowPct"></label>
+<label>Turn depth (km)<input id="turnKm"></label>
+<label>Radius (km)<input id="radiusKm"></label>
+<label>Observer (mi)<input id="distanceMi"></label>
+<button type="submit" class="primary">Run</button><button type="button" id="stop" disabled>Stop</button>
+</div>
+<details><summary>Well depth, heat, atmospheric scattering and neighboring light</summary>
+<div class="row">
+<label>G star (K)<input id="solarK"></label>
+<label>Peak size (×)<input id="expansion"></label>
+<label>Bed depth (km)<input id="bedKm"></label>
+<label>Initial gap (km)<input id="gapKm"></label>
+<label>Refill (m/cycle)<input id="refillM"></label>
+<label>Closure factor<input id="closure"></label>
+<label>Surface heat<select id="thermal"><option value="balance">Radiate captured heat</option><option value="fixed">Fixed temperature</option></select></label>
+<label>Fixed lake (K)<input id="lakeK"></label>
+<label>Radiating area (%)<input id="areaPct"></label>
+</div>
+<div class="row">
+<label>Plume power (%)<input id="plumePct"></label>
+<label>Plume (K)<input id="plumeK"></label>
+<label>Plume height (km)<input id="plumeKm"></label>
+<label>Heat delay (min)<input id="lagMin"></label>
+<label>Optical depth<input id="opacity"></label>
+<label>Background (lux)<input id="background"></label>
+<label>Night limit (lux)<input id="threshold"></label>
+<label>Resolution<select id="refine"><option value="1">Standard</option><option value="2">Fine</option></select></label>
+<button type="button" id="reset">Reset</button>
+</div>
+<p class="note">Turn depth is measured to the star’s center. Radius is the liquid basin radius. The closure factor scales the gravity-driven refill speed. Zero keeps the channel open. Plume power diverts part of the captured light to a hot cloud. The area setting concentrates the remaining surface heat. Presets restore all controls except star and stage.</p>
+</details>
+</form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div id="blocked" hidden></div>
+<div id="experiment">
+<div id="metrics"></div>
+<div id="hero">
+<article id="section"><canvas id="well" width="980" height="720" aria-label="Cross section showing the moving star, liquid and bed"></canvas><p class="note">Cutaway near the lower turn. The star remains visible through rock in this diagram. The vertical and horizontal scales match.</p></article>
+<article class="panel">
+<div class="line"><h2>Light on the plain</h2><label>View<select id="view"><option value="night">Disk hidden</option><option value="day">Direct light all day</option><option value="wet">Immersion</option></select></label></div>
+<p id="legend" class="note"></p>
+<canvas id="chart" width="1160" height="460" aria-label="Select a time on the illuminance or immersion graph"></canvas>
+<div id="sources"></div>
+<p id="chartNote" class="note"></p>
+</article></div>
+<div id="timebar"><button id="play" class="primary">Play cycle</button><input id="time" aria-label="Time through the oscillation" type="range" min="0" step="1"><output id="readout"></output></div>
+<div id="jumps" class="row"></div>
+<p class="note">Playback slows near the rim. Time on the chart is uniform. The shaded interval uses a single scattering estimate, which can underestimate sky glow.</p>
+<div id="verdict"></div><div id="alert" hidden></div>
+<div class="pair"><article class="panel"><h3>What happens to the magma?</h3><div id="movement"></div></article>
+<article class="panel"><h3>How does the heat escape?</h3><div id="energy"></div></article></div>
+</div>
+<div class="cap">Same basin and observer &nbsp; / &nbsp; Mature stars</div>
+<h2>How much night does each star get?</h2>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Disk hidden</th><th>Covered by magma</th><th>Night after closure¹</th><th>Open channel¹</th><th>Low turn (lux)²</th><th>First spill (km³)</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">¹ Total time with the disk hidden and modeled horizontal light at or below the selected limit. The default 0.1 lux is comparable to bright moonlight. ² The low-turn reading uses the gravity-driven closure case. Select a class to load its mature stage.</p>
+<footer><p class="note">This is a conditional experiment. It prescribes the motion of a liquid-displacing sphere, then estimates hydrostatic overflow and a possible time for magma to close overhead. The light model includes one atmospheric scattering event, a hot lake and a delayed plume. Multiple scattering, waves, ejected debris, clouds and atmospheric heating can change the result. Other stars enter only through the chosen background. <a href="conduit.html">Compare the dry shaft</a>.</p></footer>
+</section></main>
+<script>(() => {
+  // ../origins/evolution/columns.mjs
+  var rock = Object.freeze({
+    mantle: 3300,
+    water: 1e3,
+    basalt: 2850,
+    light: 2700,
+    dense: 3550,
+    root: 3250,
+    meltFraction: 0.2,
+    yield: 0.42,
+    extractionCost: 12e5,
+    remeltCost: 55e4,
+    energyPerMelt: 31e5,
+    heatCapacity: 1e3,
+    expansion: 3e-5,
+    cooling: 18,
+    foundering: 5,
+    flexure: 0.12,
+    strengthening: 27,
+    referenceDepth: 2e4,
+    minimumRoot: 4e4,
+    minimumStrength: 0.75
+  });
+  var contrast = rock.mantle - rock.water;
+  var support = (density2) => (rock.mantle - density2) / (density2 * contrast);
+  var basalt = support(rock.basalt);
+  var light = support(rock.light);
+  var dense = support(rock.dense);
+  var root = support(rock.root);
+
+  // thermal/physics.mjs
+  var mile = 1609.344;
+  var cp = rock.heatCapacity;
+  var conductivity = 3.3;
+  var gravity = 9.81;
+  var activation = 3e5 / 8.314;
+  var diffusivity = conductivity / (rock.mantle * cp);
+  var rayleighScale = rock.mantle * gravity * rock.expansion * 8e4 ** 4 / diffusivity;
+
+  // ../origins/region.mjs
+  var stepKyr = 5;
+  var defaults = Object.freeze({
+    age: 160,
+    days: 2,
+    count: 2,
+    separation: 110,
+    ratio: 1,
+    seed: 48,
+    width: 112,
+    height: 70
+  });
+  var rowPitch = Math.sqrt(3) / 2;
+
+  // ../origins/geology.mjs
+  var relaxation = 1 - Math.exp(-stepKyr / 45);
+
+  // ../origins/atmosphere.mjs
+  var sigma = 5670374419e-17;
+  var gravity2 = 9.81;
+  var carbonLoad = 9e3;
+  var pressureStock = gravity2 * carbonLoad;
+  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;
+  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;
+
+  // ../origins/evolution/stellar.mjs
+  var phases = [
+    ["Young", 0.89, 5596],
+    ["Mature", 1, 5772],
+    ["Late main sequence", 1.37, 5751],
+    ["First giant", 256, 2602],
+    ["Helium burning", 11.2, 4667],
+    ["Late giant", 149, 3200]
+  ];
+  var defaultExpansion = 20;
+  function solarTrack(expansion = defaultExpansion) {
+    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)
+      throw RangeError("Peak expansion must be between 10 and 256");
+    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);
+    return phases.map(([phase, r, t]) => {
+      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;
+      const diameterMi = 10 * ratio;
+      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;
+      return { phase, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };
+    });
+  }
+
+  // rift/forcing.mjs
+  var mile2 = 1609.344;
+  var presets = Object.freeze({
+    M: emitter(3, 3300),
+    K: emitter(7, 4600),
+    G: Object.freeze(solarTrack()[1]),
+    F: emitter(13, 6500)
+  });
+  function emitter(diameterMi, kelvin2) {
+    const luminosityW = Math.PI * (diameterMi * mile2) ** 2 * sigma * kelvin2 ** 4;
+    return Object.freeze({ diameterMi, kelvin: kelvin2, luminosityW });
+  }
+  var defaults2 = Object.freeze({
+    seed: 48,
+    width: 384,
+    spacing: 900,
+    type: "M",
+    rate: 6,
+    share: 0.35,
+    runoff: 1,
+    refine: 1,
+    duty: 0.5,
+    altitude: 90,
+    absorption: 0.65,
+    history: "clustered"
+  });
+  var limits = Object.freeze([273.15, 323.15, 373.15].map((t) => sigma * t ** 4));
+
+  // ../origins/evolution/experiment.mjs
+  var scenarios = Object.freeze([
+    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },
+    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },
+    { id: "C", title: "Differentiation", distance: 2, mode: "full" },
+    { id: "D0", title: "Same center", distance: 0, mode: "full" },
+    { id: "D1", title: "One radius", distance: 1, mode: "full" },
+    { id: "D4", title: "Four radii", distance: 4, mode: "full" }
+  ]);
+
+  // rift/plate.mjs
+  var densityFactor = (rock.mantle - rock.basalt) / (rock.mantle - rock.water);
+  var dip = Math.tan(55 * Math.PI / 180);
+
+  // thermal/forcing.mjs
+  var defaults3 = Object.freeze({
+    diameterMi: 10,
+    kelvin: 5800,
+    lifetime: 1e5,
+    heightMi: 200,
+    spacingMi: 900,
+    uniform: false,
+    formationYr: 4,
+    dwellYr: 0,
+    buriedPct: 100,
+    transitYr: 1,
+    belowPct: 10,
+    wallPct: 0.1,
+    footprintKm: 24,
+    background: 40,
+    hot: true,
+    convection: true,
+    cycles: 1,
+    refine: 1,
+    timeRefine: 1
+  });
+  var examples = Object.freeze(Object.fromEntries(
+    Object.entries(presets).map(([type, { diameterMi, kelvin: kelvin2 }]) => [type, {
+      diameterMi,
+      kelvin: kelvin2,
+      lifetime: { M: 1e6, K: 3e5, G: 1e5, F: 45e3 }[type],
+      heightMi: { M: 90, K: 440, G: 1190, F: 2400 }[type]
+    }])
+  ));
+  var bounds = Object.freeze({
+    diameterMi: [0.1, 20],
+    kelvin: [2e3, 8e3],
+    lifetime: [1e3, 1e6],
+    heightMi: [20, 2400],
+    spacingMi: [300, 2e3],
+    formationYr: [0, 1e4],
+    dwellYr: [0, 1e4],
+    buriedPct: [0, 100],
+    transitYr: [0, 1e3],
+    belowPct: [0, 100],
+    wallPct: [0, 100],
+    footprintKm: [4, 120],
+    background: [0, 120]
+  });
+  function power(s) {
+    return Math.PI * (s.diameterMi * mile) ** 2 * sigma * s.kelvin ** 4;
+  }
+
+  // conduit/tracks.mjs
+  var types = Object.freeze(["M", "K", "G", "F"]);
+  var defaults4 = Object.freeze({
+    expansion: 20,
+    solarK: 5800,
+    spacingMi: 900,
+    belowPct: 10,
+    workPct: 0.1,
+    supportPct: 90,
+    transitYr: 1,
+    emergencePct: 100,
+    turnKm: 32,
+    ventPct: 50,
+    refine: 1,
+    timeRefine: 1,
+    fixed: false
+  });
+  var limits2 = {
+    expansion: [10, 256],
+    solarK: [5400, 6e3],
+    spacingMi: [300, 2e3],
+    belowPct: [0, 100],
+    workPct: [0, 100],
+    supportPct: [0, 100],
+    transitYr: [0, 1e3],
+    emergencePct: [0, 100],
+    turnKm: [4, 80],
+    ventPct: [0, 100]
+  };
+  function settings(input = {}) {
+    for (const k of Object.keys(input)) if (!Object.hasOwn(defaults4, k)) throw RangeError("Unknown option " + k);
+    const s = { ...defaults4, ...input };
+    for (const [k, [lo, hi]] of Object.entries(limits2)) {
+      if (!Number.isFinite(s[k]) || s[k] < lo || s[k] > hi) throw RangeError("Invalid " + k);
+    }
+    if (![1, 2].includes(s.refine) || ![1, 2, 4].includes(s.timeRefine) || typeof s.fixed !== "boolean")
+      throw RangeError("Invalid integration mode");
+    return s;
+  }
+  function track(type, s) {
+    if (!types.includes(type)) throw RangeError("Unknown class");
+    const star = { ...examples[type] };
+    if (type === "G") star.kelvin = s.solarK;
+    const d = star.diameterMi, t = star.kelvin;
+    let knots;
+    if (type === "M") {
+      knots = [
+        [0, 0.92 * d, 0.98 * t, "Young"],
+        [0.5, d, t, "Mature"],
+        [0.88, 1.09 * d, 1.09 * t, "Late main sequence"],
+        [0.955, 1.12 * d, 1.34 * t, "Blue dwarf"],
+        [0.978, 0.89 * d, 1.78 * t, "Contraction"],
+        [0.99, 0.12 * d, 2.5 * t, "Hot remnant"],
+        [1, 0.065 * d, 1.7 * t, "Return"]
+      ];
+    } else {
+      const times = [0, 0.41, 0.81, 0.978, 0.979, 0.993];
+      knots = solarTrack(s.expansion).map(({ phase, diameterMi, kelvin: kelvin2 }, i) => [
+        times[i],
+        diameterMi * d / 10,
+        i >= 3 ? Math.max(2602, kelvin2 * t / 5772) : kelvin2 * t / 5772,
+        phase
+      ]);
+      knots.push([0.995, 0.19, t * 4.1, "Hot remnant"], [1, 0.13, t * 1.5, "Return"]);
+    }
+    if (s.fixed) knots = [[0, d, t, "Mature"], [1, d, t, "End of control"]];
+    function at(age) {
+      if (!Number.isFinite(age) || age < 0 || age > 1) throw RangeError("Invalid relative age");
+      let j = 0;
+      while (j + 1 < knots.length - 1 && age >= knots[j + 1][0]) j++;
+      const a = knots[j], b = knots[j + 1];
+      const x = (age - a[0]) / (b[0] - a[0]), u = x * x * (3 - 2 * x);
+      const mix = (k) => a[k] * (b[k] / a[k]) ** u;
+      const diameterMi = mix(1), kelvin2 = mix(2), radius = diameterMi * mile / 2;
+      return {
+        age,
+        years: age * star.lifetime,
+        diameterMi,
+        kelvin: kelvin2,
+        radius,
+        power: power({ diameterMi, kelvin: kelvin2 }),
+        phase: age === 1 ? b[3] : a[3]
+      };
+    }
+    return { type, star, knots, at };
+  }
+
+  // magma/parameters.mjs
+  var defaults5 = Object.freeze({
+    solarK: 5800,
+    expansion: 20,
+    periodHr: 24,
+    clearanceKm: 32,
+    motion: "brisk",
+    depthKm: 32,
+    initialKm: 0.25,
+    strengthMPa: 150,
+    meltPct: 15,
+    permeability: 10,
+    viscosity: 50,
+    exchange: 0.02,
+    skinM: 0.1,
+    opacity: 0.01,
+    wind: 0.1,
+    airSpeed: 30,
+    returnPct: 0,
+    refine: 1,
+    timeRefine: 1
+  });
+  var limits3 = Object.freeze({
+    solarK: [5400, 6e3],
+    expansion: [10, 256],
+    periodHr: [8, 256],
+    clearanceKm: [0, 200],
+    depthKm: [8, 60],
+    initialKm: [0, 32],
+    strengthMPa: [10, 300],
+    meltPct: [0, 35],
+    permeability: [0, 1e3],
+    viscosity: [5, 1e3],
+    exchange: [0, 0.2],
+    skinM: [0.01, 1],
+    opacity: [0, 1],
+    wind: [0, 5],
+    airSpeed: [1, 150],
+    returnPct: [0, 100]
+  });
+  function history(type, s) {
+    return track(type, settings({ solarK: s.solarK, expansion: s.expansion }));
+  }
+
+  // descent/motion.mjs
+  var defaults6 = Object.freeze({
+    type: "G",
+    stage: 1,
+    solarK: 5800,
+    expansion: 20,
+    periodHr: 24,
+    belowPct: 10,
+    turnKm: 32,
+    radiusKm: 25,
+    bedKm: 60,
+    gapKm: 0.25,
+    refillM: 0,
+    distanceMi: 500,
+    opacity: 0.1,
+    lakeK: 1600,
+    plumeK: 2200,
+    plumeKm: 10,
+    plumePct: 0.1,
+    lagMin: 15,
+    closure: 0.5,
+    background: 0,
+    threshold: 0.1,
+    refine: 1,
+    thermal: "balance",
+    areaPct: 100
+  });
+  var limits4 = {
+    solarK: [5400, 6e3],
+    expansion: [10, 256],
+    periodHr: [8, 256],
+    belowPct: [1, 75],
+    turnKm: [1, 250],
+    radiusKm: [2, 400],
+    bedKm: [5, 500],
+    gapKm: [0, 100],
+    refillM: [0, 1e4],
+    distanceMi: [50, 3e3],
+    opacity: [0, 0.5],
+    lakeK: [300, 3300],
+    plumeK: [1e3, 3300],
+    plumeKm: [1, 50],
+    plumePct: [0, 100],
+    lagMin: [0, 300],
+    closure: [0, 1],
+    background: [0, 1e5],
+    threshold: [1e-3, 100],
+    areaPct: [1, 100]
+  };
+
+  // descent/cases.mjs
+  var presets2 = Object.freeze({
+    reference: {},
+    wider: { radiusKm: 60 },
+    long: { radiusKm: 150, belowPct: 40 },
+    patchy: { radiusKm: 150, belowPct: 40, areaPct: 25 },
+    bright: { radiusKm: 150, belowPct: 40, plumePct: 1 },
+    cool: { thermal: "fixed" },
+    near: { distanceMi: 300 },
+    far: { distanceMi: 1e3 }
+  });
+
+  // descent/graphics.mjs
+  var sea = "#076b62";
+  var clay = "#ad4d27";
+  var fmt = (n, d = 2) => n && Math.abs(n) < 1e-3 ? n.toExponential(1) : n.toLocaleString("en-US", { maximumFractionDigits: n && Math.abs(n) < 1 ? Math.max(d, 4) : d });
+  var hours = (t) => fmt(t / 3600, 2) + " h";
+  var lux = (n) => fmt(n, 3) + " lx";
+  function well(canvas, b, f, s) {
+    const c = canvas.getContext("2d");
+    c.save();
+    c.scale(2, 2);
+    const floor = s.bedKm * 1e3, wide = b.w;
+    const k = Math.min(192 / wide, 235 / (floor + 2 * b.r));
+    const rim = 103 + Math.max(0, (235 - floor * k) / 2), bottom = rim + k * floor;
+    const water = rim + f.gap * k, starY = rim - f.z * k, r = b.r * k;
+    const left = 245 - wide * k, right = 245 + wide * k;
+    function text(msg, x, y, color = "#fff5e0", size = 14, align = "left") {
+      c.fillStyle = color;
+      c.font = "550 " + size + "px system-ui";
+      c.textAlign = align;
+      c.fillText(msg, x, y);
+    }
+    const sky = c.createLinearGradient(0, 0, 0, rim);
+    sky.addColorStop(0, "#0c222f");
+    sky.addColorStop(1, f.hidden ? "#204553" : "#6d7873");
+    c.fillStyle = sky;
+    c.fillRect(0, 0, 490, 360);
+    const rock2 = c.createLinearGradient(0, rim, 0, 360);
+    rock2.addColorStop(0, "#68584b");
+    rock2.addColorStop(1, "#342b31");
+    c.fillStyle = rock2;
+    c.fillRect(0, rim, 490, 360 - rim);
+    c.fillStyle = "#ffffff0c";
+    for (let j = 1; j < 9; j++) c.fillRect(0, rim + (bottom - rim) * j / 9, 490, 3);
+    c.fillStyle = "#122737";
+    c.fillRect(left, rim, right - left, bottom - rim);
+    const melt = c.createLinearGradient(0, water, 0, bottom);
+    melt.addColorStop(0, b.flood.lakeK < 1253 ? "#7d6d62" : "#ed9e45");
+    melt.addColorStop(0.2, "#a14f35");
+    melt.addColorStop(1, "#673c35");
+    c.fillStyle = melt;
+    c.fillRect(left, water, right - left, bottom - water);
+    c.fillStyle = b.flood.lakeK < 1253 ? "#ab9582" : "#ffcf78";
+    c.fillRect(left, water, right - left, 2);
+    c.save();
+    c.setLineDash([4, 5]);
+    c.strokeStyle = "#fff6c875";
+    c.beginPath();
+    c.moveTo(245, 54);
+    c.lineTo(245, bottom);
+    c.stroke();
+    c.restore();
+    if (f.hidden && !f.flood.sealed) {
+      const cone = c.createLinearGradient(0, 54, 0, starY);
+      cone.addColorStop(0, "#ffd07400");
+      cone.addColorStop(1, "#ffdf94a0");
+      c.beginPath();
+      c.moveTo(245, starY);
+      c.lineTo(left, 54);
+      c.lineTo(right, 54);
+      c.closePath();
+      c.fillStyle = cone;
+      c.fill();
+    }
+    if (starY + r > 50) {
+      c.save();
+      c.beginPath();
+      c.rect(0, 48, 490, 307);
+      c.clip();
+      const halo = c.createRadialGradient(245, starY, 0, 245, starY, r + 22);
+      halo.addColorStop(0, "#ffbd63");
+      halo.addColorStop(1, "#ffbd6300");
+      c.fillStyle = halo;
+      c.fillRect(0, 48, 490, 312);
+      c.fillStyle = b.star.kelvin < 4200 ? "#ffc476" : "#fff3c4";
+      c.beginPath();
+      c.arc(245, starY, Math.max(0.9, r), 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    } else text("\u2191  Star above section", 245, 78, "#ffdd98", 15, "center");
+    const state = f.flood.sealed ? "Magma overhead" : f.hidden ? "Open channel" : f.wet ? "Crossing the surface" : "Above the basin";
+    text(state, 16, 25, "#f6d599", 16);
+    text(fmt(b.star.diameterMi, 2) + " mi star", 474, 25, "#fff4df", 14, "right");
+    text(fmt(2 * b.w / 1e3, 1) + " km across", 245, rim - 12, "white", 14, "center");
+    c.fillStyle = "#142a34dd";
+    c.fillRect(0, 320, 490, 40);
+    text(fmt(Math.abs(f.z) / 1e3, 1) + " km " + (f.z > 0 ? "above" : "below") + " rim", 14, 345);
+    text(fmt(f.pressure / 1e6, 1) + " MPa at center", 476, 345, "#94ddcb", 14, "right");
+    c.restore();
+  }
+  function chart(canvas, b, s, active, mode, seek2) {
+    const w = Math.max(290, canvas.clientWidth), h = 208;
+    canvas.width = w * 2;
+    canvas.height = h * 2;
+    const c = canvas.getContext("2d");
+    c.scale(2, 2);
+    const half = mode === "night" ? b.hidden : mode === "wet" ? Math.min(b.period / 2, b.period * s.belowPct / 200 * 1.6) : b.period / 2;
+    const list = b.frames.filter((f) => Math.abs(f.t) <= half);
+    const lines = mode === "night" ? [(f) => f.flood.lux, (f) => f.open.lux] : mode === "wet" ? [(f) => f.wet * 100, (f) => 100 * f.volume / b.displaced] : [(f) => f.disk];
+    const log = mode !== "wet";
+    const a = 55, r = w - 22, top = 13, bot = h - 30;
+    const x = (t) => a + (r - a) * (1 + t / half) / 2;
+    const transform = (v) => log ? Math.log10(Math.max(1e-4, v)) : v;
+    const vs = lines.flatMap((k) => list.map((f) => transform(k(f))));
+    const lo = log ? Math.floor(Math.min(...vs, transform(s.threshold))) : 0;
+    const hi = log ? Math.max(lo + 1, Math.ceil(Math.max(...vs, transform(s.threshold)))) : 100;
+    const y = (v) => bot - (v - lo) * (bot - top) / (hi - lo);
+    c.font = "12px system-ui";
+    c.fillStyle = "#485f5a";
+    const count = log ? Math.ceil((hi - lo) / Math.ceil((hi - lo) / 5)) : 4;
+    for (let i = 0; i <= count; i++) {
+      const u = log ? Math.min(hi, lo + Math.ceil((hi - lo) / 5) * i) : 25 * i;
+      c.strokeStyle = "#d9dfd5";
+      c.beginPath();
+      c.moveTo(a, y(u));
+      c.lineTo(r, y(u));
+      c.stroke();
+      c.textAlign = "right";
+      c.fillText(!log ? u + "%" : u > 3 || u < -3 ? "1e" + u : fmt(10 ** u, 3), a - 5, y(u) + 4);
+    }
+    c.textAlign = "center";
+    for (let j = -2; j <= 2; j++) {
+      const t = half * j / 2;
+      c.fillText(fmt(t / (half < 7e3 ? 60 : 3600), 1) + (half < 7e3 ? "m" : "h"), x(t), bot + 20);
+    }
+    c.save();
+    c.beginPath();
+    c.rect(a - 2, top - 2, r - a + 4, bot - top + 5);
+    c.clip();
+    if (mode === "night") {
+      c.fillStyle = "#0d735e1c";
+      let start = null;
+      for (const f of list) {
+        const left = x(f.t - f.dt / 2);
+        if (f.flood.dark && start === null) start = left;
+        if (!f.flood.dark && start !== null) {
+          c.fillRect(start, top, left - start, bot - top);
+          start = null;
+        }
+      }
+      if (start !== null) c.fillRect(start, top, r - start, bot - top);
+      const line = y(transform(s.threshold));
+      c.setLineDash([4, 4]);
+      c.lineWidth = 1;
+      c.strokeStyle = "#77582c";
+      c.beginPath();
+      c.moveTo(a, line);
+      c.lineTo(r, line);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    for (let i = lines.length - 1; i >= 0; i--) {
+      c.strokeStyle = i ? clay : sea;
+      c.lineWidth = i ? 2 : 2.7;
+      c.beginPath();
+      for (const f of list) c.lineTo(x(f.t), y(transform(lines[i](f))));
+      c.stroke();
+    }
+    const cursor = x(active.t);
+    c.strokeStyle = "#233e45";
+    c.lineWidth = 1;
+    c.setLineDash([3, 3]);
+    c.beginPath();
+    c.moveTo(cursor, top);
+    c.lineTo(cursor, bot);
+    c.stroke();
+    c.restore();
+    canvas.onclick = (e) => seek2((2 * ((e.clientX - canvas.getBoundingClientRect().left) * w / canvas.clientWidth - a) / (r - a) - 1) * half);
+  }
+
+  // descent/view.mjs
+  var $ = (id) => document.getElementById(id);
+  var workerURL = URL.createObjectURL(new Blob(['(() => {\n  // ../origins/evolution/columns.mjs\n  var rock = Object.freeze({\n    mantle: 3300,\n    water: 1e3,\n    basalt: 2850,\n    light: 2700,\n    dense: 3550,\n    root: 3250,\n    meltFraction: 0.2,\n    yield: 0.42,\n    extractionCost: 12e5,\n    remeltCost: 55e4,\n    energyPerMelt: 31e5,\n    heatCapacity: 1e3,\n    expansion: 3e-5,\n    cooling: 18,\n    foundering: 5,\n    flexure: 0.12,\n    strengthening: 27,\n    referenceDepth: 2e4,\n    minimumRoot: 4e4,\n    minimumStrength: 0.75\n  });\n  var contrast = rock.mantle - rock.water;\n  var support = (density2) => (rock.mantle - density2) / (density2 * contrast);\n  var basalt = support(rock.basalt);\n  var light = support(rock.light);\n  var dense = support(rock.dense);\n  var root = support(rock.root);\n\n  // thermal/physics.mjs\n  var mile = 1609.344;\n  var crust = 8e3;\n  var cp = rock.heatCapacity;\n  var latent = 4e5;\n  var conductivity = 3.3;\n  var gravity = 9.81;\n  var activation = 3e5 / 8.314;\n  function material(z) {\n    const pressure = gravity * (rock.basalt * Math.min(z, crust) + rock.mantle * Math.max(0, z - crust)) / 1e9;\n    const isCrust = z < crust;\n    const solidus = isCrust ? 1253 : 273.15 + 1085.7 + 132.9 * pressure - 5.1 * pressure ** 2;\n    const span2 = isCrust ? 220 : 380;\n    const density2 = isCrust ? rock.basalt : rock.mantle;\n    return { density: density2, solidus, span: span2, begin: cp * solidus, end: cp * (solidus + span2) + latent };\n  }\n  function enthalpy(m, t) {\n    return cp * t + latent * Math.max(0, Math.min(1, (t - m.solidus) / m.span));\n  }\n  var diffusivity = conductivity / (rock.mantle * cp);\n  var rayleighScale = rock.mantle * gravity * rock.expansion * 8e4 ** 4 / diffusivity;\n\n  // ../origins/region.mjs\n  var stepKyr = 5;\n  var defaults = Object.freeze({\n    age: 160,\n    days: 2,\n    count: 2,\n    separation: 110,\n    ratio: 1,\n    seed: 48,\n    width: 112,\n    height: 70\n  });\n  var rowPitch = Math.sqrt(3) / 2;\n\n  // ../origins/geology.mjs\n  var relaxation = 1 - Math.exp(-stepKyr / 45);\n\n  // ../origins/atmosphere.mjs\n  var sigma = 5670374419e-17;\n  var gravity2 = 9.81;\n  var carbonLoad = 9e3;\n  var pressureStock = gravity2 * carbonLoad;\n  var emitterHeight = 16 * 1.5 * Math.SQRT1_2 * (3e3 / 1500) ** 2;\n  var luminosity = Math.PI * 1.5 ** 2 * sigma * 3e3 ** 4;\n\n  // magma/feeder.mjs\n  var density = 2700;\n  var surfacePressure = 101325;\n\n  // magma/surface.mjs\n  var basalt2 = material(0);\n  var floor = 273.15;\n  var lava = 1600;\n  var cold = enthalpy(basalt2, floor);\n  var fresh = enthalpy(basalt2, lava);\n  function saturation(t) {\n    return 1e5 * 10 ** (-30.6757 - 8228.146 / t + 9.3974 * Math.log10(t));\n  }\n  function boilingPoint() {\n    let lo = 2e3, hi = 4e3;\n    for (let i = 0; i < 48; i++) {\n      const t = (lo + hi) / 2;\n      if (saturation(t) > surfacePressure) hi = t;\n      else lo = t;\n    }\n    return (lo + hi) / 2;\n  }\n  var boiling = boilingPoint();\n\n  // ../origins/evolution/stellar.mjs\n  var phases = [\n    ["Young", 0.89, 5596],\n    ["Mature", 1, 5772],\n    ["Late main sequence", 1.37, 5751],\n    ["First giant", 256, 2602],\n    ["Helium burning", 11.2, 4667],\n    ["Late giant", 149, 3200]\n  ];\n  var defaultExpansion = 20;\n  function solarTrack(expansion = defaultExpansion) {\n    if (!Number.isFinite(expansion) || expansion < 10 || expansion > 256)\n      throw RangeError("Peak expansion must be between 10 and 256");\n    const exponent = Math.log(expansion / 1.37) / Math.log(256 / 1.37);\n    return phases.map(([phase2, r, t]) => {\n      const ratio = r <= 1.37 || expansion === 256 ? r : r === 256 ? expansion : 1.37 * (r / 1.37) ** exponent;\n      const diameterMi = 10 * ratio;\n      const luminosityW = Math.PI * (diameterMi * 1609.344) ** 2 * sigma * t ** 4;\n      return { phase: phase2, diameterMi, kelvin: t, luminosityW, relative: ratio ** 2 * (t / 5772) ** 4 };\n    });\n  }\n\n  // rift/forcing.mjs\n  var mile2 = 1609.344;\n  var presets = Object.freeze({\n    M: emitter(3, 3300),\n    K: emitter(7, 4600),\n    G: Object.freeze(solarTrack()[1]),\n    F: emitter(13, 6500)\n  });\n  function emitter(diameterMi, kelvin) {\n    const luminosityW = Math.PI * (diameterMi * mile2) ** 2 * sigma * kelvin ** 4;\n    return Object.freeze({ diameterMi, kelvin, luminosityW });\n  }\n  var defaults2 = Object.freeze({\n    seed: 48,\n    width: 384,\n    spacing: 900,\n    type: "M",\n    rate: 6,\n    share: 0.35,\n    runoff: 1,\n    refine: 1,\n    duty: 0.5,\n    altitude: 90,\n    absorption: 0.65,\n    history: "clustered"\n  });\n  var limits = Object.freeze([273.15, 323.15, 373.15].map((t) => sigma * t ** 4));\n\n  // ../origins/evolution/experiment.mjs\n  var scenarios = Object.freeze([\n    { id: "A", title: "Nebula alone", distance: 2, mode: "none" },\n    { id: "B", title: "Basalt only", distance: 2, mode: "basalt" },\n    { id: "C", title: "Differentiation", distance: 2, mode: "full" },\n    { id: "D0", title: "Same center", distance: 0, mode: "full" },\n    { id: "D1", title: "One radius", distance: 1, mode: "full" },\n    { id: "D4", title: "Four radii", distance: 4, mode: "full" }\n  ]);\n\n  // rift/plate.mjs\n  var densityFactor = (rock.mantle - rock.basalt) / (rock.mantle - rock.water);\n  var dip = Math.tan(55 * Math.PI / 180);\n\n  // thermal/forcing.mjs\n  var defaults3 = Object.freeze({\n    diameterMi: 10,\n    kelvin: 5800,\n    lifetime: 1e5,\n    heightMi: 200,\n    spacingMi: 900,\n    uniform: false,\n    formationYr: 4,\n    dwellYr: 0,\n    buriedPct: 100,\n    transitYr: 1,\n    belowPct: 10,\n    wallPct: 0.1,\n    footprintKm: 24,\n    background: 40,\n    hot: true,\n    convection: true,\n    cycles: 1,\n    refine: 1,\n    timeRefine: 1\n  });\n  var examples = Object.freeze(Object.fromEntries(\n    Object.entries(presets).map(([type, { diameterMi, kelvin }]) => [type, {\n      diameterMi,\n      kelvin,\n      lifetime: { M: 1e6, K: 3e5, G: 1e5, F: 45e3 }[type],\n      heightMi: { M: 90, K: 440, G: 1190, F: 2400 }[type]\n    }])\n  ));\n  var bounds = Object.freeze({\n    diameterMi: [0.1, 20],\n    kelvin: [2e3, 8e3],\n    lifetime: [1e3, 1e6],\n    heightMi: [20, 2400],\n    spacingMi: [300, 2e3],\n    formationYr: [0, 1e4],\n    dwellYr: [0, 1e4],\n    buriedPct: [0, 100],\n    transitYr: [0, 1e3],\n    belowPct: [0, 100],\n    wallPct: [0, 100],\n    footprintKm: [4, 120],\n    background: [0, 120]\n  });\n  function power(s) {\n    return Math.PI * (s.diameterMi * mile) ** 2 * sigma * s.kelvin ** 4;\n  }\n\n  // conduit/tracks.mjs\n  var types = Object.freeze(["M", "K", "G", "F"]);\n  var defaults4 = Object.freeze({\n    expansion: 20,\n    solarK: 5800,\n    spacingMi: 900,\n    belowPct: 10,\n    workPct: 0.1,\n    supportPct: 90,\n    transitYr: 1,\n    emergencePct: 100,\n    turnKm: 32,\n    ventPct: 50,\n    refine: 1,\n    timeRefine: 1,\n    fixed: false\n  });\n  var limits2 = {\n    expansion: [10, 256],\n    solarK: [5400, 6e3],\n    spacingMi: [300, 2e3],\n    belowPct: [0, 100],\n    workPct: [0, 100],\n    supportPct: [0, 100],\n    transitYr: [0, 1e3],\n    emergencePct: [0, 100],\n    turnKm: [4, 80],\n    ventPct: [0, 100]\n  };\n  function settings(input = {}) {\n    for (const k of Object.keys(input)) if (!Object.hasOwn(defaults4, k)) throw RangeError("Unknown option " + k);\n    const s = { ...defaults4, ...input };\n    for (const [k, [lo, hi]] of Object.entries(limits2)) {\n      if (!Number.isFinite(s[k]) || s[k] < lo || s[k] > hi) throw RangeError("Invalid " + k);\n    }\n    if (![1, 2].includes(s.refine) || ![1, 2, 4].includes(s.timeRefine) || typeof s.fixed !== "boolean")\n      throw RangeError("Invalid integration mode");\n    return s;\n  }\n  function track(type, s) {\n    if (!types.includes(type)) throw RangeError("Unknown class");\n    const star = { ...examples[type] };\n    if (type === "G") star.kelvin = s.solarK;\n    const d = star.diameterMi, t = star.kelvin;\n    let knots;\n    if (type === "M") {\n      knots = [\n        [0, 0.92 * d, 0.98 * t, "Young"],\n        [0.5, d, t, "Mature"],\n        [0.88, 1.09 * d, 1.09 * t, "Late main sequence"],\n        [0.955, 1.12 * d, 1.34 * t, "Blue dwarf"],\n        [0.978, 0.89 * d, 1.78 * t, "Contraction"],\n        [0.99, 0.12 * d, 2.5 * t, "Hot remnant"],\n        [1, 0.065 * d, 1.7 * t, "Return"]\n      ];\n    } else {\n      const times = [0, 0.41, 0.81, 0.978, 0.979, 0.993];\n      knots = solarTrack(s.expansion).map(({ phase: phase2, diameterMi, kelvin }, i) => [\n        times[i],\n        diameterMi * d / 10,\n        i >= 3 ? Math.max(2602, kelvin * t / 5772) : kelvin * t / 5772,\n        phase2\n      ]);\n      knots.push([0.995, 0.19, t * 4.1, "Hot remnant"], [1, 0.13, t * 1.5, "Return"]);\n    }\n    if (s.fixed) knots = [[0, d, t, "Mature"], [1, d, t, "End of control"]];\n    function at(age) {\n      if (!Number.isFinite(age) || age < 0 || age > 1) throw RangeError("Invalid relative age");\n      let j = 0;\n      while (j + 1 < knots.length - 1 && age >= knots[j + 1][0]) j++;\n      const a = knots[j], b = knots[j + 1];\n      const x = (age - a[0]) / (b[0] - a[0]), u = x * x * (3 - 2 * x);\n      const mix = (k) => a[k] * (b[k] / a[k]) ** u;\n      const diameterMi = mix(1), kelvin = mix(2), radius = diameterMi * mile / 2;\n      return {\n        age,\n        years: age * star.lifetime,\n        diameterMi,\n        kelvin,\n        radius,\n        power: power({ diameterMi, kelvin }),\n        phase: age === 1 ? b[3] : a[3]\n      };\n    }\n    return { type, star, knots, at };\n  }\n\n  // magma/parameters.mjs\n  var defaults5 = Object.freeze({\n    solarK: 5800,\n    expansion: 20,\n    periodHr: 24,\n    clearanceKm: 32,\n    motion: "brisk",\n    depthKm: 32,\n    initialKm: 0.25,\n    strengthMPa: 150,\n    meltPct: 15,\n    permeability: 10,\n    viscosity: 50,\n    exchange: 0.02,\n    skinM: 0.1,\n    opacity: 0.01,\n    wind: 0.1,\n    airSpeed: 30,\n    returnPct: 0,\n    refine: 1,\n    timeRefine: 1\n  });\n  var limits3 = Object.freeze({\n    solarK: [5400, 6e3],\n    expansion: [10, 256],\n    periodHr: [8, 256],\n    clearanceKm: [0, 200],\n    depthKm: [8, 60],\n    initialKm: [0, 32],\n    strengthMPa: [10, 300],\n    meltPct: [0, 35],\n    permeability: [0, 1e3],\n    viscosity: [5, 1e3],\n    exchange: [0, 0.2],\n    skinM: [0.01, 1],\n    opacity: [0, 1],\n    wind: [0, 5],\n    airSpeed: [1, 150],\n    returnPct: [0, 100]\n  });\n  function history(type, s) {\n    return track(type, settings({ solarK: s.solarK, expansion: s.expansion }));\n  }\n\n  // descent/motion.mjs\n  var defaults6 = Object.freeze({\n    type: "G",\n    stage: 1,\n    solarK: 5800,\n    expansion: 20,\n    periodHr: 24,\n    belowPct: 10,\n    turnKm: 32,\n    radiusKm: 25,\n    bedKm: 60,\n    gapKm: 0.25,\n    refillM: 0,\n    distanceMi: 500,\n    opacity: 0.1,\n    lakeK: 1600,\n    plumeK: 2200,\n    plumeKm: 10,\n    plumePct: 0.1,\n    lagMin: 15,\n    closure: 0.5,\n    background: 0,\n    threshold: 0.1,\n    refine: 1,\n    thermal: "balance",\n    areaPct: 100\n  });\n  var limits4 = {\n    solarK: [5400, 6e3],\n    expansion: [10, 256],\n    periodHr: [8, 256],\n    belowPct: [1, 75],\n    turnKm: [1, 250],\n    radiusKm: [2, 400],\n    bedKm: [5, 500],\n    gapKm: [0, 100],\n    refillM: [0, 1e4],\n    distanceMi: [50, 3e3],\n    opacity: [0, 0.5],\n    lakeK: [300, 3300],\n    plumeK: [1e3, 3300],\n    plumeKm: [1, 50],\n    plumePct: [0, 100],\n    lagMin: [0, 300],\n    closure: [0, 1],\n    background: [0, 1e5],\n    threshold: [1e-3, 100],\n    areaPct: [1, 100]\n  };\n  function settings2(input = {}) {\n    for (const key of Object.keys(input)) if (!Object.hasOwn(defaults6, key)) throw RangeError("Unknown " + key);\n    const s = { ...defaults6, ...input };\n    if (!["balance", "fixed"].includes(s.thermal)) throw RangeError("Invalid surface budget");\n    for (const [key, [lo, hi]] of Object.entries(limits4)) {\n      if (!Number.isFinite(s[key]) || s[key] < lo || s[key] > hi) throw RangeError("Invalid " + key);\n    }\n    if (!types.includes(s.type) || ![1, 2].includes(s.refine) || !Number.isInteger(s.stage) || s.stage < 0 || s.stage >= history(s.type, s).knots.length) throw RangeError("Invalid stellar stage or precision");\n    if (s.gapKm >= s.bedKm) throw RangeError("The liquid surface must lie above the bed.");\n    if (s.distanceMi * mile < 3 * s.radiusKm * 1e3) throw RangeError("Place the observer at least three well radii from the axis.");\n    return s;\n  }\n  function motion(s, high) {\n    const period = s.periodHr * 3600, depth = s.turnKm * 1e3;\n    const lower = period * s.belowPct / 200, upper = period / 2 - lower;\n    const speed = Math.min(Math.PI * high / (2 * upper), 2.5 * depth / lower);\n    function arc(t, span2, length) {\n      const u = t / span2, k = speed * span2 / length;\n      return {\n        distance: length * u * (k + u * (3 - 2 * k + u * (k - 2))),\n        rate: length / span2 * (1 - u) * (k + (6 - 3 * k) * u)\n      };\n    }\n    function at(t) {\n      const x = Math.abs(t) - lower;\n      const a = x >= 0 ? arc(x, upper, high) : arc(-x, lower, depth);\n      return { z: x >= 0 ? a.distance : -a.distance, v: Math.sign(t) * a.rate };\n    }\n    function crossing(height) {\n      if (height <= -depth) return 0;\n      if (height >= high) return period / 2;\n      let lo = 0, hi = period / 2;\n      for (let j = 0; j < 48; j++) {\n        const t = (lo + hi) / 2;\n        if (at(t).z < height) lo = t;\n        else hi = t;\n      }\n      return (lo + hi) / 2;\n    }\n    return { period, lower, depth, high, speed, at, crossing };\n  }\n  function cap(r, h) {\n    h = Math.max(0, Math.min(2 * r, h));\n    return Math.PI * h * h * (r - h / 3);\n  }\n  function setup(s, type = s.type, stage = s.stage) {\n    const life = history(type, s);\n    const star = life.at(life.knots[stage][0]);\n    const r = star.radius, w = s.radiusKm * 1e3, area = Math.PI * w * w;\n    const track2 = motion(s, life.star.heightMi * mile);\n    const reason = r >= w ? "Wider than the mouth" : r + track2.depth > s.bedKm * 1e3 ? "Hits the bed" : null;\n    if (reason) return { type, star, reason };\n    const initial = s.gapKm * 1e3;\n    const capacity = cap(r, r + track2.depth) / area;\n    const first = Math.max(0, capacity - initial) * area;\n    const drawdown = Math.max(initial, capacity);\n    const refill = Math.min(s.refillM, drawdown);\n    const next = drawdown - refill;\n    const spill = area * Math.max(0, capacity - next);\n    const post = next + spill / area;\n    return {\n      type,\n      star,\n      reason,\n      r,\n      w,\n      area,\n      track: track2,\n      initial,\n      first,\n      refill,\n      next,\n      spill,\n      post,\n      displaced: cap(r, 2 * r),\n      hidden: track2.crossing(-r),\n      covered: track2.depth <= r ? 0 : track2.crossing(-r - post + cap(r, 2 * r) / area)\n    };\n  }\n  function surface(b, t) {\n    const { z, v } = b.track.at(t);\n    const { r, area } = b;\n    const offset = t < 0 ? b.next : b.post;\n    const spill = t < 0 ? Math.max(0, cap(r, r - z) - area * offset) : b.spill;\n    const empty = offset + (t < 0 ? spill / area : 0);\n    let gap = empty;\n    if (z - r < -empty) {\n      if (z + r <= -empty + b.displaced / area) gap = Math.max(0, empty - b.displaced / area);\n      else {\n        let lo = 0, hi = empty;\n        for (let i = 0; i < 38; i++) {\n          const mid = (lo + hi) / 2;\n          if (mid + cap(r, r - z - mid) / area > empty) hi = mid;\n          else lo = mid;\n        }\n        gap = (lo + hi) / 2;\n      }\n    }\n    const h = Math.max(0, Math.min(2 * r, r - z - gap));\n    const volume = cap(r, h);\n    const ring = Math.PI * h * (2 * r - h);\n    const bypass = Math.abs(v) * ring / (area - ring);\n    return {\n      t,\n      z,\n      v,\n      gap,\n      volume,\n      bypass,\n      spill,\n      wet: h / (2 * r),\n      cover: Math.max(0, -gap - z - r),\n      pressure: density * gravity * Math.max(0, -gap - z)\n    };\n  }\n  function seal(b, s) {\n    if (!s.closure || !b.covered) return 0;\n    const dt = b.covered / (256 * s.refine);\n    let width = b.r;\n    for (let j = 0; j < 256 * s.refine; j++) {\n      const t = b.covered - j * dt;\n      const { cover } = surface(b, t - dt / 2);\n      const speed = s.closure * Math.sqrt(2 * gravity * cover);\n      if (speed * dt >= width) return Math.max(0, t - width / speed);\n      width -= speed * dt;\n    }\n    return 0;\n  }\n\n  // descent/light.mjs\n  var V = [\n    39e-6,\n    12e-5,\n    396e-6,\n    121e-5,\n    4e-3,\n    0.0116,\n    0.023,\n    0.038,\n    0.06,\n    0.09098,\n    0.13902,\n    0.20802,\n    0.323,\n    0.503,\n    0.71,\n    0.862,\n    0.954,\n    0.99495,\n    0.995,\n    0.952,\n    0.87,\n    0.757,\n    0.631,\n    0.503,\n    0.381,\n    0.265,\n    0.175,\n    0.107,\n    0.061,\n    0.032,\n    0.017,\n    821e-5,\n    4102e-6,\n    2091e-6,\n    1047e-6,\n    52e-5,\n    249e-6,\n    12e-5,\n    6e-5,\n    3e-5,\n    15e-6\n  ];\n  function efficacy(t) {\n    let sum = 0;\n    for (let i = 0; i < V.length; i++) {\n      const lambda = (380 + 10 * i) * 1e-9;\n      sum += V[i] * 374177185e-24 / (lambda ** 5 * Math.expm1(0.014387769 / (lambda * t)));\n    }\n    return 683 * sum * 1e-8 / (sigma * t ** 4);\n  }\n  var H = 8e3;\n  var pi = Math.PI;\n  function transmission(length, a, b, optical) {\n    const x = Math.abs(a - b) / H;\n    const mean = Math.exp(-Math.min(a, b) / H) * (x < 1e-8 ? 1 : -Math.expm1(-x) / x);\n    return Math.exp(-optical * length / H * mean);\n  }\n  var phase = (cos) => 3 * (1 + cos * cos) / (16 * pi);\n  function scatter(range, height, optical, refine = 1) {\n    const n = 48 * refine, az = 16 * refine, steps = 36 * refine;\n    const bins = new Float64Array(n);\n    let isotropic = 0, lake = 0;\n    if (optical > 0) for (const fromSource of [false, true]) {\n      const start = fromSource ? height : 0;\n      for (let j = start ? -n : 0; j < n; j++) {\n        const mu = (j + 0.5) / n, sin = Math.sqrt(1 - mu * mu);\n        for (let a = 0; a < az; a++) {\n          const forward = sin * Math.cos(pi * (a + 0.5) / az);\n          const stop = Math.min(\n            8 * range,\n            mu > 0 ? (14 * H - start) / mu : -start / mu,\n            forward > 0 ? range / (2 * forward) : Infinity\n          );\n          if (stop <= 0) continue;\n          const stretch = Math.log1p(stop / 1500);\n          let last = 0;\n          for (let k = 1; k <= steps; k++) {\n            const end = 1500 * Math.expm1(stretch * k / steps);\n            const l = (last + end) / 2, dl = end - last;\n            last = end;\n            const z = start + l * mu;\n            const dz = z - (fromSource ? 0 : height);\n            const other2 = range * range + l * l * sin * sin - 2 * range * l * forward + dz * dz;\n            const other = Math.sqrt(other2);\n            const incoming = fromSource ? l : other, outgoing = fromSource ? other : l;\n            const up = (z - height) / incoming;\n            const cos = (range * range + height * height - l * l - other2) / (2 * l * other);\n            const v = optical / H * Math.exp(-z / H) * dl * phase(cos) * (z / outgoing) * transmission(incoming, height, z, optical) * transmission(outgoing, 0, z, optical) / (2 * n * az * other2);\n            isotropic += v;\n            if (!height) {\n              bins[Math.min(n - 1, Math.floor(n * up))] += v;\n              lake += 4 * Math.max(0, up) * v;\n            }\n          }\n        }\n      }\n    }\n    const sums = new Float64Array(n + 1);\n    for (let i = n - 1; i >= 0; i--) sums[i] = sums[i + 1] + bins[i];\n    function beam(cut) {\n      const x = Math.min(1, Math.max(0, cut)) * n, i = Math.floor(x);\n      return i === n ? 0 : sums[i] - (x - i) * bins[i];\n    }\n    return { isotropic, lake, beam };\n  }\n  function point(range, h, optical) {\n    const d = Math.hypot(range, h);\n    return h * transmission(d, 0, h, optical) / (4 * pi * d ** 3);\n  }\n  function direct(star, z, range, optical, eff) {\n    if (z <= -star.radius) return 0;\n    const d = Math.hypot(z, range);\n    const a = star.radius * range / d;\n    let sum = 0, weight = 0;\n    for (let i = 0; i < 48; i++) {\n      const u = (i + 0.5) / 24 - 1, h = z + a * u;\n      const w = Math.sqrt(1 - u * u);\n      if (h > 0) sum += w * h * transmission(d, 0, h, optical);\n      weight += w;\n    }\n    return eff * star.power * sum / (weight * 4 * pi * d ** 3);\n  }\n  function sky(s) {\n    const range = s.distanceMi * mile, h = s.plumeKm * 1e3;\n    const rim = scatter(range, 0, s.opacity, s.refine);\n    const plume = scatter(range, h, s.opacity, s.refine);\n    return {\n      range,\n      rim,\n      plumePerW: efficacy(s.plumeK) * (plume.isotropic + point(range, h, s.opacity)),\n      lakePerW: efficacy(s.lakeK) * rim.lake\n    };\n  }\n\n  // descent/study.mjs\n  function intervals(b, sealed, refine) {\n    const edges = [0, sealed, b.covered, b.hidden, b.track.lower, b.track.crossing(b.r), b.track.period / 2];\n    const sorted = [...new Set(edges)].sort((a, c) => a - c);\n    const pos = [];\n    for (let j = 1; j < sorted.length; j++) {\n      const a = sorted[j - 1], span2 = sorted[j] - a;\n      const n = refine * (16 + Math.ceil(384 * span2 / b.track.period));\n      for (let i = 0; i < n; i++) pos.push({ t: a + span2 * (i + 0.5) / n, dt: span2 / n });\n    }\n    return [...pos.slice().reverse().map(({ t, dt }) => ({ t: -t, dt })), { t: 0, dt: 0 }, ...pos];\n  }\n  function mechanics(b, frames) {\n    let work = 0, returned = 0, drag = 0, peakSpeed = 0, peakBypass = 0, peakPressure = 0, wetSeconds = 0;\n    for (const f of frames) {\n      if (f.wet === 0) continue;\n      const speed = Math.abs(f.v);\n      const h = 2 * b.r * Math.min(0.5, f.wet);\n      const frontal = Math.PI * h * (2 * b.r - h);\n      const buoyancy = density * gravity * f.volume * speed * f.dt;\n      if (f.v < 0) work += buoyancy;\n      else returned += buoyancy;\n      drag += 0.5 * density * 0.47 * frontal * speed ** 3 * f.dt;\n      peakSpeed = Math.max(peakSpeed, speed);\n      peakBypass = Math.max(peakBypass, f.bypass);\n      peakPressure = Math.max(peakPressure, f.pressure);\n      wetSeconds += f.dt;\n    }\n    return { work, returned, drag, peakSpeed, peakBypass, peakPressure, wetSeconds };\n  }\n  function delayed(frames, getPower, lag, period) {\n    if (!lag) return frames.map(getPower);\n    const step = (start, target, dt) => start + (target - start) * -Math.expm1(-dt / lag);\n    let end = 0;\n    for (const f of frames) end = step(end, getPower(f), f.dt);\n    let p = end / -Math.expm1(-period / lag);\n    return frames.map((f) => {\n      const input = getPower(f), next = step(p, input, f.dt);\n      const output = f.dt ? input + (p - next) * lag / f.dt : p;\n      p = next;\n      return Math.max(0, output);\n    });\n  }\n  function lighting(s, b, frames, air, closed, name) {\n    const period = b.track.period, P = b.star.power, eff = efficacy(b.star.kelvin);\n    const fPlume = s.plumePct / 100;\n    let captured = 0, escaping = 0;\n    for (const f of frames) {\n      const below = Math.abs(f.t) < b.hidden;\n      const sealed = below && Math.abs(f.t) < closed;\n      const cut = sealed ? 1 : Math.max(0, -f.z) / Math.hypot(f.z, b.w);\n      const skyW = below ? P * (1 - cut) / 2 : 0;\n      const input = below ? P - skyW : 0;\n      const beam = below ? air.rim.beam(cut) * P * eff : 0;\n      captured += f.dt * input;\n      escaping += f.dt * skyW;\n      f[name] = { beam, sealed, input };\n    }\n    const out = delayed(frames, (f) => f[name].input * fPlume, s.lagMin * 60, period);\n    const budget2 = captured * (1 - fPlume) / period;\n    const radiation2 = 0.95 * sigma * b.area * s.areaPct / 100;\n    const equilibrium = (budget2 / radiation2) ** 0.25;\n    const lakeK = s.thermal === "fixed" ? s.lakeK : Math.max(300, Math.min(equilibrium, boiling));\n    const lakeW = radiation2 * lakeK ** 4;\n    const glow = air.rim.lake * efficacy(lakeK) * lakeW;\n    let minimum = Infinity, dark = 0, plumeJ = 0, center = null, best = 0, longest = 0;\n    let stored = 0, low = 0, high = 0;\n    for (let i = 0; i < frames.length; i++) {\n      const f = frames[i], v = f[name];\n      v.plume = air.plumePerW * out[i];\n      v.lake = glow;\n      v.lux = s.background + v.plume + v.lake + f.disk + v.beam;\n      v.dark = f.hidden && v.lux <= s.threshold;\n      if (v.dark) {\n        dark += f.dt;\n        best += f.dt;\n        longest = Math.max(longest, best);\n      } else best = 0;\n      if (f.hidden) minimum = Math.min(minimum, v.lux);\n      if (f.t === 0) center = v;\n      stored += f.dt * (v.input * (1 - fPlume) - budget2);\n      low = Math.min(stored, low);\n      high = Math.max(stored, high);\n      plumeJ += out[i] * f.dt;\n    }\n    const excessJ = Math.abs(budget2 - lakeW) <= 1e-12 * budget2 ? 0 : (budget2 - lakeW) * period;\n    const residual = Math.abs(2 * b.hidden * P - escaping - plumeJ - lakeW * period - excessJ) / Math.max(1, P * period);\n    if (!(residual < 1e-9)) throw Error("Hidden energy balance failed");\n    const bufferM = (high - low) / (density * cp * 100 * b.area * s.areaPct / 100);\n    return {\n      captured,\n      escaping,\n      equilibrium,\n      lakeK,\n      lakeW,\n      excessJ,\n      plumeJ,\n      bufferM,\n      minimum: b.hidden ? minimum : null,\n      dark,\n      longest,\n      center,\n      glow,\n      residual\n    };\n  }\n  function simulate(s, air, type = s.type, stage = s.stage, keep = true) {\n    const b = setup(s, type, stage);\n    if (b.reason) return b;\n    const sealed = seal(b, s), eff = efficacy(b.star.kelvin);\n    const frames = intervals(b, sealed, s.refine).map(({ t, dt }) => {\n      const f = surface(b, t);\n      const hidden = Math.abs(t) < b.hidden;\n      const disk = hidden ? 0 : direct(b.star, f.z, air.range, s.opacity, eff);\n      return { ...f, dt, hidden, disk };\n    });\n    const mechanical = mechanics(b, frames);\n    const flood = lighting(s, b, frames, air, sealed, "flood");\n    const open = lighting(s, b, frames, air, 0, "open");\n    const { track: track2, ...geometry } = b;\n    return { ...geometry, high: track2.high, period: track2.period, trackTime: track2.lower, sealed, mechanical, flood, open, frames: keep ? frames : [] };\n  }\n  function study(input = {}) {\n    const s = settings2(input), air = sky(s);\n    const main = simulate(s, air);\n    const classes = types.map((type) => simulate(s, air, type, 1, false));\n    return { s, main, classes };\n  }\n\n  // descent/worker.mjs\n  self.onmessage = ({ data }) => {\n    try {\n      self.postMessage({ result: study(data) });\n    } catch (error) {\n      self.postMessage({ error: error.message });\n    }\n  };\n})();\n'], { type: "text/javascript" }));
+  var volume = (x) => fmt(x / 1e9, 1) + " km\xB3";
+  var energy = (v) => fmt(v / 1e21, 3) + " ZJ";
+  var kelvin = (t) => fmt(t * 1.8 - 459.67, 0) + "\xB0F";
+  var current;
+  var task;
+  var timer;
+  for (const [key, [min, max]] of Object.entries(limits4))
+    Object.assign($(key), { type: "number", step: "any", min, max, required: true });
+  function stages(index = 1) {
+    const life = history($("type").value, defaults6);
+    $("stage").replaceChildren(...life.knots.map((k, i) => new Option(k[3], i)));
+    $("stage").value = index;
+  }
+  function preset(name, reset = false) {
+    $("preset").value = name;
+    if (reset) {
+      $("type").value = "G";
+      stages();
+    }
+    for (const [k, v] of Object.entries({ ...defaults6, ...presets2[name] }))
+      if (k !== "type" && k !== "stage") $(k).value = v;
+    $("lakeK").disabled = $("thermal").value !== "fixed";
+  }
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    $("play").textContent = "Play cycle";
+  }
+  function stop(status) {
+    pause();
+    task?.terminate();
+    task = null;
+    $("status").textContent = status;
+    $("stop").disabled = true;
+  }
+  function run() {
+    stop("Computing light paths and liquid displacement\u2026");
+    $("results").hidden = true;
+    const options = {};
+    for (const [k, v] of Object.entries(defaults6)) options[k] = typeof v === "number" ? Number($(k).value) : $(k).value;
+    const worker = new Worker(workerURL);
+    task = worker;
+    $("stop").disabled = false;
+    worker.onerror = (e) => {
+      if (task === worker) stop(e.message);
+    };
+    worker.onmessage = ({ data }) => {
+      if (task !== worker) return;
+      if (data.error) return stop(data.error);
+      current = data.result;
+      const { s, main: b } = current;
+      stop(s.type + " \xB7 " + b.star.phase + " \xB7 " + fmt(b.star.years, 0) + " yr \xB7 " + s.periodHr + " h cycle \xB7 " + fmt(2 * s.radiusKm) + " km diameter \xB7 observer " + fmt(s.distanceMi) + " mi away \xB7 limit " + lux(s.threshold));
+      show();
+    };
+    worker.postMessage(options);
+  }
+  var stat = (name, v) => "<span><small>" + name + "</small><b>" + v + "</b></span>";
+  function show() {
+    const { s, main: b, classes } = current;
+    $("results").hidden = false;
+    $("summary").innerHTML = classes.map((v2) => {
+      const first = '<tr class="' + (s.type === v2.type && s.stage === 1 ? "current" : "") + '"><td><button data-star="' + v2.type + '">' + v2.type + "</button></td>";
+      if (v2.reason) return first + '<td colspan="6">' + v2.reason + "</td></tr>";
+      return first + [
+        hours(2 * v2.hidden),
+        hours(2 * v2.covered),
+        hours(v2.flood.dark),
+        hours(v2.open.dark),
+        v2.hidden ? fmt(v2.flood.center.lux, 3) : "Visible",
+        fmt(v2.first / 1e9, 1)
+      ].map((t) => "<td>" + t + "</td>").join("") + "</tr>";
+    }).join("");
+    $("blocked").hidden = !b.reason;
+    $("experiment").hidden = !!b.reason;
+    if (b.reason) {
+      $("blocked").textContent = b.reason + ". This " + fmt(2 * b.star.radius / 1e3) + " km star would need a radius above " + fmt(b.star.radius / 1e3) + " km and a bed at least " + fmt(s.turnKm + b.star.radius / 1e3) + " km down. The collision is outside this calculation.";
+      return;
+    }
+    const v = b.flood, m = b.mechanical;
+    $("metrics").innerHTML = [
+      ["Disk below rim", hours(2 * b.hidden)],
+      ["Magma closed overhead", hours(2 * b.sealed)],
+      ["Night with closure", hours(v.dark)],
+      ["Night if left open", hours(b.open.dark)]
+    ].map(([k, t]) => '<div class="panel">' + stat(k, t) + "</div>").join("");
+    $("verdict").textContent = b.hidden ? "At the bottom of the dip, the plain receives " + lux(v.center.lux) + " in the closure model and " + lux(b.open.center.lux) + " with an open channel. " + (v.dark ? "The longest stretch under the selected limit lasts " + hours(v.longest) + "." : "The sky stays above the selected limit throughout the occultation.") : "The top of the star remains visible at the lower turn. Increase the depth to hide the whole disk.";
+    const alerts = [];
+    if (!b.covered) alerts.push("The star never passes completely beneath the liquid.");
+    else if (!b.sealed) alerts.push("The wake stays open throughout this passage.");
+    if (v.lakeK < 1253) alerts.push("This heat budget favors a solid lid. Closure assumes that liquid is available below it.");
+    if (v.excessJ > 0) alerts.push("The assumed surface cannot radiate all the captured heat. Another outlet must carry " + energy(v.excessJ) + " per cycle.");
+    if (v.excessJ < 0) alerts.push("Maintaining the assumed lake temperature needs another " + energy(-v.excessJ) + " per cycle from other sources.");
+    if (m.peakBypass > 100) alerts.push("Fast liquid flow through the gap makes the hydrostatic estimate especially uncertain.");
+    if (s.background >= s.threshold) alerts.push("Background light alone reaches the night limit.");
+    $("alert").hidden = !alerts.length;
+    $("alert").textContent = alerts.join(" ");
+    $("movement").innerHTML = "<p>The sphere displaces up to <b>" + volume(Math.max(...b.frames.map((f) => f.volume))) + "</b>. The first plunge spills " + volume(b.first) + ". With " + fmt(b.refill) + " m of refill, the next spills " + volume(b.spill) + ". The drawing shows the second passage.</p><p>At the bottom the center feels about " + fmt(m.peakPressure / 1e6, 0) + " MPa. Pushing down against buoyancy takes " + energy(m.work) + ". Ascent can return " + energy(m.returned) + ". Estimated drag dissipates " + energy(m.drag) + ' per cycle.</p><p class="note">Displaced liquid can flow back. Only overflow leaves the basin in this calculation. Waves could move considerably more.</p>';
+    $("energy").innerHTML = "<p>While the disk is hidden, " + energy(v.captured) + " of stellar radiation stays in the well. The surface radiates at an effective <b>" + kelvin(v.lakeK) + "</b> across " + fmt(s.areaPct) + "% of the opening. A " + fmt(s.plumeK, 0) + " K plume receives " + fmt(s.plumePct, 3) + "% of the captured energy.</p><p>The lake alone contributes " + lux(v.glow) + " on the plain. With the channel left open, " + energy(b.open.escaping) + " escapes directly into the sky per cycle.</p><p>Buffering this pulse with a 100 K temperature swing takes about " + fmt(v.bufferM, 1) + ' m of thoroughly mixed magma across the radiating area.</p><p class="note">1 ZJ = 10\xB2\xB9 joules. The heat budget excludes light before full occultation. The scattering estimate applies to the hidden interval only.</p>';
+    $("time").max = b.frames.length - 1;
+    $("view").querySelector("[value=night]").disabled = !b.hidden;
+    $("view").value = b.hidden ? "night" : "wet";
+    $("jumps").replaceChildren();
+    for (const [title, t] of [
+      ["High sun", -b.period / 2],
+      ["Rim crossing \u2193", -b.trackTime],
+      ["Last light", -b.hidden],
+      ["Low turn", 0],
+      ["First light", b.hidden],
+      ["Rim crossing \u2191", b.trackTime]
+    ]) {
+      if (!b.hidden && title.includes("light")) continue;
+      const button = document.createElement("button");
+      button.textContent = title;
+      button.onclick = () => {
+        $("view").value = t === 0 && b.hidden ? "night" : title.includes("Rim") ? "wet" : "day";
+        seek(t);
+      };
+      $("jumps").append(button);
+    }
+    seek(0);
+  }
+  function seek(t) {
+    pause();
+    const frames = current.main.frames;
+    let best = 0;
+    for (let i = 1; i < frames.length; i++) if (Math.abs(frames[i].t - t) <= Math.abs(frames[best].t - t)) best = i;
+    $("time").value = best;
+    render();
+  }
+  function render() {
+    if (!current || $("results").hidden || current.main.reason) return;
+    const { main: b, s } = current, f = b.frames[Number($("time").value)];
+    let mode = $("view").value;
+    if (mode === "night" && !f.hidden) {
+      mode = "day";
+      $("view").value = mode;
+    }
+    if (mode === "wet" && Math.abs(f.t) > 1.6 * b.trackTime) {
+      mode = "day";
+      $("view").value = mode;
+    }
+    well($("well"), b, f, s);
+    chart($("chart"), b, s, f, mode, seek);
+    const before = f.t < 0;
+    $("readout").textContent = (Math.abs(f.t) < 1 ? "Low turn" : fmt(Math.abs(f.t) / 60, 1) + " min " + (before ? "before" : "after") + " low turn") + " \xB7 " + fmt(Math.abs(f.v), 1) + " m/s";
+    const night = mode === "night", wet = mode === "wet";
+    $("legend").innerHTML = night ? '<b class="sea">\u25CF With closure</b> &nbsp; <b class="warm">\u25CF Open channel</b> &nbsp; Lux, logarithmic scale' : wet ? '<b class="sea">\u25CF Surface immersed</b> &nbsp; <b class="warm">\u25CF Volume immersed</b>' : "Direct stellar light only \xB7 Lux, logarithmic scale";
+    $("sources").innerHTML = night ? stat("Shaft scatter", lux(f.flood.beam)) + stat("Lake", lux(f.flood.lake)) + stat("Plume", lux(f.flood.plume)) + stat("With background", lux(f.flood.lux)) : wet ? stat("Displaced", volume(f.volume)) + stat("Spilled", volume(f.spill)) + stat("Gap at rim", fmt(f.gap, 0) + " m") : stat("Direct light", lux(f.disk)) + stat("Disk", f.hidden ? "Hidden" : "Visible") + stat("Star center", fmt(f.z / 1e3, 1) + " km");
+    $("chartNote").textContent = night ? "Zero marks the low turn. Shading shows night with closure. The dashed line is the selected limit. Values below 0.0001 lux share the graph floor." : wet ? "Zero marks the low turn. The fraction below the liquid changes as the surface rises and falls." : "Select a time on the graph. The horizontal axis runs from high sun to high sun. The graph floor represents 0.0001 lux or less.";
+  }
+  $("settings").oninput = (e) => {
+    stop("Settings changed. Run the study to update.");
+    $("results").hidden = true;
+    if (e.target.id === "preset" && e.target.value !== "custom") preset(e.target.value);
+    else if (e.target.id === "type") stages();
+    else if (e.target.id !== "stage") $("preset").value = "custom";
+    $("lakeK").disabled = $("thermal").value !== "fixed";
+  };
+  $("settings").onsubmit = (e) => {
+    e.preventDefault();
+    run();
+  };
+  $("stop").onclick = () => stop("Stopped.");
+  $("reset").onclick = () => {
+    preset("reference", true);
+    run();
+  };
+  $("summary").onclick = (e) => {
+    if (e.target.dataset.star) {
+      $("type").value = e.target.dataset.star;
+      stages();
+      run();
+    }
+  };
+  $("time").oninput = () => {
+    pause();
+    render();
+  };
+  $("view").onchange = () => {
+    pause();
+    const b = current.main, f = b.frames[Number($("time").value)];
+    if ($("view").value === "night" && !f.hidden || $("view").value === "wet" && Math.abs(f.t) > 1.6 * b.trackTime) seek(0);
+    else render();
+  };
+  $("play").onclick = () => {
+    if (timer) return pause();
+    const b = current.main;
+    let i = Number($("time").value);
+    if (i === b.frames.length - 1 || b.frames[i].t === 0) i = -1;
+    $("play").textContent = "Pause";
+    timer = setInterval(() => {
+      const frame = b.frames[++i];
+      $("view").value = frame.hidden ? "night" : Math.abs(frame.t) < 1.6 * b.trackTime ? "wet" : "day";
+      $("time").value = i;
+      render();
+      if (i === b.frames.length - 1) pause();
+    }, 28);
+  };
+  window.addEventListener("resize", render);
+  preset("reference", true);
+  run();
+})();
+</script></body></html>

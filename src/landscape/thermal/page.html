@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beneath the Sunwell · Sunwell Atlas</title>
+<style>
+:root{--ink:#153737;--muted:#496664;--sea:#08685f;--line:#d2d9ce;--clay:#944229;--paper:#fffef9}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:#f5f3ea;font-variant-numeric:tabular-nums}
+header{background:#103638;color:ivory}
+main,nav{max-width:1220px;margin:auto;padding:0 3%}
+nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;justify-content:space-between}
+nav{padding-block:13px}nav a{color:#ffe1ac;text-decoration:none}nav b,.cap{text-transform:uppercase;font-size:12px;font-weight:700;letter-spacing:.14em}
+nav b:before{content:'☉';font-size:23px;color:#ffc379;margin-right:10px;vertical-align:middle}
+h1,h2,h3{font:normal 44px/1.1 Georgia,serif;letter-spacing:-.02em;margin:4px 0 8px}
+h2{font-size:30px}h3{font-size:21px}p{color:var(--muted);max-width:94ch;margin:7px 0}
+.cap{color:var(--clay);margin:24px 0 6px}
+.panel,article{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:15px;min-width:0}
+form{margin-top:18px}.row,details .row{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px}
+label{font-size:13px;font-weight:550;display:grid;gap:3px}input,select,button{color:var(--ink);font:inherit;border:1px solid #a4b6ae;border-radius:5px;background:white;padding:7px 9px;max-width:100%}
+input{width:92px}select,button,summary{cursor:pointer}button{background:var(--sea);border-color:var(--sea);color:white;font-size:14px}
+button:disabled{background:#e3e9e4;border-color:var(--line);color:#54635d;cursor:default}
+details{margin-top:12px}summary{color:var(--sea);font-size:14px}details .row{margin-top:12px}
+:focus-visible{outline:3px solid #d38642;outline-offset:2px}
+#status{color:var(--clay);min-height:22px;font-size:14px;margin-top:8px}
+#warning{background:#ffe7cb;border:1px solid #e1b78d;border-radius:6px;color:#783319;padding:12px;margin:10px 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 18px}
+.metrics b{display:block;font-size:23px;font-weight:550;letter-spacing:-.02em}
+small,.note,.metrics span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0}
+.grid article{padding:12px}.chart{display:block;width:100%;height:auto}
+#details{font-size:14px;min-height:21px;color:var(--sea)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;text-align:right;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:13px;font-weight:600}
+td:first-child,th:first-child{text-align:left}tr.active{background:#dee9df}
+td button{background:none;color:var(--sea);border:none;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#budget{margin:16px 0}#budget b{color:var(--ink)}footer{border-top:1px solid var(--line);margin:22px 0 36px;padding-top:12px}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:36px}}
+@media(max-width:500px){main{padding-inline:12px}.metrics b{font-size:18px}.metrics article{padding:10px}.row{gap:10px}}
+</style>
+</head>
+<body>
+<header><nav><b>Sunwell Atlas</b><a href="rift.html">← Heat and rifting</a><a href="conduit.html">Aging stars and shaft walls →</a></nav></header>
+<main>
+<div class="cap">Geology study &nbsp; / &nbsp; Thermal evolution</div>
+<h1>Beneath the Sunwell</h1>
+<p>Follow the heat from a forming star through 125 miles of rock. A second column without a star starts at exactly the same temperature. Comparing the two reveals what the well contributes.</p>
+<form class="panel" id="controls">
+<div class="row">
+<label>Emitter<select id="example">
+<option value="ten">10 mi · 5,800 K</option><option value="one">1 mi · old control</option><option value="M">M · red dwarf</option><option value="K">K · orange dwarf</option>
+<option value="faint">10 mi · dim for 1,000 yr</option><option value="bright">10 mi · bright for 1,000 yr</option>
+<option value="G">G · solar</option><option value="F">F · yellow-white</option><option value="rapid">G · brief, low uptake</option><option value="custom">Custom</option>
+</select></label>
+<label>Initial mantle<select id="hot"><option value="true">Hot</option><option value="false">Cold</option></select></label>
+<label>Formation (yr)<input id="formationYr"></label>
+<label>Ascent (yr)<input id="transitYr"></label>
+<label>Heat radius (km)<input id="footprintKm"></label>
+<label>Shaft heating<select id="uniform"><option value="false">Moving source</option><option value="true">Uniform to 32 km</option></select></label>
+<label>Generations<select id="cycles"><option>1</option><option>3</option><option>7</option></select></label>
+<button type="submit">Run study</button><button type="button" id="stop" disabled>Stop</button>
+</div>
+<details><summary>Stellar power, daily cycle and thermal settings</summary>
+<div class="row">
+<label>Diameter (mi)<input id="diameterMi"></label><label>Emitter (K)<input id="kelvin"></label>
+<label>Life (yr)<input id="lifetime"></label><label>Height (mi)<input id="heightMi"></label>
+<label>Buried dwell (yr)<input id="dwellYr"></label><label>Buried power (%)<input id="buriedPct"></label>
+<label>Time below (%)<input id="belowPct"></label><label>Wall uptake (%)<input id="wallPct"></label>
+<label>Spacing (mi)<input id="spacingMi"></label><label>Interior (mW/m²)<input id="background"></label>
+<label>Transport<select id="convection"><option value="true">Conduction + mixing</option><option value="false">Conduction only</option></select></label>
+<label>Mesh<select id="refine"><option value="1">4 km core</option><option value="2">2 km core</option></select></label>
+</div>
+<p class="note">Each generation returns to the same location every 5 Myr. Formation includes a ramp from dark to the chosen buried power and an optional wait at 150 km depth. The star rises at that power, reaches full brightness at emergence and returns at 1% power. Time below and wall uptake apply only during the daily cycle.</p>
+<p class="note">Heat radius represents lateral redistribution by magma around the source. The actual shaft is unresolved. Setting both travel times and wall uptake to zero isolates the initial mantle and interior heat supply. Fine grids and repeated bright stars can take longer.</p>
+<button id="reset" type="button">Restore reference</button>
+</details>
+</form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div id="warning" role="alert" hidden></div>
+<div class="metrics" id="metrics"></div>
+<div class="line">
+<h2>Inside the rock</h2>
+<div class="row">
+<label>Generation<select id="generation"></select></label>
+<label>Stage<select id="stage"></select></label>
+<label>Right panel<select id="layer"><option value="dT">Warming</option><option value="melt">Melt fraction</option><option value="eta">Viscosity</option></select></label>
+<label>Radius<select id="range"><option value="100">100 mi</option><option value="35">35 mi</option><option value="0">Full region</option></select></label>
+</div>
+</div>
+<div class="grid">
+<article><h3>Rock temperature</h3><canvas class="chart" id="absolute" width="1060" height="620" aria-label="Rock temperature by radius and depth"></canvas></article>
+<article><h3 id="rightTitle">Warming from the star</h3><canvas class="chart" id="relative" width="1060" height="620" aria-label="Change relative to the unheated control"></canvas></article>
+</div>
+<div id="details" aria-live="polite"></div>
+<p class="note">Distance increases away from the shaft at left. The dashed line marks 80 km depth. The old uniform model heated the upper 32 km equally and stopped there. This produced a straight lower edge. The new profile follows rays from a moving star inside a fixed shaft. A flat patch of the hottest color can still indicate the 2,600 K ceiling. The <a href="conduit.html">aging study</a> lets the walls move.</p>
+<div class="cap">Through time</div>
+<h2>How much survives?</h2>
+<p id="summary"></p>
+<div class="scroll"><table>
+<thead><tr><th>Stage</th><th>Star input</th><th>Deep warming</th><th>Reach at +90°F</th><th>Liquid equivalent</th><th>Beyond model</th></tr></thead>
+<tbody id="history"></tbody></table></div>
+<p class="note">Star input measures energy delivered to rock during that stage. Deep warming averages the central column from 80 to 200 km against the star-free control. Reach gives the outer edge of the farthest cell in that depth range at least 90°F warmer. Liquid equivalent adds the molten fraction of each cell by volume.</p>
+<div class="cap">Energy accounting</div>
+<h2>Where the power goes</h2>
+<div class="panel" id="budget"></div>
+<p class="note">The ocean boundary stays at 32°F. Sunlight absorbed there is accounted for separately from heat conducted out of rock. This study resolves neither steam transport nor the mechanics of eruption. The heat supplied at depth in the earlier rift experiment is shown only for comparison.</p>
+</section>
+<footer><p class="note">This is an axisymmetric thermal experiment. Temperature-dependent mixing approximates heat exchange in unstable rock and melt. It cannot establish whether a plate will move. A shaded warning flags energy beyond the model’s 2,600 K limit.</p></footer>
+</main>
+<script>/* APP */</script></body></html>

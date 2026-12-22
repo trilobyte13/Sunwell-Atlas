@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Land in motion · Sunwell Atlas</title>
+<style>
+:root{--ink:#163539;--green:#08685f;--light:#f5f3ea;--line:#d8dcd4;--red:#974422}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--light);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1260px;margin:auto;padding:0 3%}
+header{background:#113639;color:ivory}nav,.row,.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+nav{padding-block:15px}.brand,.label{font-size:12px;text-transform:uppercase;letter-spacing:.16em;font-weight:700}
+.brand:before{content:'☉';color:#f5bf73;font-size:21px;vertical-align:middle;margin-right:10px}.label{color:var(--red);margin:26px 0 6px}
+nav a{color:#ffe4b3;text-decoration:none;font-size:14px}
+h1,h2,h3{font:normal 42px/1.12 Georgia,serif;letter-spacing:-.02em;margin:0}h2{font-size:33px}h3{font-size:23px}
+p{margin:7px 0;color:#496162}.toolbar{justify-content:start;align-items:end;margin:17px 0}
+input,button,select{font:inherit;padding:7px 10px;color:var(--ink);border-radius:5px;border:1px solid #b6c6be;background:white}
+label{display:grid;gap:3px;font-size:13px;color:#455c5b;font-weight:550}
+input{width:94px}select,button{cursor:pointer}button{background:var(--green);color:white;font-size:14px;padding:8px 18px}
+button:hover{background:#13413f}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #bb7131}
+#sites{width:auto}.inline{display:flex;align-items:center;gap:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{background:#fffef9;border:1px solid var(--line);border-radius:10px;padding:15px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1.6;margin:10px 0;border-radius:5px;background:#103544}
+.small,small,[role=status]{font-size:13px;color:#506666}
+.stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.stats b{font:normal 23px Georgia,serif;display:block}
+.key{display:flex;align-items:center;gap:10px;font-size:12px;color:#475a5c;margin:10px 0}
+.key i{flex:1;height:8px;border-radius:2px}.note{padding:11px 15px;border-left:3px solid #b77042;background:#eeece0;margin:15px 0}
+a{color:var(--green)}.divider{border-top:1px solid #b8c9bc;margin:32px 0 0;padding-top:1px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid #e3e8e2}th{font-size:12px;font-weight:600;color:#4e6365}
+th:first-child,td:first-child{text-align:left}tr.active{background:#e2f2e9}
+details{margin:12px 0;font-size:14px}summary{cursor:pointer;font-weight:600}
+footer{padding:24px 0 52px}.pending{opacity:.5}
+@media(max-width:800px){.grid{grid-template-columns:1fr}h1{font-size:34px}h2{font-size:29px}article{padding:11px}.stats b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+button:disabled{cursor:wait;opacity:.6}.tool{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stats b{font-size:21px}.narrow{font-size:13px;padding:6px 10px}
+input,input[type=number]{max-width:85px}.scroll td{padding-block:10px}tbody tr[data-stage]{cursor:pointer}tbody tr[data-stage]:hover{background:#edf2eb}button.pick{font-size:14px;padding:0;background:none;color:#006960;border:none;font-weight:600}#cross{aspect-ratio:1060/215;background:#fcfbf5}#budget{color:#5a6a68}
+form{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+#waiting{font-size:13px;margin-top:8px;color:#a1411c}
+[hidden]{display:none!important}.key{margin-block:12px}.key i{border:1px solid #ffffff44}details{margin:12px 0}
+</style></head><body id="top">
+<header><nav><span class="brand">Sunwell Atlas</span><div class="row"><a href="rift.html">Heat and rifting</a> · <a href="#effects">Stage results</a> · <a href="#chain">Well chains</a> · <a href="third-generation.html">Previous study</a></div></nav></header>
+<main>
+<div class="label">Origins &nbsp; / &nbsp; Geological study 03</div>
+<h1>Land in motion</h1>
+<p>How much relief survives 36 stellar pulses and 300 million years of cooling? Compare the same basin as each process is added.</p>
+<div class="toolbar">
+<form id="survey">
+<label>Survey seed<input type="number" id="seed" min="0" max="99999" value="48" required></label>
+<label>Resolution<select id="width"><option value="96">96 · quick</option><option value="192" selected>192 · standard</option><option value="384">384 · fine</option></select></label>
+<label>Runoff factor<select id="runoff"><option value="0">Dry</option><option value="0.25">0.25×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+<label>Giant expansion<input type="number" id="expansion" min="10" max="256" value="20" required></label>
+<label>Peak years<input type="number" id="peak" min="1" max="1000" value="100" required></label>
+<button>Run survey</button></form>
+<div class="tool"><span class="small">Saved runs</span><button class="narrow" data-seed="48">48</button><button class="narrow" data-seed="49">49</button><button class="narrow" data-seed="51">51</button></div>
+</div>
+<div class="row"><span role="status" id="surveyStatus">Preparing survey…</span><div class="tool">
+<label class="inline">View<select id="mode"><option value="bed">Elevation</option><option value="sediment">Deposited sediment</option><option value="cut">Cumulative erosion</option><option value="moved">Melt removed</option></select></label>
+<label class="inline">Zoom<select id="zoom"><option value="1920">1×</option><option value="1280" selected>1.5×</option><option value="960">2×</option></select></label>
+<label class="inline"><input style="width:auto" type="checkbox" id="sites">Scars</label></div></div>
+<div class="grid" style="margin-top:10px">
+<article><label class="inline">Left <select id="left"></select></label>
+<canvas width="960" height="600" id="a" aria-label="Left survey map"></canvas><div class="stats" id="astats"></div></article>
+<article><label class="inline">Right <select id="right"></select></label>
+<canvas width="960" height="600" id="b" aria-label="Right survey map"></canvas><div class="stats" id="bstats"></div></article></div>
+<div class="key" id="legend"></div>
+<p id="probe" class="small">Point to either map to read both cells. Statistics cover the entire 1,920 × 1,200 mile basin.</p>
+<section id="effects"><div class="label">Matched histories</div><h2>What changed?</h2>
+<p>Select a stage to compare it with the preceding one. Stages use the same birth times, coordinates, initial rock and total deep supply.</p>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Land (mi²)</th><th>Shelf (mi²)</th><th>High (km)</th><th>95th (km)</th><th>Compactness</th><th>Sediment (km³)</th><th>Melt moved (km³)</th></tr></thead><tbody id="stages"></tbody></table></div>
+<p class="note" id="comparison"></p><p id="budget" class="small"></p>
+<details><summary>How to read the stages and the controls</summary>
+<p>The first model uses the previous study's two fixed fracture directions. Stage 4 lets pathways bend and reactivate. Stage 5 tests whether slower flow under weak stress preserves more relief. The maps share a scale and use interpolated colors. The nearest original sample supplies each cell reading.</p>
+<p>Gravity spreads the hottest thick crust. Rivers carry loose sediment and cut bedrock through drainage basins to shelves. A dry-basalt thermal model limits movement of partially molten rock. The giant expansion factor multiplies the mature diameter. Peak years apply separately to two bright intervals. Effects of steam, lava viscosity and weather are simplified.</p>
+<p>Runoff is an assumed equivalent wet duration. A zero setting turns off erosion. The 95th percentile measures the higher part of exposed land. Shelf is submerged area at most 200 m deep. Compactness describes the largest island. A value near one indicates a round coast. A lower score alone does not imply better geology.</p></details></section>
+<section id="chain" class="divider"><div class="label">Separate experiment &nbsp; / &nbsp; Five stellar sources</div>
+<h2>Can a chain of wells raise a ridge?</h2><p>Compare radial delivery with a shared zone of weakness. Five successive pulses are followed by 300 million years of cooling.</p>
+<form id="ridge" class="toolbar"><label>Separation (mi)<input id="spacing" type="number" min="75" max="450" required value="150"></label><button>Run chain</button>
+<div class="tool"><span class="small">Saved runs</span><button class="narrow" type="button" data-mi="75">75</button><button class="narrow" type="button" data-mi="150">150</button><button class="narrow" type="button" data-mi="300">300</button><button class="narrow" type="button" data-mi="450">450</button></div><span role="status" id="chainStatus"></span></form>
+<div class="grid"><article><h3>Radial sources</h3><canvas id="radial" width="960" height="600" aria-label="Cooled radial chain"></canvas><div id="radialstats" class="stats"></div></article>
+<article><h3>Shared fracture zone</h3><canvas id="aligned" width="960" height="600" aria-label="Cooled aligned chain"></canvas><div id="alignedstats" class="stats"></div></article></div>
+<div class="key" id="chainKey"></div>
+<article><h3>Seabed rise along the line of wells</h3><p class="small">Height change since the initial ocean, relative to sea level. Blue shows radial sources, orange shows aligned fractures. The dashed line marks a 1 km rise.</p><canvas width="1060" height="215" id="cross" aria-label="Rise profile along the five sources"></canvas><p id="axisNote"></p></article>
+<p class="note">The ridge test measures connected relief. A spreading center also needs sustained separation of the two sides and new crust forming between them. This model has no plate divergence.</p>
+<p class="small">The chain uses seed 48, 192 cells across 2,880 miles, 1× runoff, 20× expansion and two 100-year peaks per star. The profile samples the straight axis between the outer sources. Settings above affect only the regional survey.</p></section>
+<footer><a href="#top">Back to the survey</a> · Offline CPU study · Sunwell Atlas</footer>
+</main><script id="samples" type="application/octet-stream">/* SAMPLES */</script><script>/* APP */</script></body></html>

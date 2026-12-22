@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After the third sun · Sunwell Atlas</title>
+<style>
+:root{--ink:#163539;--green:#08685f;--light:#f5f3ea;--line:#d8dcd4;--red:#974422}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--light);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1260px;margin:auto;padding:0 3%}
+header{background:#113639;color:ivory}nav,.row,.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+nav{padding-block:15px}.brand,.label{font-size:12px;text-transform:uppercase;letter-spacing:.16em;font-weight:700}
+.brand:before{content:'☉';color:#f5bf73;font-size:21px;vertical-align:middle;margin-right:10px}.label{color:var(--red);margin:26px 0 6px}
+nav a{color:#ffe4b3;text-decoration:none;font-size:14px}
+h1,h2,h3{font:normal 42px/1.12 Georgia,serif;letter-spacing:-.02em;margin:0}h2{font-size:33px}h3{font-size:23px}
+p{margin:7px 0;color:#496162}.toolbar{justify-content:start;align-items:end;margin:17px 0}
+input,button,select{font:inherit;padding:7px 10px;color:var(--ink);border-radius:5px;border:1px solid #b6c6be;background:white}
+label{display:grid;gap:3px;font-size:13px;color:#455c5b;font-weight:550}
+input{width:94px}select,button{cursor:pointer}button{background:var(--green);color:white;font-size:14px;padding:8px 18px}
+button:hover{background:#13413f}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #bb7131}
+#sites{width:auto}.inline{display:flex;align-items:center;gap:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{background:#fffef9;border:1px solid var(--line);border-radius:10px;padding:15px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1.6;margin:10px 0;border-radius:5px;background:#103544}
+.small,small,[role=status]{font-size:13px;color:#506666}
+.stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.stats b{font:normal 23px Georgia,serif;display:block}
+.key{display:flex;align-items:center;gap:10px;font-size:12px;color:#475a5c;margin:10px 0}
+.key i{flex:1;height:8px;border-radius:2px}.note{padding:11px 15px;border-left:3px solid #b77042;background:#eeece0;margin:15px 0}
+a{color:var(--green)}.divider{border-top:1px solid #b8c9bc;margin:32px 0 0;padding-top:1px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid #e3e8e2}th{font-size:12px;font-weight:600;color:#4e6365}
+th:first-child,td:first-child{text-align:left}tr.active{background:#e2f2e9}
+details{margin:12px 0;font-size:14px}summary{cursor:pointer;font-weight:600}
+footer{padding:24px 0 52px}.pending{opacity:.5}
+@media(max-width:800px){.grid{grid-template-columns:1fr}h1{font-size:34px}h2{font-size:29px}article{padding:11px}.stats b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body id="top">
+<header><nav><span class="brand">Sunwell Atlas</span><div class="row"><a href="#roots">Older roots</a> · <a href="#heat">Stellar heating</a> · <a href="stellar-geology.html">First study</a></div></nav></header>
+<main>
+<div class="label">Origins &nbsp; / &nbsp; Geological study 02</div>
+<h1>After the third sun</h1>
+<p>Compare coastlines 300 million years after the last star. Both basins have the same 36 births, ocean and rock supply.</p>
+<form class="toolbar" id="regional">
+<label>Survey seed<input id="seed" required type="number" value="48" min="0" max="99999"></label>
+<label>Grid<select id="width"><option value="192">192 cells</option><option value="384">384 cells</option></select></label>
+<button>Run survey</button>
+<label>Map<select id="field"><option value="bed">Elevation</option><option value="root">Mantle thickness</option><option value="stable">Strong root candidates</option></select></label>
+<label>View<select id="window"><option value="1920">Full basin</option><option value="1280">1.5×</option><option value="960">2×</option></select></label>
+<label class="inline"><input type="checkbox" id="sites">Show scars</label>
+<span id="surveyStatus" role="status"></span></form>
+<div class="grid" id="survey">
+<article><h3>Radial feeders</h3>
+<canvas width="960" height="600" id="radial" aria-label="Radial feeder map"></canvas><div class="stats" id="radialStats"></div></article>
+<article><h3>Fracture-guided feeders</h3>
+<canvas width="960" height="600" id="fabric" aria-label="Fracture-guided feeder map"></canvas><div class="stats" id="fabricStats"></div></article></div>
+<div class="key" id="key"></div>
+<p id="shapeNote" class="note">Calculating the paired surveys…</p>
+<details><summary>How to interpret these coastlines</summary>
+<p>The survey spans 1,920 × 1,200 miles. Each generation has twelve pulses. Births are staggered, with no simultaneous active stars. One hypothesis distributes melt symmetrically, the other along two persistent fracture directions. The rock volume is identical.</p>
+<p>Area includes all exposed land. Elongation compares the long and short axes of the largest island. Compactness compares its area with that of a circle of the same estimated perimeter. A circle scores about 1. Both shape statistics use native cells. Small islands, smooth coasts and narrow connections are sensitive to resolution.</p>
+<p>The maps omit long-term surface erosion, sediment transport and lateral motion of the crust. Emergent rock is corrected for the absence of overlying water. Peaks remain sensitive to repeated loading and the lack of erosion. Inspect the stronger rock below sea level separately.</p></details>
+<section id="roots" class="divider">
+<div class="label">Controlled experiment &nbsp; / &nbsp; One old foundation</div>
+<h2>How much of the original root survives?</h2>
+<p>Two feeders reuse a center. The third can strike the old core or its margin. Compare the same material before and after the encounter.</p>
+<form id="challenge" class="toolbar">
+<label>Core seed<input id="localSeed" type="number" required min="0" max="99999" value="48"></label>
+<label>Delivery<select id="delivery"><option value="fabric">Fractures</option><option value="radial">Radial</option></select></label>
+<label>Offset (mi)<input id="offset" type="number" required min="0" max="225" value="75"></label>
+<label>Cooling (Myr)<input id="gap" type="number" required min="10" max="300" value="100"></label>
+<label>Shortening (%)<input id="shortening" type="number" required min="0" max="50" value="30"></label>
+<label>Expansion (×)<input id="expansion" type="number" required min="10" max="256" value="20"></label>
+<label>Years per peak<input id="years" type="number" required min="1" max="1000" value="100"></label>
+<label>Absorbed (%)<input id="absorption" type="number" required min="0" max="100" value="65"></label>
+<button>Run experiment</button></form>
+<div class="toolbar">
+<label>Pair<select id="pair"><option value="old">Inherited mantle · before and after</option><option value="root">All depleted mantle · before and after</option><option value="bed">Land · before and after</option><option value="melt">Peak melting and final land</option></select></label>
+<label>Comparison<select id="compare"><option value="normal">Reheating</option><option value="quiet">No third sun</option><option value="protected">Stripping disabled</option></select></label>
+<label class="inline"><input type="checkbox" id="compressed" checked>Apply shortening</label>
+<span role="status" id="localStatus"></span></div>
+<div class="grid" id="local"><article><h3 id="leftTitle">Before</h3><canvas width="960" height="600" id="left" aria-label="Before the third pulse"></canvas><div class="small" id="leftText"></div></article>
+<article><h3 id="rightTitle">After</h3><canvas width="960" height="600" id="right" aria-label="After cooling"></canvas><div class="small" id="rightText"></div></article></div>
+<div class="key" id="localKey"></div>
+<p id="survival" class="note">Tracing the inherited mantle…</p>
+<div class="scroll"><table><thead><tr><th>Third pulse</th><th>Shortening</th><th>Old mass retained</th><th>Root before (mi²)</th><th>Root after (mi²)</th><th>Final land (mi²)</th></tr></thead><tbody id="runs"></tbody></table></div>
+<p class="small">Root areas refer to the largest connected candidate, including submerged cells. The inherited tracer follows only the material present before the third pulse. The maps show the central 720 × 450 miles.</p>
+<details><summary>North–south section through the old center</summary>
+<p>Depleted mantle thickness in km. The dashed line shows the original thickness. Green shows the selected shortening before the third pulse, and orange shows the final thickness after cooling.</p>
+<canvas id="section" width="980" height="240" style="aspect-ratio:980/240;background:#fffefa" aria-label="North to south mantle section"></canvas></details></section>
+<section id="heat" class="divider">
+<div class="label">Surface geology &nbsp; / &nbsp; Third pulse</div>
+<h2>Where could sunlight remelt rock?</h2>
+<p id="heatInfo"></p><p class="small">Change the expansion, peak duration or absorbed fraction in the <a href="#roots">controlled experiment</a> and run it again. Select <b>Peak melting and final land</b> to map the result.</p>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Years</th><th>Absorbed (W/m²)</th><th>Surface (°F)</th><th>Melt front (m)</th><th>Liquid equivalent (m)</th><th>Lift (m)</th></tr></thead><tbody id="phases"></tbody></table></div>
+<p class="small">These stage endpoints describe a hypothetical dry basalt column directly below the sun. The map uses actual exposed cells. The highest heat estimates omit rock vapor loss and may greatly overstate retained melt.</p>
+<details><summary>Heat, water and uncertainty</summary><p>Each column receives a prescribed 100,000-year exposure. It gains heat from absorbed light and loses heat to radiation. Conduction and latent heat limit the depth of melting. A partially molten layer contributes its liquid fraction to the equivalent melt thickness.</p>
+<p>For this test the photosphere stays at least 5 miles above the plane. Deep feeder energy is independent. Only dry rock expands. Ocean-covered rock stays shielded throughout. The waterline is recomputed after expansion. Melting in place does not erase terrain. The model omits migrating shorelines during exposure, steam, chemical weathering, lava flow and direct mechanical erosion.</p></details></section>
+<footer class="small"><a href="#top">Back to the survey</a> &nbsp; · &nbsp; Sunwell Atlas · Offline CPU reference</footer>
+</main><script>/* STUDY */</script></body></html>

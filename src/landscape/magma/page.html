@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The magma beneath a Sunwell · Sunwell Atlas</title>
+<style>
+:root{--ink:#193d3c;--teal:#096a60;--muted:#45635f;--paper:#fffef8;--line:#d3dbd1;--clay:#963e24;--night:#112f36}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1280px;margin:auto;padding:0 3%}
+nav,.line,.row{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+nav,.line{justify-content:space-between}
+nav{padding-block:13px}header{background:var(--night);color:ivory}nav a{color:#ffdcaa;text-decoration:none}
+nav b,.cap{font-size:12px;font-weight:720;letter-spacing:.13em;text-transform:uppercase}
+nav b:before{content:'☉';font-size:23px;margin-right:10px;color:#ffc379;vertical-align:middle}
+.cap{color:var(--clay);margin-top:22px}
+h1,h2,h3{font:normal 43px/1.13 Georgia,serif;letter-spacing:-.02em;margin:5px 0 8px}
+h2{font-size:27px}h3{font-size:20px}
+p{color:var(--muted);max-width:98ch;margin:7px 0}
+a{color:var(--teal)}
+.panel{padding:15px 17px;background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0}
+form{margin:15px 0 6px}label{display:grid;font-size:13px;font-weight:550;gap:3px}
+button,select,input{background:white;color:inherit;border:1px solid #a9bcb2;border-radius:6px;font:inherit;font-size:14px;padding:7px 10px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover{border-color:var(--teal)}
+.primary,button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:disabled{background:#e6e9e3;color:#6c7a76;cursor:default}
+:focus-visible{outline:3px solid #ce873c;outline-offset:2px}
+input{width:103px}form .row{align-items:end}summary{color:var(--teal);margin-top:10px;font-size:14px}details .row{margin:10px 0}
+.note,small,#status{font-size:13px;color:var(--muted)}
+#status{margin:6px 0 14px;color:var(--clay)}
+#classes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#classes button{text-align:left;padding:10px 13px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+#classes button[aria-pressed=true]{background:#e1eee7;box-shadow:inset 0 0 0 2px var(--teal)}
+#classes b{font:normal 22px Georgia,serif;display:block}
+#timeline{display:flex;align-items:center;gap:12px;margin-top:16px}
+#age{flex:1;width:auto;min-width:40px;padding:0;accent-color:var(--teal)}
+#phases{gap:6px;margin:9px 0 14px}#phases button{font-size:13px;padding:5px 9px}
+#stamp{font-size:14px;color:var(--ink);font-weight:600}
+#hero,.pair{display:grid;gap:14px;grid-template-columns:4fr 6fr;margin:12px 0}
+.pair{grid-template-columns:1fr 1fr}
+#section{background:var(--night);color:#f9f5e8;display:grid;align-content:center;border-radius:10px;overflow:hidden;min-width:0}
+#section p{color:#d1dbd5;padding:0 18px 9px}
+canvas{width:100%;height:auto;display:block}
+#pulse{margin-top:8px}
+#facts,.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;border-top:1px solid var(--line);margin-top:13px;padding-top:10px}
+#facts b,.figures b{font:normal 22px/1.35 Georgia,serif;display:block}
+#warning{background:#f4e6d6;border-left:4px solid #b25830;color:#803213;padding:10px 14px;margin:10px 0}
+#message{color:var(--ink);font-size:15px;background:#e2ece5;border-left:4px solid var(--teal);padding:10px 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:9px}td:first-child,th:first-child{text-align:left}
+th{font-size:13px;color:var(--muted)}tr.current{background:#e0eee6}
+td button{border:none;background:none;padding:0;color:var(--teal);text-decoration:underline;font-weight:bold}
+.bar{border-radius:4px;overflow:hidden;height:16px;display:flex;margin:12px 0}
+.bar span{display:block}#ledger{margin-top:16px}
+footer{border-top:1px solid var(--line);margin:23px 0 42px;padding-top:12px}
+@media(max-width:940px){#hero,.pair{grid-template-columns:1fr}#section canvas{max-width:530px;margin:auto}#classes{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){main{padding:0 12px}h1{font-size:34px}h2{font-size:24px}.panel{padding:11px}#classes button{padding:8px 10px}#classes small{font-size:12px}#timeline{gap:6px}#stamp{font-size:12px}.figures,#facts{grid-template-columns:repeat(2,1fr)}.figures b,#facts b{font-size:20px}}
+</style></head>
+<body>
+<header><nav><b>Sunwell Atlas</b><a href="conduit.html">← A Sunwell through time</a><a href="descent.html">When the sun sinks →</a></nav></header>
+<main>
+<div class="cap">Geology study &nbsp; / &nbsp; Magma and vapor</div>
+<h1>The magma beneath a Sunwell</h1>
+<p>Can fresh magma replace the rock lost during each close pass? Follow a star above a basin connected to a finite supply of melt. Its lower edge turns above the rim. The older <a href="conduit.html">open shaft experiment</a> lets it descend underground.</p>
+<form id="controls" class="panel">
+<div class="row">
+<label>Pass<select id="preset"><option value="baseline">32 km clearance</option><option value="close">1 km clearance</option><option value="high">100 km clearance</option><option value="slow">Slow turn</option><option value="fallback">90% local fallout</option><option value="inherited">Deep initial void</option><option value="custom">Custom</option></select></label>
+<label>Clearance (km)<input id="clearanceKm"></label>
+<label>Day (hours)<input id="periodHr"></label>
+<label>Turn<select id="motion"><option value="brisk">Brisk</option><option value="slow">Slow</option></select></label>
+<label>Peak size (×)<input id="expansion"></label>
+<label>Local fallout (%)<input id="returnPct"></label>
+<button class="primary" type="submit">Run comparison</button><button type="button" disabled id="stop">Stop</button>
+</div>
+<details><summary>Feeder, rock, vapor and numerical resolution</summary>
+<div class="row">
+<label>G star (K)<input id="solarK"></label>
+<label>Feeder (km)<input id="depthKm"></label>
+<label>Initial void (km)<input id="initialKm"></label>
+<label>Strength (MPa)<input id="strengthMPa"></label>
+<label>Mobile melt (%)<input id="meltPct"></label>
+<label>Permeability (10⁻⁹ m²)<input id="permeability"></label>
+<label>Viscosity (Pa·s)<input id="viscosity"></label>
+<label>Loop speed (mm/s)<input id="exchange"></label>
+</div><div class="row">
+<label>Surface layer (m)<input id="skinM"></label>
+<label>Opacity (m²/kg)<input id="opacity"></label>
+<label>Vapor removal (m/s)<input id="wind"></label>
+<label>Plume drift (m/s)<input id="airSpeed"></label>
+<label>Cycle<select id="refine"><option value="1">72 steps</option><option value="2">144 steps</option></select></label>
+<label>Age steps<select id="timeRefine"><option value="1">Standard</option><option value="2">Double</option></select></label>
+<button id="reset" type="button">Restore defaults</button></div>
+<p class="note">The star stays above the basin even at zero clearance. A brisk turn shortens exposure near the ground. Fallout returns cooled material to the basin after its heat has entered the plume. The feeder's effective permeability declines as melt drains. The controls describe experiments, with no calibration to an actual Sunwell.</p>
+</details>
+</form>
+<div id="status" role="status"></div>
+<section id="results" hidden>
+<div id="classes"></div>
+<div id="timeline"><button id="play" class="primary">Play</button><input id="age" type="range" aria-label="Stellar age" min="0" step="1"><output id="stamp"></output></div>
+<div class="row" id="phases"></div>
+<div id="hero">
+<div id="section"><canvas id="diagram" width="1000" height="770" aria-label="Basin and feeder cross section"></canvas><p class="note">Schematic section at closest approach. The depth and the size of the star are drawn on separate scales.</p></div>
+<article class="panel">
+<div class="line"><h2>A day at the rim</h2><label>Window<select id="window"><option value="1">Full cycle</option><option value="0.1">Closest 10%</option><option value="0.02">Closest 2%</option></select></label></div>
+<div class="line"><label>Measurement<select id="field"><option value="temperature">Surface temperature (°F)</option><option value="flux">Incident light (kW/m²)</option><option value="column">Airborne rock (kg/m²)</option><option value="vapor">Vapor loss (g/m²/s)</option></select></label></div>
+<canvas id="pulse" width="1100" height="440" aria-label="Conditions over one cycle"></canvas>
+<p class="note" id="description"></p>
+<div id="facts"></div>
+</article></div>
+<div id="message"></div>
+<div id="warning" hidden></div>
+<div class="cap">The selected age</div>
+<div class="pair">
+<article class="panel"><h2>What holds the walls up?</h2><div id="pressure"></div></article>
+<article class="panel"><h2>Where the energy goes</h2><div id="heat"></div></article>
+</div>
+<div class="panel">
+<div class="line"><h2>Rock through time</h2><label>Quantity<select id="quantity"><option value="volume">Cumulative volume (km³)</option><option value="depth">Rim to surface (km)</option><option value="peak">Daily peak (°F)</option></select></label></div>
+<canvas id="history" width="2000" height="450" aria-label="Cumulative material balance by age"></canvas>
+<p class="note" id="legend"></p>
+<div class="figures" id="now"></div>
+</div>
+<div class="cap">Full lifetimes &nbsp; / &nbsp; All four stars</div>
+<h2>What could reach the surface?</h2>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Fresh melt</th><th>Circulated</th><th>Vaporized</th><th>Fell back</th><th>Wall infill</th><th>Rim excess</th><th>Molten share¹</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">All volumes in km³ of dense rock equivalent. Circulated magma returns underground. Rim excess can harden, spread or intrude. ¹ The molten share in km³ uses the average liquid fraction when the basin overfills. It is an estimate of possible lava export. An asterisk marks a demand for more wall rock than one feeder volume.</p>
+<div id="ledger" class="panel"></div>
+<footer><p class="note">This is an exposed, one-atmosphere basin. The model averages across its original opening and estimates the debris required to keep that footprint. It cannot follow lateral erosion, oceans, plume chemistry, changing air pressure or explosions. A star that remains above a flat plane needs a separate explanation for night. <a href="thermal.html">Compare the rock temperature maps</a>.</p></footer>
+</section></main>
+<script>/* APP */</script></body></html>

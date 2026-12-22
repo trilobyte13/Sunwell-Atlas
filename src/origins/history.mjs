@@ -29,7 +29,7 @@ function step(s,g,time) {
   });
   g.pressure=ambientPressure(s.separation,powers);
   g.level=shoreline(g);
-  if (g.shallows.length) {
+  if (time <= (s.erosionUntil ?? Infinity) && g.shallows.length) {
     g.sites.forEach((site,i)=>erosionClimate(g,site,powers[i],g.pressure));
     erode(g,s.width,dx);
     g.level=shoreline(g);
@@ -90,7 +90,7 @@ function snapshot(s,g) {
 }
 
 export function evolveHistory(s,cache={},progress) {
-  const key=[s.seed,s.separation,s.count,s.width,s.height,s.miles,s.ratio].join('/');
+  const key=[s.seed,s.separation,s.count,s.width,s.height,s.miles,s.ratio,s.erosionUntil ?? Infinity].join('/');
   if (cache.key!==key || !cache.state || cache.state.time>s.age) {
     cache.state=start(s);
     cache.key=key;

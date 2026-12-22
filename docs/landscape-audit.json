@@ -1,0 +1,1539 @@
+{
+  "regions": [
+    {
+      "seed": 48,
+      "width": 96,
+      "refine": 1,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 208800,
+          "shelf": 4000,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 207200,
+            "largestFraction": 0.9923371647509579,
+            "cells": 518,
+            "axisRatio": 1.1424373129669558,
+            "compactness": 0.5861593805195947,
+            "perimeterMi": 2107.618236765198
+          },
+          "high": 8035.816957737184,
+          "p95": 6794.7379034666665,
+          "level": 439.93715347291476,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 2.6767584643080825e-16,
+          "waterError": 2.4851396393167077e-15
+        },
+        {
+          "stage": 1,
+          "land": 224400,
+          "shelf": 3200,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 222800,
+            "largestFraction": 0.9928698752228164,
+            "cells": 557,
+            "axisRatio": 1.1176901840764168,
+            "compactness": 0.6964891531549248,
+            "perimeterMi": 2004.9583102343718
+          },
+          "high": 5672.29881796898,
+          "p95": 5254.27480551067,
+          "level": 446.94906295242345,
+          "flowKm3": 8829405.33421162,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 2.6724832307819826e-15,
+          "waterError": 7.952446845813465e-15
+        },
+        {
+          "stage": 2,
+          "land": 233600,
+          "shelf": 6400,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 232000,
+            "largestFraction": 0.9931506849315068,
+            "cells": 580,
+            "axisRatio": 1.114670359451693,
+            "compactness": 0.7333518690081281,
+            "perimeterMi": 1993.8511028889761
+          },
+          "high": 5511.462721214121,
+          "p95": 5095.609773098133,
+          "level": 454.01809325793005,
+          "flowKm3": 8366452.705244369,
+          "erodedKm3": 1132433.1893901047,
+          "marineKm3": 576647.012652444,
+          "sedimentKm3": 531888.6321085336,
+          "movedKm3": 0,
+          "massError": 2.4535223451600903e-15,
+          "waterError": 9.94055855726683e-15
+        },
+        {
+          "stage": 3,
+          "land": 234400,
+          "shelf": 6000,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 232800,
+            "largestFraction": 0.9931740614334471,
+            "cells": 582,
+            "axisRatio": 1.116720123407132,
+            "compactness": 0.7392885075755221,
+            "perimeterMi": 1989.2503469664232
+          },
+          "high": 5502.194410510218,
+          "p95": 5087.999744156963,
+          "level": 454.1815765121834,
+          "flowKm3": 8346795.6371071795,
+          "erodedKm3": 1129964.0941271852,
+          "marineKm3": 573823.5156988627,
+          "sedimentKm3": 520182.23075540474,
+          "movedKm3": 77038.74055497014,
+          "massError": 2.8550475098539134e-15,
+          "waterError": 8.118122821767911e-15
+        },
+        {
+          "stage": 4,
+          "land": 222400,
+          "shelf": 4800,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 220400,
+            "largestFraction": 0.9910071942446043,
+            "cells": 551,
+            "axisRatio": 1.0641450441443179,
+            "compactness": 0.7951829481117577,
+            "perimeterMi": 1866.2817012450942
+          },
+          "high": 5822.425655274568,
+          "p95": 5461.316176860216,
+          "level": 462.01016834659845,
+          "flowKm3": 9172548.84844049,
+          "erodedKm3": 1142954.092198895,
+          "marineKm3": 614948.3343894925,
+          "sedimentKm3": 520912.2753947504,
+          "movedKm3": 73870.0736720231,
+          "massError": 2.3286976309607582e-15,
+          "waterError": 1.1265966364902409e-14
+        },
+        {
+          "stage": 5,
+          "land": 220400,
+          "shelf": 4400,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 218000,
+            "largestFraction": 0.9891107078039928,
+            "cells": 545,
+            "axisRatio": 1.0652207523088013,
+            "compactness": 0.7826603849386237,
+            "perimeterMi": 1870.882457167647
+          },
+          "high": 6377.912475859355,
+          "p95": 5693.256004932434,
+          "level": 461.1684934055826,
+          "flowKm3": 7492234.709571604,
+          "erodedKm3": 1155369.491815631,
+          "marineKm3": 619516.2937384095,
+          "sedimentKm3": 527305.7873140952,
+          "movedKm3": 73742.19721517229,
+          "massError": 2.7510602296632327e-15,
+          "waterError": 1.0106234533221277e-14
+        }
+      ]
+    },
+    {
+      "seed": 48,
+      "width": 192,
+      "refine": 1,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 206900,
+          "shelf": 7000,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 205400,
+            "largestFraction": 0.9927501208313195,
+            "cells": 2054,
+            "axisRatio": 1.1463753559055572,
+            "compactness": 0.5336940006301208,
+            "perimeterMi": 2199.1709559506307
+          },
+          "high": 7996.365354960848,
+          "p95": 6832.061067989778,
+          "level": 439.9232094012346,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 3.1751747837895064e-16,
+          "waterError": 1.3251524335866845e-15
+        },
+        {
+          "stage": 1,
+          "land": 221200,
+          "shelf": 4500,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 219700,
+            "largestFraction": 0.9932188065099458,
+            "cells": 2197,
+            "axisRatio": 1.117685754179218,
+            "compactness": 0.6253765660021655,
+            "perimeterMi": 2101.1117853423566
+          },
+          "high": 5716.54134292423,
+          "p95": 5326.417748658646,
+          "level": 444.4700187095379,
+          "flowKm3": 16343621.73868278,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 4.010713989309479e-15,
+          "waterError": 1.7392625690825235e-14
+        },
+        {
+          "stage": 2,
+          "land": 234800,
+          "shelf": 4600,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 233600,
+            "largestFraction": 0.9948892674616695,
+            "cells": 2336,
+            "axisRatio": 1.132443080179858,
+            "compactness": 0.7899035377237165,
+            "perimeterMi": 1927.7660241057595
+          },
+          "high": 5501.2128761563845,
+          "p95": 5107.139749414201,
+          "level": 455.6184253616641,
+          "flowKm3": 15225299.051799519,
+          "erodedKm3": 1488905.6133014616,
+          "marineKm3": 862217.3406081082,
+          "sedimentKm3": 763619.6118138053,
+          "movedKm3": 0,
+          "massError": 7.915496604000837e-15,
+          "waterError": 2.5177896238147003e-14
+        },
+        {
+          "stage": 3,
+          "land": 235000,
+          "shelf": 5000,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 233800,
+            "largestFraction": 0.9948936170212765,
+            "cells": 2338,
+            "axisRatio": 1.1328016775847247,
+            "compactness": 0.787918258451123,
+            "perimeterMi": 1931.019249817181
+          },
+          "high": 5494.226780830615,
+          "p95": 5099.831316957282,
+          "level": 455.77604777022395,
+          "flowKm3": 15203647.369485945,
+          "erodedKm3": 1487250.3690666438,
+          "marineKm3": 861577.6477122501,
+          "sedimentKm3": 751256.1794781289,
+          "movedKm3": 77272.4846237544,
+          "massError": 6.787362135754502e-15,
+          "waterError": 2.087115082899028e-14
+        },
+        {
+          "stage": 4,
+          "land": 222000,
+          "shelf": 5000,
+          "shape": {
+            "islands": 4,
+            "over250Mi2": 4,
+            "largestMi2": 219500,
+            "largestFraction": 0.9887387387387387,
+            "cells": 2195,
+            "axisRatio": 1.0700844437961583,
+            "compactness": 0.7853121730917881,
+            "perimeterMi": 1874.1356828790697
+          },
+          "high": 5848.358483528133,
+          "p95": 5457.879430270378,
+          "level": 463.0440489966083,
+          "flowKm3": 16601788.044110635,
+          "erodedKm3": 1501696.2382406914,
+          "marineKm3": 917404.264803909,
+          "sedimentKm3": 751214.1839005345,
+          "movedKm3": 73874.93317655959,
+          "massError": 5.15938104666029e-15,
+          "waterError": 2.3024523533568643e-14
+        },
+        {
+          "stage": 5,
+          "land": 220500,
+          "shelf": 5600,
+          "shape": {
+            "islands": 4,
+            "over250Mi2": 4,
+            "largestMi2": 218000,
+            "largestFraction": 0.9886621315192744,
+            "cells": 2180,
+            "axisRatio": 1.0693546407509862,
+            "compactness": 0.7939999280194885,
+            "perimeterMi": 1857.4748718609758
+          },
+          "high": 6386.527827475285,
+          "p95": 5674.3975287086705,
+          "level": 462.47877272160923,
+          "flowKm3": 13452077.739155155,
+          "erodedKm3": 1512754.4866907198,
+          "marineKm3": 910670.2292553871,
+          "sedimentKm3": 756584.5776733644,
+          "movedKm3": 73793.77860019806,
+          "massError": 4.836919731244022e-15,
+          "waterError": 1.938035434120526e-14
+        }
+      ]
+    },
+    {
+      "seed": 48,
+      "width": 192,
+      "refine": 2,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 206900,
+          "shelf": 7000,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 205400,
+            "largestFraction": 0.9927501208313195,
+            "cells": 2054,
+            "axisRatio": 1.1463753559055572,
+            "compactness": 0.5336940006301208,
+            "perimeterMi": 2199.1709559506307
+          },
+          "high": 7996.543473811682,
+          "p95": 6832.225661667362,
+          "level": 439.92540756113885,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 0,
+          "waterError": 1.1595083793883489e-15
+        },
+        {
+          "stage": 1,
+          "land": 220800,
+          "shelf": 4400,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 219300,
+            "largestFraction": 0.9932065217391305,
+            "cells": 2193,
+            "axisRatio": 1.1207036979101606,
+            "compactness": 0.6242379650626986,
+            "perimeterMi": 2101.1117853423566
+          },
+          "high": 5731.918939981089,
+          "p95": 5348.950430160256,
+          "level": 444.3199577716741,
+          "flowKm3": 15917976.458610492,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 3.399671347467328e-15,
+          "waterError": 2.153372704578362e-14
+        },
+        {
+          "stage": 2,
+          "land": 234800,
+          "shelf": 4700,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 233600,
+            "largestFraction": 0.9948892674616695,
+            "cells": 2336,
+            "axisRatio": 1.1309057693011126,
+            "compactness": 0.7899035377237165,
+            "perimeterMi": 1927.7660241057595
+          },
+          "high": 5512.622562813392,
+          "p95": 5124.0709307634725,
+          "level": 455.6355826745559,
+          "flowKm3": 14828138.672738096,
+          "erodedKm3": 1496121.0208131045,
+          "marineKm3": 865312.611686551,
+          "sedimentKm3": 766347.6762346578,
+          "movedKm3": 0,
+          "massError": 4.153156962154404e-15,
+          "waterError": 2.5177896238147003e-14
+        },
+        {
+          "stage": 3,
+          "land": 234800,
+          "shelf": 5600,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 233600,
+            "largestFraction": 0.9948892674616695,
+            "cells": 2336,
+            "axisRatio": 1.1296703884794528,
+            "compactness": 0.7872442479648516,
+            "perimeterMi": 1931.019249817181
+          },
+          "high": 5505.446204421262,
+          "p95": 5116.061486501031,
+          "level": 455.76810434779964,
+          "flowKm3": 14807837.802440539,
+          "erodedKm3": 1493298.5597668532,
+          "marineKm3": 863799.7130121698,
+          "sedimentKm3": 753708.0300100235,
+          "movedKm3": 78672.17431234343,
+          "massError": 5.892098992486414e-15,
+          "waterError": 2.352145569616365e-14
+        },
+        {
+          "stage": 4,
+          "land": 222200,
+          "shelf": 4700,
+          "shape": {
+            "islands": 4,
+            "over250Mi2": 4,
+            "largestMi2": 219700,
+            "largestFraction": 0.9887488748874887,
+            "cells": 2197,
+            "axisRatio": 1.0725239579929227,
+            "compactness": 0.7860277194909605,
+            "perimeterMi": 1874.1356828790697
+          },
+          "high": 5876.392148393937,
+          "p95": 5476.199408202278,
+          "level": 463.06132469046196,
+          "flowKm3": 16191245.25636487,
+          "erodedKm3": 1509527.4424276059,
+          "marineKm3": 920644.8065961908,
+          "sedimentKm3": 753588.2056648401,
+          "movedKm3": 75208.79316283118,
+          "massError": 4.451592649047906e-15,
+          "waterError": 2.1865015154180293e-14
+        },
+        {
+          "stage": 5,
+          "land": 220700,
+          "shelf": 5700,
+          "shape": {
+            "islands": 4,
+            "over250Mi2": 4,
+            "largestMi2": 218200,
+            "largestFraction": 0.9886724059809696,
+            "cells": 2182,
+            "axisRatio": 1.071020112986197,
+            "compactness": 0.799502031538761,
+            "perimeterMi": 1851.9212681882777
+          },
+          "high": 6402.388665798934,
+          "p95": 5693.375960801974,
+          "level": 462.4793577144436,
+          "flowKm3": 13172913.062955545,
+          "erodedKm3": 1520491.9305023847,
+          "marineKm3": 911566.9550190759,
+          "sedimentKm3": 760043.2062793679,
+          "movedKm3": 75102.70631101337,
+          "massError": 4.593587509111789e-15,
+          "waterError": 2.501225218394867e-14
+        }
+      ]
+    },
+    {
+      "seed": 48,
+      "width": 384,
+      "refine": 1,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 206700,
+          "shelf": 5875,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 205275,
+            "largestFraction": 0.9931059506531205,
+            "cells": 8211,
+            "axisRatio": 1.1504099257016207,
+            "compactness": 0.5229792014158174,
+            "perimeterMi": 2220.9089467663325
+          },
+          "high": 8064.8757135999285,
+          "p95": 6822.887712251173,
+          "level": 439.97746872023384,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 0,
+          "waterError": 3.809761317891794e-14
+        },
+        {
+          "stage": 1,
+          "land": 219550,
+          "shelf": 3750,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 218125,
+            "largestFraction": 0.9935094511500797,
+            "cells": 8725,
+            "axisRatio": 1.1183333155568964,
+            "compactness": 0.597896917529391,
+            "perimeterMi": 2141.1372000318697
+          },
+          "high": 5742.763770975756,
+          "p95": 5355.643108294279,
+          "level": 443.2136622779224,
+          "flowKm3": 31317294.367520176,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 7.124680038869277e-15,
+          "waterError": 3.080937413599451e-14
+        },
+        {
+          "stage": 2,
+          "land": 237300,
+          "shelf": 5025,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 236275,
+            "largestFraction": 0.9956805731142014,
+            "cells": 9451,
+            "axisRatio": 1.1338835694695317,
+            "compactness": 0.7780929535665152,
+            "perimeterMi": 1953.4310057384669
+          },
+          "high": 5487.635616610268,
+          "p95": 5091.8762783076045,
+          "level": 457.5084253291693,
+          "flowKm3": 28778612.30933189,
+          "erodedKm3": 1760561.8896837928,
+          "marineKm3": 1044730.3173800791,
+          "sedimentKm3": 944404.9413095344,
+          "movedKm3": 0,
+          "massError": 1.232293617694714e-14,
+          "waterError": 3.99196729396488e-14
+        },
+        {
+          "stage": 3,
+          "land": 237425,
+          "shelf": 5175,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 236425,
+            "largestFraction": 0.9957881436243025,
+            "cells": 9457,
+            "axisRatio": 1.1346889456056086,
+            "compactness": 0.7776708667319758,
+            "perimeterMi": 1954.5811947191053
+          },
+          "high": 5481.693690043464,
+          "p95": 5086.90445575287,
+          "level": 457.65250940094705,
+          "flowKm3": 28774378.466508217,
+          "erodedKm3": 1760076.9602323463,
+          "marineKm3": 1050838.8538475581,
+          "sedimentKm3": 931538.3570431983,
+          "movedKm3": 76424.65845269461,
+          "massError": 1.219797887870059e-14,
+          "waterError": 3.859453856820818e-14
+        },
+        {
+          "stage": 4,
+          "land": 223825,
+          "shelf": 5575,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 221625,
+            "largestFraction": 0.9901708924382888,
+            "cells": 8865,
+            "axisRatio": 1.0809428968412076,
+            "compactness": 0.7915402590818597,
+            "perimeterMi": 1875.7622957347808
+          },
+          "high": 5860.117445388492,
+          "p95": 5462.1256817941,
+          "level": 464.81744619574675,
+          "flowKm3": 31430698.89534986,
+          "erodedKm3": 1779827.683572324,
+          "marineKm3": 1128652.5087553177,
+          "sedimentKm3": 933807.4557123367,
+          "movedKm3": 72954.0188271218,
+          "massError": 8.389850648001892e-15,
+          "waterError": 3.137752549774968e-12
+        },
+        {
+          "stage": 5,
+          "land": 222850,
+          "shelf": 5575,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 220650,
+            "largestFraction": 0.9901278887143818,
+            "cells": 8826,
+            "axisRatio": 1.0798783987632667,
+            "compactness": 0.8028278811998083,
+            "perimeterMi": 1858.4277196111213
+          },
+          "high": 6389.713532460706,
+          "p95": 5665.17708184169,
+          "level": 464.30644532022393,
+          "flowKm3": 25457134.017075565,
+          "erodedKm3": 1790463.8849623683,
+          "marineKm3": 1116876.6464745654,
+          "sedimentKm3": 941318.5544595375,
+          "movedKm3": 72990.05785077043,
+          "massError": 9.609308950691337e-15,
+          "waterError": 4.041659832893904e-14
+        }
+      ]
+    },
+    {
+      "seed": 49,
+      "width": 192,
+      "refine": 1,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 237800,
+          "shelf": 13700,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 237400,
+            "largestFraction": 0.9983179142136249,
+            "cells": 2374,
+            "axisRatio": 1.7708813222144668,
+            "compactness": 0.29675617178661073,
+            "perimeterMi": 3170.6288669929063
+          },
+          "high": 6502.083130500896,
+          "p95": 5046.471290799697,
+          "level": 531.3636491427583,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 0,
+          "waterError": 3.3093419583935525e-15
+        },
+        {
+          "stage": 1,
+          "land": 257100,
+          "shelf": 8000,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 256800,
+            "largestFraction": 0.9988331388564761,
+            "cells": 2568,
+            "axisRatio": 1.7482118365378483,
+            "compactness": 0.3525543904096383,
+            "perimeterMi": 3025.4458065807853
+          },
+          "high": 4481.237712525163,
+          "p95": 3944.3665612264354,
+          "level": 535.2723193915717,
+          "flowKm3": 10515420.29281664,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 6.207534353501178e-15,
+          "waterError": 1.4230170421092276e-14
+        },
+        {
+          "stage": 2,
+          "land": 274300,
+          "shelf": 8100,
+          "shape": {
+            "islands": 1,
+            "over250Mi2": 1,
+            "largestMi2": 274300,
+            "largestFraction": 1,
+            "cells": 2743,
+            "axisRatio": 1.7320776344567108,
+            "compactness": 0.5400012872073643,
+            "perimeterMi": 2526.5066069834684
+          },
+          "high": 4345.861773901958,
+          "p95": 3748.9058674462267,
+          "level": 545.6709749953789,
+          "flowKm3": 9766682.609948311,
+          "erodedKm3": 1169018.2177113092,
+          "marineKm3": 637039.7808035831,
+          "sedimentKm3": 653391.089151375,
+          "movedKm3": 0,
+          "massError": 6.207534353501178e-15,
+          "waterError": 1.605030849820873e-14
+        },
+        {
+          "stage": 3,
+          "land": 274500,
+          "shelf": 8200,
+          "shape": {
+            "islands": 1,
+            "over250Mi2": 1,
+            "largestMi2": 274500,
+            "largestFraction": 1,
+            "cells": 2745,
+            "axisRatio": 1.7325307467481292,
+            "compactness": 0.5403950176391596,
+            "perimeterMi": 2526.5066069834684
+          },
+          "high": 4340.010831489446,
+          "p95": 3744.859169941624,
+          "level": 545.8111526259429,
+          "flowKm3": 9744109.474484691,
+          "erodedKm3": 1166786.05911176,
+          "marineKm3": 637002.9128895054,
+          "sedimentKm3": 642278.3056816987,
+          "movedKm3": 69165.83382980754,
+          "massError": 6.759096819838479e-15,
+          "waterError": 1.671217688988744e-14
+        },
+        {
+          "stage": 4,
+          "land": 260200,
+          "shelf": 9300,
+          "shape": {
+            "islands": 1,
+            "over250Mi2": 1,
+            "largestMi2": 260200,
+            "largestFraction": 1,
+            "cells": 2602,
+            "axisRatio": 1.6326922055910726,
+            "compactness": 0.4025021519408715,
+            "perimeterMi": 2850.1943498438986
+          },
+          "high": 4496.292205003686,
+          "p95": 3934.1588735172886,
+          "level": 554.1512117717214,
+          "flowKm3": 10205243.049007969,
+          "erodedKm3": 1213345.0905849696,
+          "marineKm3": 731455.876676072,
+          "sedimentKm3": 680303.0486008556,
+          "movedKm3": 64508.96855337943,
+          "massError": 5.733955244957923e-15,
+          "waterError": 1.9194183358682605e-14
+        },
+        {
+          "stage": 5,
+          "land": 257800,
+          "shelf": 9000,
+          "shape": {
+            "islands": 1,
+            "over250Mi2": 1,
+            "largestMi2": 257800,
+            "largestFraction": 1,
+            "cells": 2578,
+            "axisRatio": 1.6279405160272622,
+            "compactness": 0.4116349302367189,
+            "perimeterMi": 2805.3708380013277
+          },
+          "high": 4984.327208603154,
+          "p95": 4030.447447519736,
+          "level": 553.3443383897503,
+          "flowKm3": 7070850.438347642,
+          "erodedKm3": 1252540.6009759395,
+          "marineKm3": 732894.6925695731,
+          "sedimentKm3": 710890.317317859,
+          "movedKm3": 64526.33189493822,
+          "massError": 6.777647097799404e-15,
+          "waterError": 1.7208578183646472e-14
+        }
+      ]
+    },
+    {
+      "seed": 50,
+      "width": 192,
+      "refine": 1,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 213000,
+          "shelf": 7700,
+          "shape": {
+            "islands": 1,
+            "over250Mi2": 1,
+            "largestMi2": 213000,
+            "largestFraction": 1,
+            "cells": 2130,
+            "axisRatio": 1.473532224792708,
+            "compactness": 0.3849128859929859,
+            "perimeterMi": 2637.0205151482696
+          },
+          "high": 12166.525650577953,
+          "p95": 9784.110178258701,
+          "level": 445.08237095066545,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 1.437221786228713e-16,
+          "waterError": 1.1973072184106042e-14
+        },
+        {
+          "stage": 1,
+          "land": 222700,
+          "shelf": 6200,
+          "shape": {
+            "islands": 1,
+            "over250Mi2": 1,
+            "largestMi2": 222700,
+            "largestFraction": 1,
+            "cells": 2227,
+            "axisRatio": 1.4609961783116137,
+            "compactness": 0.44589197803730163,
+            "perimeterMi": 2505.2450400428215
+          },
+          "high": 7850.594231282771,
+          "p95": 7006.724758051456,
+          "level": 447.1531390793209,
+          "flowKm3": 17341872.55750142,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 5.21990563076548e-15,
+          "waterError": 1.978882763761971e-14
+        },
+        {
+          "stage": 2,
+          "land": 246300,
+          "shelf": 5400,
+          "shape": {
+            "islands": 1,
+            "over250Mi2": 1,
+            "largestMi2": 246300,
+            "largestFraction": 1,
+            "cells": 2463,
+            "axisRatio": 1.4294368855163422,
+            "compactness": 0.7326707609110458,
+            "perimeterMi": 2055.335425749641
+          },
+          "high": 7603.308036877886,
+          "p95": 6623.21301613745,
+          "level": 459.1252727165235,
+          "flowKm3": 16528746.452212922,
+          "erodedKm3": 1444811.7282795913,
+          "marineKm3": 747337.1936038589,
+          "sedimentKm3": 754436.8960711915,
+          "movedKm3": 0,
+          "massError": 6.613656248588032e-15,
+          "waterError": 2.0620290983738184e-14
+        },
+        {
+          "stage": 3,
+          "land": 246300,
+          "shelf": 5400,
+          "shape": {
+            "islands": 1,
+            "over250Mi2": 1,
+            "largestMi2": 246300,
+            "largestFraction": 1,
+            "cells": 2463,
+            "axisRatio": 1.4295873771059635,
+            "compactness": 0.7326707609110458,
+            "perimeterMi": 2055.335425749641
+          },
+          "high": 7592.857235804671,
+          "p95": 6615.94954235034,
+          "level": 459.2590026070225,
+          "flowKm3": 16502132.334989961,
+          "erodedKm3": 1442959.5476421623,
+          "marineKm3": 738523.3087002886,
+          "sedimentKm3": 743408.8076340179,
+          "movedKm3": 80346.4470260952,
+          "massError": 4.741839071688545e-15,
+          "waterError": 1.7627022937711675e-14
+        },
+        {
+          "stage": 4,
+          "land": 225800,
+          "shelf": 6100,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 223200,
+            "largestFraction": 0.9884853852967228,
+            "cells": 2232,
+            "axisRatio": 1.3672198870331194,
+            "compactness": 0.743012438823477,
+            "perimeterMi": 1942.91582208455
+          },
+          "high": 8054.940560581422,
+          "p95": 7091.453192413815,
+          "level": 450.6204980815511,
+          "flowKm3": 20368904.89415288,
+          "erodedKm3": 1530141.060614541,
+          "marineKm3": 822690.4913432639,
+          "sedimentKm3": 786439.3255770273,
+          "movedKm3": 76593.80341417307,
+          "massError": 6.696096407426137e-15,
+          "waterError": 2.1451754329856658e-14
+        },
+        {
+          "stage": 5,
+          "land": 224200,
+          "shelf": 5800,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 221700,
+            "largestFraction": 0.9888492417484389,
+            "cells": 2217,
+            "axisRatio": 1.3676785370947182,
+            "compactness": 0.7397697873214987,
+            "perimeterMi": 1940.6154441232734
+          },
+          "high": 8578.779895174206,
+          "p95": 7135.207090389825,
+          "level": 450.2023144302953,
+          "flowKm3": 18755056.006309405,
+          "erodedKm3": 1544910.9211172084,
+          "marineKm3": 820289.1750838816,
+          "sedimentKm3": 797202.374975725,
+          "movedKm3": 76550.78243317686,
+          "massError": 4.921584648970585e-15,
+          "waterError": 1.7128144930040588e-14
+        }
+      ]
+    },
+    {
+      "seed": 51,
+      "width": 192,
+      "refine": 1,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 210200,
+          "shelf": 10500,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 209500,
+            "largestFraction": 0.9966698382492863,
+            "cells": 2095,
+            "axisRatio": 1.9978251996401464,
+            "compactness": 0.26096544316801745,
+            "perimeterMi": 3176.1824706656043
+          },
+          "high": 12652.442214071438,
+          "p95": 6893.099756942198,
+          "level": 505.9191062802575,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 0,
+          "waterError": 3.826544085007087e-15
+        },
+        {
+          "stage": 1,
+          "land": 226300,
+          "shelf": 8600,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 225600,
+            "largestFraction": 0.9969067609368095,
+            "cells": 2256,
+            "axisRatio": 1.981143198736537,
+            "compactness": 0.28929944062361024,
+            "perimeterMi": 3130.406111072889
+          },
+          "high": 6384.124980789492,
+          "p95": 5553.642922602553,
+          "level": 509.48599080375465,
+          "flowKm3": 13194226.858272415,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 3.625943425447847e-15,
+          "waterError": 2.0630063762646907e-14
+        },
+        {
+          "stage": 2,
+          "land": 246900,
+          "shelf": 6900,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 2,
+            "largestMi2": 246500,
+            "largestFraction": 0.9983799108950993,
+            "cells": 2465,
+            "axisRatio": 1.9147312476082945,
+            "compactness": 0.40216674128977453,
+            "perimeterMi": 2775.302441676561
+          },
+          "high": 6194.459875186536,
+          "p95": 5303.108594220132,
+          "level": 524.1789831910571,
+          "flowKm3": 12516289.425850363,
+          "erodedKm3": 1329808.4173039843,
+          "marineKm3": 772582.8325413612,
+          "sedimentKm3": 756835.6685442713,
+          "movedKm3": 0,
+          "massError": 6.490290566350868e-15,
+          "waterError": 1.713626264155348e-14
+        },
+        {
+          "stage": 3,
+          "land": 247100,
+          "shelf": 7000,
+          "shape": {
+            "islands": 4,
+            "over250Mi2": 1,
+            "largestMi2": 246800,
+            "largestFraction": 0.9987859166329421,
+            "cells": 2468,
+            "axisRatio": 1.9115960976581658,
+            "compactness": 0.4026561937132509,
+            "perimeterMi": 2775.302441676561
+          },
+          "high": 6185.579583989078,
+          "p95": 5297.288196366235,
+          "level": 524.3419225500902,
+          "flowKm3": 12486503.353340117,
+          "erodedKm3": 1327480.9762601946,
+          "marineKm3": 768354.2120523737,
+          "sedimentKm3": 746465.9018824436,
+          "movedKm3": 70943.83851250018,
+          "massError": 6.514000318912843e-15,
+          "waterError": 1.580529078589884e-14
+        },
+        {
+          "stage": 4,
+          "land": 242600,
+          "shelf": 9400,
+          "shape": {
+            "islands": 4,
+            "over250Mi2": 2,
+            "largestMi2": 241600,
+            "largestFraction": 0.9958779884583677,
+            "cells": 2416,
+            "axisRatio": 1.9498563613923159,
+            "compactness": 0.2958299950091908,
+            "perimeterMi": 3203.555806568108
+          },
+          "high": 5935.305405134817,
+          "p95": 5143.504216135652,
+          "level": 535.6538802687571,
+          "flowKm3": 12452363.845623756,
+          "erodedKm3": 1322451.9394766465,
+          "marineKm3": 795882.910955826,
+          "sedimentKm3": 739631.4933969503,
+          "movedKm3": 68817.87031650325,
+          "massError": 5.519130334663247e-15,
+          "waterError": 2.5288465257438143e-14
+        },
+        {
+          "stage": 5,
+          "land": 239500,
+          "shelf": 10300,
+          "shape": {
+            "islands": 4,
+            "over250Mi2": 2,
+            "largestMi2": 238500,
+            "largestFraction": 0.9958246346555324,
+            "cells": 2385,
+            "axisRatio": 1.9422142501061457,
+            "compactness": 0.29060748362589534,
+            "perimeterMi": 3211.4097882020824
+          },
+          "high": 6564.265209190843,
+          "p95": 5205.586784498196,
+          "level": 534.8573720923325,
+          "flowKm3": 9971953.122979801,
+          "erodedKm3": 1347414.278296539,
+          "marineKm3": 796953.5844977289,
+          "sedimentKm3": 753535.7199399398,
+          "movedKm3": 68818.41560152499,
+          "massError": 6.2687252577083374e-15,
+          "waterError": 9.135125331285616e-12
+        }
+      ]
+    },
+    {
+      "seed": 52,
+      "width": 192,
+      "refine": 1,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 207200,
+          "shelf": 7100,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 205100,
+            "largestFraction": 0.9898648648648649,
+            "cells": 2051,
+            "axisRatio": 1.2456609658562632,
+            "compactness": 0.3758645747868161,
+            "perimeterMi": 2618.617491458058
+          },
+          "high": 10508.427945670894,
+          "p95": 7713.639894351014,
+          "level": 464.15385573479995,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 0,
+          "waterError": 9.271903415375465e-15
+        },
+        {
+          "stage": 1,
+          "land": 223800,
+          "shelf": 6200,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 221900,
+            "largestFraction": 0.9915102770330653,
+            "cells": 2219,
+            "axisRatio": 1.2032136987654107,
+            "compactness": 0.430493541376366,
+            "perimeterMi": 2545.0731135018523
+          },
+          "high": 6660.283552953794,
+          "p95": 5850.450139427939,
+          "level": 469.94470980976666,
+          "flowKm3": 17891055.989570495,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 3.1062028699638265e-15,
+          "waterError": 1.572912186536909e-14
+        },
+        {
+          "stage": 2,
+          "land": 237500,
+          "shelf": 5500,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 236500,
+            "largestFraction": 0.9957894736842106,
+            "cells": 2365,
+            "axisRatio": 1.2184706088152677,
+            "compactness": 0.5341832598380392,
+            "perimeterMi": 2358.714449419569
+          },
+          "high": 6458.4464425737415,
+          "p95": 5518.984387867906,
+          "level": 481.82611616371906,
+          "flowKm3": 16619778.291090466,
+          "erodedKm3": 1534087.1245692663,
+          "marineKm3": 900622.8011998599,
+          "sedimentKm3": 766896.9308572647,
+          "movedKm3": 0,
+          "massError": 4.545262528790567e-15,
+          "waterError": 1.3576715715371217e-14
+        },
+        {
+          "stage": 3,
+          "land": 237900,
+          "shelf": 5200,
+          "shape": {
+            "islands": 3,
+            "over250Mi2": 3,
+            "largestMi2": 236900,
+            "largestFraction": 0.9957965531736024,
+            "cells": 2369,
+            "axisRatio": 1.2169304642131873,
+            "compactness": 0.5386680523549521,
+            "perimeterMi": 2350.8604677855947
+          },
+          "high": 6448.755248351904,
+          "p95": 5510.313173608536,
+          "level": 481.95221830422634,
+          "flowKm3": 16593235.447059149,
+          "erodedKm3": 1531939.0756366032,
+          "marineKm3": 900230.6533561085,
+          "sedimentKm3": 759248.6433920929,
+          "movedKm3": 73855.32198156833,
+          "massError": 5.217524746450987e-15,
+          "waterError": 1.7053679496137015e-14
+        },
+        {
+          "stage": 4,
+          "land": 239100,
+          "shelf": 5200,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 237800,
+            "largestFraction": 0.9945629443747386,
+            "cells": 2378,
+            "axisRatio": 1.2255449904564422,
+            "compactness": 0.5059212850877095,
+            "perimeterMi": 2430.3531318754845
+          },
+          "high": 6190.652447054953,
+          "p95": 5362.428560430187,
+          "level": 483.4784403256864,
+          "flowKm3": 16019264.690430729,
+          "erodedKm3": 1511676.4189211677,
+          "marineKm3": 909114.9804032617,
+          "sedimentKm3": 753555.8828878716,
+          "movedKm3": 72594.10161270398,
+          "massError": 5.1301213819472696e-15,
+          "waterError": 1.6225830976907063e-14
+        },
+        {
+          "stage": 5,
+          "land": 236500,
+          "shelf": 6700,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 235200,
+            "largestFraction": 0.9945031712473573,
+            "cells": 2352,
+            "axisRatio": 1.225878438872525,
+            "compactness": 0.49082663685966915,
+            "perimeterMi": 2453.915076777408
+          },
+          "high": 6706.27776776732,
+          "p95": 5452.2971641102995,
+          "level": 482.74161003988786,
+          "flowKm3": 13239894.77001776,
+          "erodedKm3": 1523649.7000622165,
+          "marineKm3": 901044.307152207,
+          "sedimentKm3": 762833.4280818859,
+          "movedKm3": 72584.3597577596,
+          "massError": 5.890014545696229e-15,
+          "waterError": 1.6225830976907063e-14
+        }
+      ]
+    },
+    {
+      "seed": 53,
+      "width": 192,
+      "refine": 1,
+      "stages": [
+        {
+          "stage": 0,
+          "land": 214700,
+          "shelf": 6000,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 212900,
+            "largestFraction": 0.9916162086632511,
+            "cells": 2129,
+            "axisRatio": 1.7039855119923588,
+            "compactness": 0.4321341646285767,
+            "perimeterMi": 2488.189546563741
+          },
+          "high": 11838.46045669394,
+          "p95": 7753.115894244009,
+          "level": 450.84835011944426,
+          "flowKm3": 0,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 0,
+          "waterError": 3.482692854654186e-15
+        },
+        {
+          "stage": 1,
+          "land": 227900,
+          "shelf": 4600,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 226200,
+            "largestFraction": 0.9925405879771829,
+            "cells": 2262,
+            "axisRatio": 1.6466917637876026,
+            "compactness": 0.4812421980102603,
+            "perimeterMi": 2430.3531318754845
+          },
+          "high": 6820.337537037004,
+          "p95": 6100.493479153414,
+          "level": 454.25727001193076,
+          "flowKm3": 16418458.391839221,
+          "erodedKm3": 0,
+          "marineKm3": 0,
+          "sedimentKm3": 0,
+          "movedKm3": 0,
+          "massError": 4.523870981642306e-15,
+          "waterError": 1.7247621756382635e-14
+        },
+        {
+          "stage": 2,
+          "land": 244400,
+          "shelf": 5500,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 243000,
+            "largestFraction": 0.9942716857610474,
+            "cells": 2430,
+            "axisRatio": 1.6418777495698689,
+            "compactness": 0.5859410060359751,
+            "perimeterMi": 2282.869693502087
+          },
+          "high": 6596.497455444378,
+          "p95": 5852.580772618786,
+          "level": 466.8794553350834,
+          "flowKm3": 15414916.493995894,
+          "erodedKm3": 1447949.9028840475,
+          "marineKm3": 800312.799935735,
+          "sedimentKm3": 735172.0096273109,
+          "movedKm3": 0,
+          "massError": 6.818863925123532e-15,
+          "waterError": 1.8242676857712402e-14
+        },
+        {
+          "stage": 3,
+          "land": 244300,
+          "shelf": 5700,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 2,
+            "largestMi2": 242900,
+            "largestFraction": 0.994269340974212,
+            "cells": 2429,
+            "axisRatio": 1.6392692062422933,
+            "compactness": 0.5885600090443307,
+            "perimeterMi": 2277.316089829389
+          },
+          "high": 6586.37423141506,
+          "p95": 5843.748828206018,
+          "level": 467.03220596909375,
+          "flowKm3": 15380876.231273273,
+          "erodedKm3": 1445582.4239017023,
+          "marineKm3": 801556.1744605677,
+          "sedimentKm3": 723865.8360194353,
+          "movedKm3": 74889.99623459818,
+          "massError": 7.674975347519683e-15,
+          "waterError": 1.9901102026595347e-14
+        },
+        {
+          "stage": 4,
+          "land": 237200,
+          "shelf": 5200,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 1,
+            "largestMi2": 237100,
+            "largestFraction": 0.9995784148397976,
+            "cells": 2371,
+            "axisRatio": 1.6211961906730532,
+            "compactness": 0.5605561936121073,
+            "perimeterMi": 2305.4787906538654
+          },
+          "high": 6902.756883800579,
+          "p95": 5743.69548924576,
+          "level": 473.07172698515694,
+          "flowKm3": 17692884.58140522,
+          "erodedKm3": 1454539.693827902,
+          "marineKm3": 787734.0358966722,
+          "sedimentKm3": 741202.3151415468,
+          "movedKm3": 73016.30370221571,
+          "massError": 5.867210013111692e-15,
+          "waterError": 1.5423354070611395e-14
+        },
+        {
+          "stage": 5,
+          "land": 236200,
+          "shelf": 5000,
+          "shape": {
+            "islands": 2,
+            "over250Mi2": 1,
+            "largestMi2": 236100,
+            "largestFraction": 0.9995766299745978,
+            "cells": 2361,
+            "axisRatio": 1.615271381484659,
+            "compactness": 0.564741418780422,
+            "perimeterMi": 2292.071205347193
+          },
+          "high": 7349.187467544717,
+          "p95": 5888.552693667591,
+          "level": 472.6038188735359,
+          "flowKm3": 15657592.416226452,
+          "erodedKm3": 1485866.6360771416,
+          "marineKm3": 786758.6890872234,
+          "sedimentKm3": 766923.4737722403,
+          "movedKm3": 72958.28344215515,
+          "massError": 5.358526956964146e-15,
+          "waterError": 1.5920881621276278e-14
+        }
+      ]
+    }
+  ],
+  "chains": [
+    {
+      "width": 192,
+      "spacing": 75,
+      "trials": [
+        {
+          "aligned": false,
+          "minimum": 4736.898248314892,
+          "raisedShare": 1,
+          "exposedShare": 1,
+          "land": 41400
+        },
+        {
+          "aligned": true,
+          "minimum": 5326.048135399853,
+          "raisedShare": 1,
+          "exposedShare": 1,
+          "land": 42075
+        }
+      ]
+    },
+    {
+      "width": 192,
+      "spacing": 150,
+      "trials": [
+        {
+          "aligned": false,
+          "minimum": 3144.275447351976,
+          "raisedShare": 1,
+          "exposedShare": 0.34146341463414637,
+          "land": 11250
+        },
+        {
+          "aligned": true,
+          "minimum": 3434.756694046978,
+          "raisedShare": 1,
+          "exposedShare": 0.8780487804878049,
+          "land": 33075
+        }
+      ]
+    },
+    {
+      "width": 384,
+      "spacing": 150,
+      "trials": [
+        {
+          "aligned": false,
+          "minimum": 3150.5167467915344,
+          "raisedShare": 1,
+          "exposedShare": 0.37037037037037035,
+          "land": 11587.5
+        },
+        {
+          "aligned": true,
+          "minimum": 3446.992521101406,
+          "raisedShare": 1,
+          "exposedShare": 0.9012345679012346,
+          "land": 33243.75
+        }
+      ]
+    },
+    {
+      "width": 192,
+      "spacing": 300,
+      "trials": [
+        {
+          "aligned": false,
+          "minimum": 113.02265075148671,
+          "raisedShare": 0.654320987654321,
+          "exposedShare": 0.09876543209876543,
+          "land": 7425
+        },
+        {
+          "aligned": true,
+          "minimum": 174.02683948497634,
+          "raisedShare": 0.7530864197530864,
+          "exposedShare": 0.1111111111111111,
+          "land": 9450
+        }
+      ]
+    },
+    {
+      "width": 384,
+      "spacing": 300,
+      "trials": [
+        {
+          "aligned": false,
+          "minimum": 104.22235194272389,
+          "raisedShare": 0.6273291925465838,
+          "exposedShare": 0.11180124223602485,
+          "land": 6637.5
+        },
+        {
+          "aligned": true,
+          "minimum": 154.37697970983663,
+          "raisedShare": 0.7391304347826086,
+          "exposedShare": 0.14285714285714285,
+          "land": 9900
+        }
+      ]
+    },
+    {
+      "width": 192,
+      "spacing": 450,
+      "trials": [
+        {
+          "aligned": false,
+          "minimum": -77.22202507480006,
+          "raisedShare": 0.4380165289256198,
+          "exposedShare": 0.049586776859504134,
+          "land": 5850
+        },
+        {
+          "aligned": true,
+          "minimum": -38.00174380252565,
+          "raisedShare": 0.48760330578512395,
+          "exposedShare": 0.06611570247933884,
+          "land": 9225
+        }
+      ]
+    }
+  ]
+}
